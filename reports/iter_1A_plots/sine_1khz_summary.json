@@ -1,0 +1,54 @@
+{
+  "file": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/sine_1khz.wav",
+  "sample_rate": 48000,
+  "channels": 1,
+  "frames": 144000,
+  "duration_s": 3.0,
+  "subtype": "PCM_24",
+  "nan_inf_samples": 0,
+  "all_finite": true,
+  "per_channel": [
+    {
+      "channel": 1,
+      "peak_dbfs": -6.0,
+      "peak_linear": 0.501187,
+      "rms_dbfs": -9.01,
+      "rms_linear": 0.354393,
+      "dc_offset": -6e-08,
+      "dc_offset_dbfs": -144.864,
+      "crest_factor_db": 3.01,
+      "clipped_samples": 0,
+      "full_scale_samples": 0
+    }
+  ],
+  "spectral": {
+    "fft_size": 144000,
+    "bin_hz": 0.3333,
+    "dominant_peaks": [
+      {
+        "freq_hz": 1000.0,
+        "level_dbfs": -6.0
+      },
+      {
+        "freq_hz": 9000.0,
+        "level_dbfs": -152.05
+      },
+      {
+        "freq_hz": 7000.0,
+        "level_dbfs": -152.19
+      },
+      {
+        "freq_hz": 11000.0,
+        "level_dbfs": -155.54
+      },
+      {
+        "freq_hz": 1005.33,
+        "level_dbfs": -157.3
+      },
+      {
+        "freq_hz": 994.67,
+        "level_dbfs": -157.3
+      }
+    ]
+  }
+}

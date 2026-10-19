@@ -1,0 +1,54 @@
+{
+  "file": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/impulse.wav",
+  "sample_rate": 48000,
+  "channels": 1,
+  "frames": 96000,
+  "duration_s": 2.0,
+  "subtype": "PCM_24",
+  "nan_inf_samples": 0,
+  "all_finite": true,
+  "per_channel": [
+    {
+      "channel": 1,
+      "peak_dbfs": -0.0,
+      "peak_linear": 1.0,
+      "rms_dbfs": -49.823,
+      "rms_linear": 0.003227,
+      "dc_offset": 1.042e-05,
+      "dc_offset_dbfs": -99.645,
+      "crest_factor_db": 49.823,
+      "clipped_samples": 0,
+      "full_scale_samples": 1
+    }
+  ],
+  "spectral": {
+    "fft_size": 96000,
+    "bin_hz": 0.5,
+    "dominant_peaks": [
+      {
+        "freq_hz": 7658.5,
+        "level_dbfs": -187.01
+      },
+      {
+        "freq_hz": 4658.5,
+        "level_dbfs": -187.01
+      },
+      {
+        "freq_hz": 13658.5,
+        "level_dbfs": -187.01
+      },
+      {
+        "freq_hz": 10341.5,
+        "level_dbfs": -187.01
+      },
+      {
+        "freq_hz": 16341.5,
+        "level_dbfs": -187.01
+      },
+      {
+        "freq_hz": 19658.5,
+        "level_dbfs": -187.01
+      }
+    ]
+  }
+}

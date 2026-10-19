@@ -1,0 +1,423 @@
+{
+  "schema_version": "1.0",
+  "generated_by": "src/scripts/inspect_assets.py",
+  "iteration": "1A",
+  "design_width": 1254,
+  "design_height": 1254,
+  "source_image": "assets/pedal_bg.png",
+  "coordinate_system": "pixels, origin top-left, x right, y down",
+  "pedal_body_bbox": [
+    58,
+    268,
+    1166,
+    957
+  ],
+  "front_panel_bbox": [
+    96,
+    322,
+    1133,
+    638
+  ],
+  "knobs": [
+    {
+      "id": "P_REC_LVL",
+      "label": "REC LEVEL",
+      "param_id": "P_REC_LVL",
+      "x": 166.9,
+      "y": 380.0,
+      "radius": 40,
+      "normalized": [
+        0.13309,
+        0.30303
+      ]
+    },
+    {
+      "id": "P_MECH",
+      "label": "MECHANICS",
+      "param_id": "P_MECH",
+      "x": 340.6,
+      "y": 380.7,
+      "radius": 40,
+      "normalized": [
+        0.27161,
+        0.30359
+      ]
+    },
+    {
+      "id": "P_TIME",
+      "label": "TIME",
+      "param_id": "P_TIME",
+      "x": 615.5,
+      "y": 381.8,
+      "radius": 40,
+      "normalized": [
+        0.49083,
+        0.30447
+      ]
+    },
+    {
+      "id": "P_REPEATS",
+      "label": "REPEATS",
+      "param_id": "P_REPEATS",
+      "x": 884.6,
+      "y": 382.3,
+      "radius": 40,
+      "normalized": [
+        0.70542,
+        0.30486
+      ]
+    },
+    {
+      "id": "P_ECHO_LVL",
+      "label": "ECHO LEVEL",
+      "param_id": "P_ECHO_LVL",
+      "x": 1060.5,
+      "y": 382.8,
+      "radius": 40,
+      "normalized": [
+        0.84569,
+        0.30526
+      ]
+    },
+    {
+      "id": "P_LOW_CUT",
+      "label": "LOW CUT",
+      "param_id": "P_LOW_CUT",
+      "x": 166.8,
+      "y": 542.0,
+      "radius": 40,
+      "normalized": [
+        0.13301,
+        0.43222
+      ]
+    },
+    {
+      "id": "P_WEAR",
+      "label": "WEAR",
+      "param_id": "P_WEAR",
+      "x": 340.4,
+      "y": 542.7,
+      "radius": 40,
+      "normalized": [
+        0.27145,
+        0.43278
+      ]
+    },
+    {
+      "id": "P_SPACING",
+      "label": "SPACING",
+      "param_id": "P_SPACING",
+      "x": 884.7,
+      "y": 543.9,
+      "radius": 32,
+      "normalized": [
+        0.7055,
+        0.43373
+      ]
+    },
+    {
+      "id": "P_SPRING",
+      "label": "SPRING",
+      "param_id": "P_SPRING",
+      "x": 1060.7,
+      "y": 544.3,
+      "radius": 40,
+      "normalized": [
+        0.84585,
+        0.43405
+      ]
+    }
+  ],
+  "toggles": [
+    {
+      "id": "P_TYPE",
+      "label": "TYPE",
+      "x": 507.8,
+      "y": 389.3,
+      "radius": 28,
+      "normalized": [
+        0.40494,
+        0.31045
+      ]
+    },
+    {
+      "id": "P_SPEED",
+      "label": "SPEED",
+      "x": 718.9,
+      "y": 390.0,
+      "radius": 28,
+      "normalized": [
+        0.57329,
+        0.311
+      ]
+    }
+  ],
+  "head_buttons": [
+    {
+      "id": "H_PB_1",
+      "label": "HEAD 1 PLAY",
+      "param_id": "H_PB_1",
+      "x": 484.5,
+      "y": 514.5,
+      "radius": 16,
+      "normalized": [
+        0.38636,
+        0.41029
+      ]
+    },
+    {
+      "id": "H_PB_2",
+      "label": "HEAD 2 PLAY",
+      "param_id": "H_PB_2",
+      "x": 571.0,
+      "y": 515.0,
+      "radius": 16,
+      "normalized": [
+        0.45534,
+        0.41069
+      ]
+    },
+    {
+      "id": "H_PB_3",
+      "label": "HEAD 3 PLAY",
+      "param_id": "H_PB_3",
+      "x": 657.5,
+      "y": 514.5,
+      "radius": 16,
+      "normalized": [
+        0.52432,
+        0.41029
+      ]
+    },
+    {
+      "id": "H_PB_4",
+      "label": "HEAD 4 PLAY",
+      "param_id": "H_PB_4",
+      "x": 743.5,
+      "y": 514.5,
+      "radius": 16,
+      "normalized": [
+        0.5929,
+        0.41029
+      ]
+    },
+    {
+      "id": "H_FB_1",
+      "label": "HEAD 1 FEEDBACK",
+      "param_id": "H_FB_1",
+      "x": 484.5,
+      "y": 574.5,
+      "radius": 16,
+      "normalized": [
+        0.38636,
+        0.45813
+      ]
+    },
+    {
+      "id": "H_FB_2",
+      "label": "HEAD 2 FEEDBACK",
+      "param_id": "H_FB_2",
+      "x": 571.0,
+      "y": 574.5,
+      "radius": 16,
+      "normalized": [
+        0.45534,
+        0.45813
+      ]
+    },
+    {
+      "id": "H_FB_3",
+      "label": "HEAD 3 FEEDBACK",
+      "param_id": "H_FB_3",
+      "x": 657.0,
+      "y": 575.5,
+      "radius": 16,
+      "normalized": [
+        0.52392,
+        0.45893
+      ]
+    },
+    {
+      "id": "H_FB_4",
+      "label": "HEAD 4 FEEDBACK",
+      "param_id": "H_FB_4",
+      "x": 744.0,
+      "y": 574.5,
+      "radius": 16,
+      "normalized": [
+        0.5933,
+        0.45813
+      ]
+    }
+  ],
+  "footswitches": [
+    {
+      "id": "FS_ON",
+      "label": "ON",
+      "x": 181.0,
+      "y": 817.3,
+      "radius": 52,
+      "normalized": [
+        0.14434,
+        0.65175
+      ]
+    },
+    {
+      "id": "FS_FAV",
+      "label": "FAVORITE",
+      "x": 612.3,
+      "y": 816.2,
+      "radius": 50,
+      "normalized": [
+        0.48828,
+        0.65088
+      ]
+    },
+    {
+      "id": "FS_TAP",
+      "label": "TAP",
+      "x": 1044.8,
+      "y": 820.6,
+      "radius": 52,
+      "normalized": [
+        0.83317,
+        0.65439
+      ]
+    }
+  ],
+  "leds": [
+    {
+      "id": "FS_ON_LED",
+      "x": 189.0,
+      "y": 733.0,
+      "radius": 10,
+      "normalized": [
+        0.15072,
+        0.58453
+      ]
+    },
+    {
+      "id": "FS_FAV_LED",
+      "x": 614.0,
+      "y": 732.5,
+      "radius": 10,
+      "normalized": [
+        0.48963,
+        0.58413
+      ]
+    },
+    {
+      "id": "FS_TAP_LED",
+      "x": 1037.0,
+      "y": 732.0,
+      "radius": 10,
+      "normalized": [
+        0.82695,
+        0.58373
+      ]
+    }
+  ],
+  "notes": [
+    "Preliminary coordinates; final calibration is performed in Iteration 1B with Debug Layout Mode (F12).",
+    "P_SPACING uses radius 32 because it is the smaller mode selector inside the dotted arc.",
+    "Head buttons are the 8 green pads: playback row on top, feedback row below."
+  ],
+  "knob_audit": {
+    "source": {
+      "file": "knob.png",
+      "mode": "RGBA",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 1020846,
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_fraction": 0.7448,
+      "opaque_fraction": 0.0004,
+      "content_bbox": [
+        274,
+        237,
+        976,
+        957
+      ],
+      "content_center": [
+        625.0,
+        597.0
+      ],
+      "content_size": [
+        703,
+        721
+      ],
+      "canvas_center": [
+        627.0,
+        627.0
+      ],
+      "center_offset_px": [
+        -2.0,
+        -30.0
+      ]
+    },
+    "indicator": {
+      "indicator_detected": false,
+      "indicator_angle_deg_cw_from_up": null,
+      "angular_luminance_range": 107.81,
+      "local_prominence": 25.15,
+      "detection_threshold_prominence": 45.0,
+      "note": "No pointer line found: sprite is radially symmetric (scalloped rim + brushed cap, lighting gradient only). UI must draw a vector riska or add a separate pointer overlay, rotated with the parameter value."
+    },
+    "clean": {
+      "output": "assets/knob_clean.png",
+      "crop_bbox_source": [
+        274,
+        237,
+        977,
+        958
+      ],
+      "crop_size": [
+        703,
+        721
+      ],
+      "output_size": [
+        1024,
+        1024
+      ],
+      "centered": true,
+      "transparent_padding_px": 16,
+      "alpha_bbox_centered": true
+    },
+    "clean_stats": {
+      "file": "knob_clean.png",
+      "mode": "RGBA",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 1408763,
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_fraction": 0.2965,
+      "opaque_fraction": 0.0011,
+      "content_bbox": [
+        35,
+        23,
+        987,
+        1002
+      ],
+      "content_center": [
+        511.0,
+        512.5
+      ],
+      "content_size": [
+        953,
+        980
+      ],
+      "canvas_center": [
+        512.0,
+        512.0
+      ],
+      "center_offset_px": [
+        -1.0,
+        0.5
+      ]
+    }
+  }
+}
