@@ -16,7 +16,8 @@ public:
     virtual void reset() = 0;
     virtual void setMode (int mode) = 0;
     virtual void process (juce::dsp::AudioBlock<float>& wet,
-                          float amount01, float smear01) = 0;
+                          const juce::dsp::AudioBlock<const float>& dry,
+                          float amount01, float smear01, float ducking01) = 0;
 };
 
 } // namespace volante

@@ -4,15 +4,19 @@
 
 #include "processor/VolanteAudioProcessor.h"
 #include "processor/VolanteAudioProcessorEditor.h"
+#include "processor/ParameterIDs.h"
+#include <cmath>
 
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI juceInit;
 
     const bool listParams = argc > 1 && juce::String (argv[1]) == "--list-params";
+    const bool tapTest = argc > 1 && juce::String (argv[1]) == "--tap-test";
 
     auto outDir = juce::File::getCurrentWorkingDirectory().getChildFile ("reports/iter_1B_plots");
-    if (argc > 1 && juce::String (argv[1]) != "--save-layout")
+    if (argc > 1 && juce::String (argv[1]) != "--save-layout"
+        && juce::String (argv[1]) != "--tap-test")
         outDir = juce::File::getCurrentWorkingDirectory().getChildFile (juce::String (argv[1]));
 
     if (! outDir.exists() && ! outDir.createDirectory().wasOk())
@@ -44,6 +48,34 @@ int main (int argc, char** argv)
 
     pedalEditor->setSize (1160, 780);
     pedalEditor->setVisible (true);
+
+    if (tapTest)
+    {
+        auto readTime = [&processor]
+        {
+            return processor.getParameterValue (volante::params::P_TIME);
+        };
+
+        double t = 1000.0;
+        pedalEditor->handleTapTempoAt (t);          // first click
+        t += 500.0; pedalEditor->handleTapTempoAt (t);
+        const float afterSecond = readTime();
+        t += 500.0; pedalEditor->handleTapTempoAt (t);
+        t += 500.0; pedalEditor->handleTapTempoAt (t);
+        const float afterFourth = readTime();
+        t += 3000.0; pedalEditor->handleTapTempoAt (t); // new series
+        const float afterReset = readTime();
+
+        std::cout << "{\n"
+                  << "  \"after_second_click\": " << afterSecond << ",\n"
+                  << "  \"after_fourth_click\": " << afterFourth << ",\n"
+                  << "  \"after_gap_reset\": " << afterReset << ",\n"
+                  << "  \"pass\": " << ((std::abs (afterSecond - 500.0f) < 1.0f
+                                           && std::abs (afterFourth - 500.0f) < 1.0f
+                                           && std::abs (afterReset - 500.0f) < 1.0f) ? "true" : "false")
+                  << "\n}\n";
+        return 0;
+    }
 
     const auto defaultFile = outDir.getChildFile ("ui_snapshot_default.png");
     pedalEditor->writeSnapshotToFile (defaultFile);

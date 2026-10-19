@@ -1,0 +1,20 @@
+{
+  "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/sine_100hz.wav",
+  "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_2/validation/sat_sine_100hz_type1_rec8.wav",
+  "sample_rate": 48000,
+  "channels": 2,
+  "frames": 153600,
+  "duration_s": 3.2,
+  "tail_seconds": 0.2,
+  "warmup_seconds": 0.05,
+  "block_size": 512,
+  "bits": 32,
+  "bypass": false,
+  "render_ms": 133.971,
+  "realtime_factor": 0.0419,
+  "latency_samples": 61,
+  "peak_dbfs": -16.419,
+  "rms_dbfs": -20.282,
+  "non_finite_samples": 0,
+  "clipped_samples": 0
+}

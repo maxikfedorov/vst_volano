@@ -35,14 +35,22 @@ public:
                                float flutterDepth, float crinkle) = 0;
 
     /**
-        Writes input + feedback into the ring and returns the panned sum of the
-        four heads. This is a per-sample operation because feedback must be
-        inserted at the same sample position as the dry input.
+        Reads the four heads for a block without advancing the write pointer.
+        The read positions use writePos + sampleIndex, so the caller can form
+        input + feedback, run the magnetic record chain (saturation + loop
+        filters), and then write the processed block at exactly those
+        positions. Internal blocks are kept shorter than the minimum head
+        delay, so no read can see a sample that has not been written yet.
+
+        `wetPanned` is the audible, gain/pan-applied head sum.
+        `feedbackPrePan` is the pre-pan feedback sum of the H_FB-enabled heads.
     */
-    virtual void process (const juce::dsp::AudioBlock<const float>& input,
-                          juce::AudioBuffer<float>& wet,
-                          const std::array<HeadTap, 4>& taps,
-                          float feedbackAmount) = 0;
+    virtual void readHeadsBlock (juce::AudioBuffer<float>& wetPanned,
+                                 juce::AudioBuffer<float>& feedbackPrePan,
+                                 const std::array<HeadTap, 4>& taps) = 0;
+
+    /** Writes the processed record block and advances the ring write pointer. */
+    virtual void writeBlock (const juce::dsp::AudioBlock<const float>& record) = 0;
 };
 
 } // namespace volante

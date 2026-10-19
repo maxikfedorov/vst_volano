@@ -9,6 +9,7 @@
 #include "dsp/ISaturationModule.h"
 #include "dsp/IMultiHeadDelayLine.h"
 #include "dsp/ISpaceModule.h"
+#include "dsp/LoopFilters.h"
 
 namespace volante
 {
@@ -47,11 +48,15 @@ private:
 
     ParameterSnapshot parameters;
     ProcessContext context;
-    juce::AudioBuffer<float> wetBuffer;
-    juce::AudioBuffer<float> delayBuffer;
-    juce::SmoothedValue<float> driveGain;
+    juce::AudioBuffer<float> wetBuffer;       // input copy / record send
+    juce::AudioBuffer<float> feedbackBuffer;  // pre-pan H_FB sum
+    juce::AudioBuffer<float> recordBuffer;    // input + feedback + saturation
+    juce::AudioBuffer<float> delayBuffer;     // panned head output
+    LoopFilters loopFilters;
     juce::SmoothedValue<float> inputSend;
     juce::SmoothedValue<float> echoGain;
+    juce::SmoothedValue<float> repeatsGain;
+    juce::SmoothedValue<float> holdRamp;
     bool prepared = false;
 };
 

@@ -37,6 +37,11 @@ void VolanteAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
         buffer.clear (ch, 0, buffer.getNumSamples());
 
     engine.setParameters (readParameterSnapshot());
+
+    const int latency = engine.getLatencySamples();
+    if (latency != getLatencySamples())
+        setLatencySamples (latency);
+
     engine.process (buffer);
 }
 

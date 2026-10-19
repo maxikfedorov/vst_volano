@@ -1,0 +1,20 @@
+{
+  "input": "/home/maxim/projects/sandbox/vst_volante/data/iteration_2/validation/spring_burst_input.wav",
+  "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_2/validation/spring_7.wav",
+  "sample_rate": 48000,
+  "channels": 2,
+  "frames": 204000,
+  "duration_s": 4.25,
+  "tail_seconds": 4.0,
+  "warmup_seconds": 0.05,
+  "block_size": 512,
+  "bits": 32,
+  "bypass": false,
+  "render_ms": 82.748,
+  "realtime_factor": 0.0195,
+  "latency_samples": 61,
+  "peak_dbfs": -13.483,
+  "rms_dbfs": -38.555,
+  "non_finite_samples": 0,
+  "clipped_samples": 0
+}

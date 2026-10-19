@@ -51,6 +51,17 @@ P_TIME_MS = 400.0
 FEEDBACK_TIME_MS = 200.0
 FEEDBACK_AMOUNT = 60.0
 
+# 2A is the linear delay-core regression. Disable the 2B saturation, loop
+# filters, spring and oversampling latency so the measured head times remain
+# directly comparable with the original 2A report.
+NEUTRAL_2A = {
+    "P_REC_LVL": 0.0,
+    "P_WEAR": 0.0,
+    "P_LOW_CUT": 0.0,
+    "P_SPRING": 0.0,
+    "SYS_OVERSAMPLE": 0,
+}
+
 
 def db(x: float) -> float | None:
     return round(20.0 * math.log10(max(float(x), 1e-15)), 3) if x > 0 else None
@@ -125,6 +136,7 @@ def timing_tests() -> tuple[list[dict], np.ndarray, dict]:
                 "P_ECHO_LVL": 7.0,
                 "SYS_KILL_DRY": 1.0,
                 "H_PB_1": 2, "H_PB_2": 2, "H_PB_3": 2, "H_PB_4": 2,
+                **NEUTRAL_2A,
             }
             run_cli(output, params, tail=2.0)
             data, sr = read_audio(output)
@@ -216,6 +228,7 @@ def feedback_test() -> dict:
         "SYS_KILL_DRY": 1.0,
         "H_PB_1": 0, "H_PB_2": 0, "H_PB_3": 0, "H_PB_4": 2,
         "H_FB_1": 0, "H_FB_2": 0, "H_FB_3": 0, "H_FB_4": 1,
+        **NEUTRAL_2A,
     }
     meta = run_cli(output, params, tail=4.0)
     data, sr = read_audio(output)
@@ -316,6 +329,7 @@ def modulation_test() -> dict:
         "P_ECHO_LVL": 7.0,
         "SYS_KILL_DRY": 1.0,
         "H_PB_1": 0, "H_PB_2": 0, "H_PB_3": 0, "H_PB_4": 2,
+        **NEUTRAL_2A,
     }
     meta = run_cli(output, params, input_file=DATA_IN / "sine_1khz.wav", tail=1.0)
     data, sr = read_audio(output)
@@ -379,6 +393,7 @@ def sweep_test() -> dict:
         "P_ECHO_LVL": 7.0,
         "SYS_KILL_DRY": 1.0,
         "H_PB_1": 0, "H_PB_2": 0, "H_PB_3": 0, "H_PB_4": 2,
+        **NEUTRAL_2A,
     }
     meta = run_cli(output, params, input_file=DATA_IN / "sine_1khz.wav",
                    tail=1.5, sweep="P_TIME=200:800")
@@ -442,6 +457,7 @@ def mix_and_pan_tests() -> dict:
         "P_REPEATS": 0.0,
         "P_MECH": 0.0,
         "H_PB_1": 0, "H_PB_2": 0, "H_PB_3": 0, "H_PB_4": 2,
+        **NEUTRAL_2A,
     }
 
     # Dry-only path: Echo Level 0 must silence the wet, dry stays at unity.

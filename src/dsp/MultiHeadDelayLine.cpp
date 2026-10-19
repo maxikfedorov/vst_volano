@@ -118,34 +118,34 @@ std::array<float, 4> MultiHeadDelayLine::lagrangeCoefficients (float frac) noexc
     };
 }
 
-float MultiHeadDelayLine::readSample (int channel, juce::int64 offset) const noexcept
+float MultiHeadDelayLine::readSampleAt (int channel, juce::int64 base, juce::int64 offset) const noexcept
 {
     if (ringSize <= 0 || ring.getNumChannels() <= 0)
         return 0.0f;
 
     const int ch = juce::jlimit (0, ring.getNumChannels() - 1, channel);
-    const juce::int64 index = (writePos - offset) & (juce::int64) ringMask;
+    const juce::int64 index = (base - offset) & (juce::int64) ringMask;
     return ring.getSample (ch, (int) index);
 }
 
-void MultiHeadDelayLine::process (const juce::dsp::AudioBlock<const float>& input,
-                                  juce::AudioBuffer<float>& wet,
-                                  const std::array<HeadTap, 4>& taps,
-                                  float feedbackAmount)
+void MultiHeadDelayLine::readHeadsBlock (juce::AudioBuffer<float>& wetPanned,
+                                         juce::AudioBuffer<float>& feedbackPrePan,
+                                         const std::array<HeadTap, 4>& taps)
 {
-    const int numSamples = juce::jmin ((int) input.getNumSamples(), wet.getNumSamples());
+    const int numSamples = juce::jmin (wetPanned.getNumSamples(), feedbackPrePan.getNumSamples());
 
-    if (numSamples <= 0 || wet.getNumChannels() <= 0)
+    if (numSamples <= 0 || wetPanned.getNumChannels() <= 0 || feedbackPrePan.getNumChannels() <= 0)
         return;
 
-    wet.clear (0, numSamples);
+    wetPanned.clear (0, numSamples);
+    feedbackPrePan.clear (0, numSamples);
 
     if (ringSize <= 0 || ring.getNumChannels() <= 0)
         return;
 
-    const int inputChannels = (int) input.getNumChannels();
     const int ringChannels = juce::jmin (2, ring.getNumChannels());
-    const int wetChannels = wet.getNumChannels();
+    const int wetChannels = wetPanned.getNumChannels();
+    const int fbChannels = feedbackPrePan.getNumChannels();
 
     if (snapPending)
     {
@@ -155,12 +155,11 @@ void MultiHeadDelayLine::process (const juce::dsp::AudioBlock<const float>& inpu
     }
 
     const float invNumSamples = 1.0f / (float) juce::jmax (1, numSamples);
-    const float fbAmount = juce::jlimit (0.0f, 1.25f, feedbackAmount);
 
     for (int i = 0; i < numSamples; ++i)
     {
         const auto modSamples = modulation.advance();
-
+        const juce::int64 base = writePos + (juce::int64) i;
         std::array<std::array<float, 2>, 4> headSamples {};
 
         for (int h = 0; h < 4; ++h)
@@ -176,11 +175,11 @@ void MultiHeadDelayLine::process (const juce::dsp::AudioBlock<const float>& inpu
             {
                 const int dst = juce::jmin (ch, 1);
 
-                // read(ch, offset) = x[n - offset]
-                const float xm1 = readSample (ch, integerDelay + 1);
-                const float x0  = readSample (ch, integerDelay);
-                const float xp1 = readSample (ch, integerDelay - 1);
-                const float xp2 = readSample (ch, integerDelay - 2);
+                // readAt(base, offset) = x[base - offset]
+                const float xm1 = readSampleAt (ch, base, integerDelay + 1);
+                const float x0  = readSampleAt (ch, base, integerDelay);
+                const float xp1 = readSampleAt (ch, base, integerDelay - 1);
+                const float xp2 = readSampleAt (ch, base, integerDelay - 2);
 
                 headSamples[(size_t) h][(size_t) dst] =
                     c[0] * xm1 + c[1] * x0 + c[2] * xp1 + c[3] * xp2;
@@ -203,43 +202,23 @@ void MultiHeadDelayLine::process (const juce::dsp::AudioBlock<const float>& inpu
                 }
 
                 const float panGain = wetChannels == 1 ? 1.0f : pan[(size_t) juce::jmin (outCh, 1)];
-                wet.addSample (outCh, i, source * gain * panGain);
+                wetPanned.addSample (outCh, i, source * gain * panGain);
+            }
+
+            if (tap.feedbackEnabled)
+            {
+                const float fbGain = juce::Decibels::decibelsToGain (tap.gainDb);
+                for (int outCh = 0; outCh < fbChannels; ++outCh)
+                {
+                    const int srcCh = ringChannels == 1 ? 0 : juce::jmin (outCh, 1);
+                    feedbackPrePan.addSample (outCh, i,
+                        headSamples[(size_t) h][(size_t) srcCh] * fbGain);
+                }
             }
         }
 
-        std::array<float, 2> feedback {};
-        for (int h = 0; h < 4; ++h)
-        {
-            const auto& tap = taps[(size_t) h];
-            if (! tap.feedbackEnabled)
-                continue;
-
-            const float gain = juce::Decibels::decibelsToGain (tap.gainDb);
-            for (int ch = 0; ch < ringChannels; ++ch)
-                feedback[(size_t) juce::jmin (ch, 1)] += headSamples[(size_t) h][(size_t) juce::jmin (ch, 1)] * gain;
-        }
-
-        for (int ch = 0; ch < ringChannels; ++ch)
-        {
-            const int srcCh = inputChannels == 1 ? 0 : juce::jmin (ch, inputChannels - 1);
-            float fb = feedback[(size_t) juce::jmin (ch, 1)] * fbAmount;
-
-            // Above 95 % the loop may self-oscillate. A soft limiter keeps the
-            // oscillation warm and bounded instead of exploding numerically.
-            if (fbAmount > 0.95f)
-                fb = std::tanh (fb);
-            else
-                fb = juce::jlimit (-8.0f, 8.0f, fb);
-
-            const float in = input.getSample ((size_t) srcCh, (size_t) i);
-            ring.setSample (ch, (int) (writePos & (juce::int64) ringMask), in + fb);
-        }
-
-        ++writePos;
-
         // Ramp the parameter target across the block before the one-pole
-        // smoother. This removes the block-rate staircase sidebands that a
-        // constant-per-block target would otherwise imprint on a time sweep.
+        // smoother. This removes block-rate staircase sidebands on a sweep.
         const float progress = (float) (i + 1) * invNumSamples;
         for (int h = 0; h < 4; ++h)
         {
@@ -251,6 +230,30 @@ void MultiHeadDelayLine::process (const juce::dsp::AudioBlock<const float>& inpu
     }
 
     previousBaseTargetSamples = baseTargetSamples;
+}
+
+void MultiHeadDelayLine::writeBlock (const juce::dsp::AudioBlock<const float>& record)
+{
+    if (ringSize <= 0 || ring.getNumChannels() <= 0)
+        return;
+
+    const int numSamples = (int) record.getNumSamples();
+    const int recordChannels = (int) record.getNumChannels();
+
+    if (numSamples <= 0 || recordChannels <= 0)
+        return;
+
+    for (int i = 0; i < numSamples; ++i)
+    {
+        for (int ch = 0; ch < ring.getNumChannels(); ++ch)
+        {
+            const int srcCh = recordChannels == 1 ? 0 : juce::jmin (ch, recordChannels - 1);
+            const juce::int64 index = (writePos + (juce::int64) i) & (juce::int64) ringMask;
+            ring.setSample (ch, (int) index, record.getSample ((size_t) srcCh, (size_t) i));
+        }
+    }
+
+    writePos += numSamples;
 }
 
 } // namespace volante

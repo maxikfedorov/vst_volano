@@ -1,0 +1,20 @@
+{
+  "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/sine_1khz.wav",
+  "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_2/validation/oversampling_2x.wav",
+  "sample_rate": 48000,
+  "channels": 2,
+  "frames": 153600,
+  "duration_s": 3.2,
+  "tail_seconds": 0.2,
+  "warmup_seconds": 0.05,
+  "block_size": 512,
+  "bits": 32,
+  "bypass": false,
+  "render_ms": 130.731,
+  "realtime_factor": 0.0409,
+  "latency_samples": 49,
+  "peak_dbfs": -16.015,
+  "rms_dbfs": -19.693,
+  "non_finite_samples": 0,
+  "clipped_samples": 0
+}

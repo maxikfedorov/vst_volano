@@ -377,6 +377,7 @@ int main (int argc, char** argv)
               << "  \"bypass\": " << (bypass ? "true" : "false") << ",\n"
               << "  \"render_ms\": " << juce::String (elapsedMs, 3) << ",\n"
               << "  \"realtime_factor\": " << juce::String (elapsedMs / (duration * 1000.0), 4) << ",\n"
+              << "  \"latency_samples\": " << engine.getLatencySamples() << ",\n"
               << "  \"peak_dbfs\": " << (peak > 0.0f ? juce::String (20.0 * std::log10 (peak), 3) : juce::String ("null")) << ",\n"
               << "  \"rms_dbfs\": " << (rms > 0.0 ? juce::String (20.0 * std::log10 (rms), 3) : juce::String ("null")) << ",\n"
               << "  \"non_finite_samples\": " << nonFinite << ",\n"

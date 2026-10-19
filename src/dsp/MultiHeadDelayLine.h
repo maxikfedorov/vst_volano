@@ -31,10 +31,10 @@ public:
     void setMechanism (float mech, float wowDepth, float wowRate,
                        float flutterDepth, float crinkle) override;
 
-    void process (const juce::dsp::AudioBlock<const float>& input,
-                  juce::AudioBuffer<float>& wet,
-                  const std::array<HeadTap, 4>& taps,
-                  float feedbackAmount) override;
+    void readHeadsBlock (juce::AudioBuffer<float>& wetPanned,
+                         juce::AudioBuffer<float>& feedbackPrePan,
+                         const std::array<HeadTap, 4>& taps) override;
+    void writeBlock (const juce::dsp::AudioBlock<const float>& record) override;
 
     /** 4-point (3rd-order) Lagrange coefficients for frac in [0, 1]. */
     static std::array<float, 4> lagrangeCoefficients (float frac) noexcept;
@@ -47,7 +47,7 @@ public:
 
 private:
     void updateBaseTargets() noexcept;
-    float readSample (int channel, juce::int64 offset) const noexcept;
+    float readSampleAt (int channel, juce::int64 base, juce::int64 offset) const noexcept;
 
     ProcessContext ctx;
     HeadMatrix matrix;

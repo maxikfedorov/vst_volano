@@ -1,0 +1,20 @@
+{
+  "input": "/home/maxim/projects/sandbox/vst_volante/data/iteration_2/validation/aliasing_7khz_input.wav",
+  "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_2/validation/aliasing_4x.wav",
+  "sample_rate": 48000,
+  "channels": 2,
+  "frames": 153600,
+  "duration_s": 3.2,
+  "tail_seconds": 0.2,
+  "warmup_seconds": 0.05,
+  "block_size": 512,
+  "bits": 32,
+  "bypass": false,
+  "render_ms": 130.435,
+  "realtime_factor": 0.0408,
+  "latency_samples": 61,
+  "peak_dbfs": -18.661,
+  "rms_dbfs": -24.291,
+  "non_finite_samples": 0,
+  "clipped_samples": 0
+}

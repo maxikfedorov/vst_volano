@@ -1,6 +1,7 @@
 #pragma once
 
 #include <juce_audio_processors/juce_audio_processors.h>
+#include <array>
 #include "ui/PedalLookAndFeel.h"
 #include "ui/LayoutManager.h"
 #include "ui/PedalCanvas.h"
@@ -34,9 +35,13 @@ public:
 
     void setStatus (const juce::String& text);
 
+    /** Test hook: feed a synthetic tap timestamp (milliseconds). */
+    void handleTapTempoAt (double nowMs);
+
 private:
     void timerCallback() override;
     void updateTapLed();
+    void handleTapTempo();
 
     VolanteAudioProcessor& processor;
     PedalLookAndFeel lookAndFeel;
@@ -54,6 +59,9 @@ private:
 
     bool debugMode = false;
     double tapFlashUntilMs = 0.0;
+    double lastTapMs = 0.0;
+    std::array<double, 3> tapIntervals {};
+    int tapIntervalCount = 0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VolanteAudioProcessorEditor)
 };

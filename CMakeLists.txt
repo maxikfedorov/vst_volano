@@ -13,6 +13,7 @@ add_subdirectory(external/JUCE)
 add_library(volante_dsp STATIC
     src/dsp/HeadMatrix.cpp
     src/dsp/TapeModulation.cpp
+    src/dsp/LoopFilters.cpp
     src/dsp/SaturationModule.cpp
     src/dsp/MultiHeadDelayLine.cpp
     src/dsp/SpaceModule.cpp

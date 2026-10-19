@@ -48,10 +48,7 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
 
     canvas = std::make_unique<PedalCanvas> (processor, layoutManager);
     addAndMakeVisible (*canvas);
-    canvas->setOnTap ([this]
-    {
-        tapFlashUntilMs = juce::Time::getMillisecondCounterHiRes() + 120.0;
-    });
+    canvas->setOnTap ([this] { handleTapTempo(); });
     canvas->setOnStatus ([this] (const juce::String& text) { setStatus (text); });
 
     startTimerHz (30);
@@ -185,6 +182,63 @@ void VolanteAudioProcessorEditor::writeSnapshotToFile (const juce::File& file)
 void VolanteAudioProcessorEditor::setStatus (const juce::String& text)
 {
     statusLabel.setText (text, juce::dontSendNotification);
+}
+
+void VolanteAudioProcessorEditor::handleTapTempo()
+{
+    handleTapTempoAt (juce::Time::getMillisecondCounterHiRes());
+}
+
+void VolanteAudioProcessorEditor::handleTapTempoAt (double now)
+{
+    tapFlashUntilMs = now + 120.0;
+
+    // A gap longer than 2.5 s starts a new tap series.
+    if (lastTapMs <= 0.0 || now - lastTapMs > 2500.0)
+    {
+        lastTapMs = now;
+        tapIntervalCount = 0;
+        setStatus ("Tap: first click");
+        return;
+    }
+
+    const double interval = now - lastTapMs;
+    lastTapMs = now;
+
+    if (interval < 100.0 || interval > 2000.0)
+    {
+        setStatus ("Tap: interval outside 100..2000 ms");
+        return;
+    }
+
+    if (tapIntervalCount < (int) tapIntervals.size())
+    {
+        tapIntervals[(size_t) tapIntervalCount++] = interval;
+    }
+    else
+    {
+        tapIntervals[0] = tapIntervals[1];
+        tapIntervals[1] = tapIntervals[2];
+        tapIntervals[2] = interval;
+    }
+
+    double sum = 0.0;
+    for (int i = 0; i < tapIntervalCount; ++i)
+        sum += tapIntervals[(size_t) i];
+    const double averageMs = sum / (double) juce::jmax (1, tapIntervalCount);
+
+    if (auto* parameter = processor.getApvts().getParameter (params::P_TIME))
+    {
+        if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (parameter))
+        {
+            const float value = juce::jlimit (50.0f, 2000.0f, (float) averageMs);
+            ranged->setValueNotifyingHost (ranged->convertTo0to1 (value));
+        }
+    }
+
+    const double bpm = 60000.0 / juce::jmax (1.0, averageMs);
+    setStatus ("Tap: " + juce::String (bpm, 1) + " BPM / "
+               + juce::String (averageMs, 1) + " ms");
 }
 
 void VolanteAudioProcessorEditor::timerCallback()

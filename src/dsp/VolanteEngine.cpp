@@ -5,6 +5,10 @@
 
 namespace volante
 {
+namespace
+{
+constexpr int internalBlockSize = 64;
+}
 
 VolanteEngine::VolanteEngine()
     : saturation (std::make_unique<SaturationModule>()),
@@ -33,21 +37,29 @@ void VolanteEngine::prepare (double sampleRate, int maxBlockSize, int numChannel
 
     saturation->prepare (context);
     delayLine->prepare (context, 5000.0);
+    loopFilters.prepare (context);
     space->prepare (context);
 
-    wetBuffer.setSize (context.numChannels, context.blockSize, false, true, false);
-    wetBuffer.clear();
+    const int bufferSize = juce::jmax (internalBlockSize, context.blockSize);
 
-    delayBuffer.setSize (context.numChannels, context.blockSize, false, true, false);
+    wetBuffer.setSize (context.numChannels, bufferSize, false, true, false);
+    feedbackBuffer.setSize (context.numChannels, bufferSize, false, true, false);
+    recordBuffer.setSize (context.numChannels, bufferSize, false, true, false);
+    delayBuffer.setSize (context.numChannels, bufferSize, false, true, false);
+    wetBuffer.clear();
+    feedbackBuffer.clear();
+    recordBuffer.clear();
     delayBuffer.clear();
 
-    driveGain.reset (context.sampleRate, 0.02);
     inputSend.reset (context.sampleRate, 0.02);
     echoGain.reset (context.sampleRate, 0.02);
+    repeatsGain.reset (context.sampleRate, 0.02);
+    holdRamp.reset (context.sampleRate, 0.40);
 
-    driveGain.setCurrentAndTargetValue (juce::Decibels::decibelsToGain ((parameters.recLevel - 3.0f) * 1.5f));
     inputSend.setCurrentAndTargetValue (parameters.fsOn ? 1.0f : 0.0f);
     echoGain.setCurrentAndTargetValue (echoLevelToGain (parameters.echoLevel));
+    repeatsGain.setCurrentAndTargetValue (juce::jlimit (0.0f, 1.2f, parameters.repeatsPct / 100.0f));
+    holdRamp.setCurrentAndTargetValue (parameters.fsFav ? 1.0f : 0.0f);
 
     prepared = true;
 }
@@ -59,12 +71,17 @@ void VolanteEngine::reset()
 
     saturation->reset();
     delayLine->reset();
+    loopFilters.reset();
     space->reset();
     wetBuffer.clear();
+    feedbackBuffer.clear();
+    recordBuffer.clear();
     delayBuffer.clear();
-    driveGain.setCurrentAndTargetValue (driveGain.getTargetValue());
+
     inputSend.setCurrentAndTargetValue (inputSend.getTargetValue());
     echoGain.setCurrentAndTargetValue (echoGain.getTargetValue());
+    repeatsGain.setCurrentAndTargetValue (repeatsGain.getTargetValue());
+    holdRamp.setCurrentAndTargetValue (holdRamp.getTargetValue());
 }
 
 void VolanteEngine::setParameters (const ParameterSnapshot& snapshot)
@@ -74,9 +91,10 @@ void VolanteEngine::setParameters (const ParameterSnapshot& snapshot)
     if (! prepared)
         return;
 
-    driveGain.setTargetValue (juce::Decibels::decibelsToGain ((parameters.recLevel - 3.0f) * 1.5f));
     inputSend.setTargetValue (parameters.fsOn ? 1.0f : 0.0f);
     echoGain.setTargetValue (echoLevelToGain (parameters.echoLevel));
+    repeatsGain.setTargetValue (juce::jlimit (0.0f, 1.2f, parameters.repeatsPct / 100.0f));
+    holdRamp.setTargetValue (parameters.fsFav ? 1.0f : 0.0f);
 
     saturation->setOversamplingFactor (1 << juce::jlimit (0, 3, parameters.oversample));
 
@@ -86,6 +104,8 @@ void VolanteEngine::setParameters (const ParameterSnapshot& snapshot)
     delayLine->setHeadOffsets (parameters.headOffsetMs);
     delayLine->setMechanism (parameters.mech, parameters.wowDepth, parameters.wowRate,
                              parameters.flutterDepth, parameters.crinkle);
+
+    loopFilters.setParameters (parameters.lowCut, parameters.wear, parameters.speed);
     space->setMode (parameters.spaceMode);
 }
 
@@ -98,40 +118,12 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
         return;
 
     if (wetBuffer.getNumChannels() < numChannels || wetBuffer.getNumSamples() < numSamples)
-        wetBuffer.setSize (numChannels, numSamples, false, true, false);
-    if (delayBuffer.getNumChannels() < numChannels || delayBuffer.getNumSamples() < numSamples)
-        delayBuffer.setSize (numChannels, numSamples, false, true, false);
-
-    // The dry signal stays in `buffer`; the wet path gets its own copy.
-    for (int ch = 0; ch < numChannels; ++ch)
-        wetBuffer.copyFrom (ch, 0, buffer, ch, 0, numSamples);
-
-    auto wetBlock = juce::dsp::AudioBlock<float> (wetBuffer).getSubBlock (0, (size_t) numSamples);
-
-    // Drive gain + exact compensation keeps the non-saturating stub transparent
-    // while exercising the same smoothed path the saturation stage will use.
-    for (int i = 0; i < numSamples; ++i)
     {
-        const float g = juce::jmax (1.0e-6f, driveGain.getNextValue());
-        const float inv = 1.0f / g;
-        for (int ch = 0; ch < numChannels; ++ch)
-            wetBlock.setSample (ch, i, wetBlock.getSample (ch, i) * g * inv);
-
-        // Soft bypass closes the input to the tape, but the feedback loop and
-        // the four read heads keep running until the tail decays naturally.
-        const float send = inputSend.getNextValue();
-        for (int ch = 0; ch < numChannels; ++ch)
-            wetBlock.setSample (ch, i, wetBlock.getSample (ch, i) * send);
+        wetBuffer.setSize (numChannels, numSamples, false, true, false);
+        feedbackBuffer.setSize (numChannels, numSamples, false, true, false);
+        recordBuffer.setSize (numChannels, numSamples, false, true, false);
+        delayBuffer.setSize (numChannels, numSamples, false, true, false);
     }
-
-    SatParams sat;
-    sat.recLevel = parameters.recLevel;
-    sat.asym = parameters.satAsym;
-    sat.preTightHz = parameters.preTightHz;
-    sat.postBumpDb = parameters.postBumpDb;
-    sat.fizzHz = parameters.fizzHz;
-    sat.topology = parameters.satTopology;
-    saturation->process (wetBlock, sat);
 
     std::array<HeadTap, 4> taps {};
     static constexpr float playGains[3] = { 0.0f, 0.5f, 1.0f };
@@ -148,25 +140,87 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
         taps[(size_t) h].offsetMs = parameters.headOffsetMs[(size_t) h];
     }
 
-    const float feedbackAmount = parameters.repeatsPct / 100.0f;
-    delayLine->process (wetBlock, delayBuffer, taps, feedbackAmount);
+    SatParams sat;
+    sat.recLevel = parameters.recLevel;
+    sat.asym = parameters.satAsym;
+    sat.preTightHz = parameters.preTightHz;
+    sat.postBumpDb = parameters.postBumpDb;
+    sat.fizzHz = parameters.fizzHz;
+    sat.topology = parameters.satTopology;
+    sat.type = parameters.type;
 
-    auto delayBlock = juce::dsp::AudioBlock<float> (delayBuffer).getSubBlock (0, (size_t) numSamples);
-    space->process (delayBlock, parameters.spring / 10.0f, parameters.smear / 10.0f);
-
-    // Authentic Volante mix: dry is always unity (0 with Kill Dry), the echo
-    // level is an additive wet gain (0 = -inf, 7 = 0 dB, 10 = +6 dB).
     const float dryGain = parameters.killDry ? 0.0f : 1.0f;
+    const float spring = parameters.spring / 10.0f;
+    const float smear = parameters.smear / 10.0f;
+    const float ducking = parameters.ducking / 10.0f;
 
-    for (int i = 0; i < numSamples; ++i)
+    for (int start = 0; start < numSamples; start += internalBlockSize)
     {
-        const float wetGain = echoGain.getNextValue();
+        const int n = juce::jmin (internalBlockSize, numSamples - start);
 
+        // 1. Input copy and soft-bypass send ramp.
         for (int ch = 0; ch < numChannels; ++ch)
+            wetBuffer.copyFrom (ch, 0, buffer, ch, start, n);
+
+        for (int i = 0; i < n; ++i)
         {
-            const float dry = buffer.getSample (ch, i);
-            const float wet = ch < delayBuffer.getNumChannels() ? delayBuffer.getSample (ch, i) : 0.0f;
-            buffer.setSample (ch, i, dry * dryGain + wet * wetGain);
+            const float send = inputSend.getNextValue();
+            for (int ch = 0; ch < numChannels; ++ch)
+                wetBuffer.setSample (ch, i, wetBuffer.getSample (ch, i) * send);
+        }
+
+        // 2. Read the four heads at the current (not yet advanced) write
+        //    positions. The inner block is shorter than the minimum head delay.
+        juce::AudioBuffer<float> wetView (delayBuffer.getArrayOfWritePointers(),
+                                         numChannels, 0, n);
+        juce::AudioBuffer<float> feedbackView (feedbackBuffer.getArrayOfWritePointers(),
+                                               numChannels, 0, n);
+        delayLine->readHeadsBlock (wetView, feedbackView, taps);
+
+        // 3. input + feedback -> magnetic record chain -> write.
+        for (int i = 0; i < n; ++i)
+        {
+            const float normal = repeatsGain.getNextValue();
+            const float hold = holdRamp.getNextValue();
+            const float feedback = normal + hold * juce::jmax (0.0f, 1.06f - normal);
+
+            for (int ch = 0; ch < numChannels; ++ch)
+            {
+                const float in = wetBuffer.getSample (ch, i);
+                float fb = feedbackBuffer.getSample (ch, i) * feedback;
+
+                // Safety limiter for the >95 % / Hold region. The musical
+                // saturation still shapes the signal, but this prevents a
+                // linear runaway when Rec Level is low or filters are open.
+                if (feedback > 0.95f)
+                    fb = std::tanh (fb);
+
+                recordBuffer.setSample (ch, i, in + fb);
+            }
+        }
+
+        auto recordBlock = juce::dsp::AudioBlock<float> (recordBuffer).getSubBlock (0, (size_t) n);
+        saturation->process (recordBlock, sat);
+        loopFilters.process (recordBlock);
+
+        juce::dsp::AudioBlock<const float> constRecord = recordBlock;
+        delayLine->writeBlock (constRecord);
+
+        // 4. Space on the panned head output, then dry + echo-level mix.
+        auto delayBlock = juce::dsp::AudioBlock<float> (delayBuffer).getSubBlock (0, (size_t) n);
+        auto dryBlock = juce::dsp::AudioBlock<const float> (buffer).getSubBlock ((size_t) start, (size_t) n);
+        space->process (delayBlock, dryBlock, spring, smear, ducking);
+
+        for (int i = 0; i < n; ++i)
+        {
+            const float wetGain = echoGain.getNextValue();
+
+            for (int ch = 0; ch < numChannels; ++ch)
+            {
+                const float dry = buffer.getSample (ch, start + i);
+                const float wet = delayBuffer.getSample (ch, i);
+                buffer.setSample (ch, start + i, dry * dryGain + wet * wetGain);
+            }
         }
     }
 }

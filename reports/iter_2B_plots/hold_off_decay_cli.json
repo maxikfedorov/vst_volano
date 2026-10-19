@@ -1,0 +1,20 @@
+{
+  "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/sine_1khz.wav",
+  "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_2/validation/hold_off_decay.wav",
+  "sample_rate": 48000,
+  "channels": 2,
+  "frames": 432000,
+  "duration_s": 9.0,
+  "tail_seconds": 6.0,
+  "warmup_seconds": 0.05,
+  "block_size": 512,
+  "bits": 32,
+  "bypass": false,
+  "render_ms": 416.385,
+  "realtime_factor": 0.0463,
+  "latency_samples": 61,
+  "peak_dbfs": -11.832,
+  "rms_dbfs": -22.416,
+  "non_finite_samples": 0,
+  "clipped_samples": 0
+}

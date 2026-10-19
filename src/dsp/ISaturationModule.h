@@ -20,6 +20,7 @@ struct SatParams
     float postBumpDb = 0.0f;
     float fizzHz = 12000.0f;
     int topology = 0;
+    int type = 0; // 0 Studio, 1 Drum, 2 Tape
 };
 
 /** Abstraction of the oversampled drive / hysteresis / tone-shaping stage. */

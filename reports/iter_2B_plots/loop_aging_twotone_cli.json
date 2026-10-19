@@ -1,0 +1,20 @@
+{
+  "input": "/home/maxim/projects/sandbox/vst_volante/data/iteration_2/validation/aging_twotone_input.wav",
+  "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_2/validation/loop_aging_twotone.wav",
+  "sample_rate": 48000,
+  "channels": 2,
+  "frames": 196800,
+  "duration_s": 4.1,
+  "tail_seconds": 4.0,
+  "warmup_seconds": 0.05,
+  "block_size": 512,
+  "bits": 32,
+  "bypass": false,
+  "render_ms": 171.629,
+  "realtime_factor": 0.0419,
+  "latency_samples": 61,
+  "peak_dbfs": -17.211,
+  "rms_dbfs": -42.625,
+  "non_finite_samples": 0,
+  "clipped_samples": 0
+}

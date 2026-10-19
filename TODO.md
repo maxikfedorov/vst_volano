@@ -46,15 +46,18 @@
 - [x] **Moduleinfo:** `juce_vst3_helper` собран под MinGW, `deploy_vst3.sh` генерирует `moduleinfo.json` под Wine с безопасным fallback.
 - [x] **Отчет:** `/reports/iter_2A_report.md` сформирован, git-коммит сделан.
 
-- [ ] **2B (Боевой код — ЗАКРЫТИЕ MVP):**
-  - [x] Линия задержки с 4 головками (`H_PB_1..4`, `H_FB_1..4`, `H_PAN_1..4`, `P_TIME`, `P_SPACING`, `P_SPEED`) — ядро готово в 2A.
-  - [x] Базовая модуляция `P_MECH` (Wow + Flutter) — ядро готово в 2A.
-  - [ ] Фильтры в петле (`P_WEAR`, `P_LOW_CUT`) и зависимость потолка `Wear` от `P_SPEED`.
-  - [ ] Базовый мягкий сатуратор `P_REC_LVL`, фильтры `ADV_PRE_TIGHT/POST_BUMP/FIZZ_TAME`, оверсэмплинг.
-  - [ ] Базовый диффузор `P_SPRING` (*Warm Cloud*), `ADV_SMEAR`, `ADV_DUCKING`.
-  - [ ] Футсвитчи `FS_ON` (tails), `FS_FAV` (Hold/Infinite), `FS_TAP` (tap tempo 100–2000 мс, 2–4 нажатия).
-  - [ ] Tap Tempo -> обновление `P_TIME` в APVTS; синхронизация LED.
-  - [ ] Прогон через `volante_cli`, аудио-примеры, сборка/деплой VST3 и отчет `/reports/iter_2B_report.md`.
+### Итерация 2B: Боевой магнитный тракт и закрытие MVP (ЗАВЕРШЕНА)
+
+- [x] **Record/feedback тракт:** `readHeadsBlock -> input + feedback -> SaturationModule -> LoopFilters -> writeBlock`; внутренний блок 64 сэмпла, каждый повтор проходит через магнитную запись.
+- [x] **Loop-фильтры:** 12 дБ/окт `P_LOW_CUT` (20…380 Гц) и `P_WEAR` (14 кГц…1.2 кГц, Q 0.85…0.92); `P_SPEED` ×0.65/1.0/1.35; bypass при 0/0 для чистого 2A-регресса.
+- [x] **Сатурация:** oversampling 1x/2x/4x/8x, Pre-Tight HPF, асимметричный вейвшейпер + DC Blocker, Post Sub-Bump 75 Гц, Fizz Tame LPF, auto-gain `1/drive`.
+- [x] **P_TYPE:** Studio (bias 0.18), Drum (bias 0.38, mid focus +2.5 дБ @900 Гц), Tape (bias 0.25, Head Bump +3.5 дБ @75 Гц).
+- [x] **Warm Cloud:** 4 all-pass диффузора, стерео cross-feedback, демпфирование 3.5 кГц, модуляция, `ADV_SMEAR`, `ADV_DUCKING`.
+- [x] **FS_ON:** soft bypass входа, dry 1.0 / 0.0 при Kill Dry, wet-silence 0.0; хвост/feedback продолжают работать.
+- [x] **FS_FAV:** рампа feedback 400 мс до 106 %, стабильный Hold (std/mean 0.041, peak 0.283), безопасный `tanh`-лимитер.
+- [x] **FS_TAP:** обновление `P_TIME` со 2-го клика, усреднение последних 3 интервалов, окно 100…2000 мс, сброс после 2.5 с; тест 500 мс pass.
+- [x] **Валидация MVP:** `validate_mvp_2b.py` — THD/чётные гармоники/DC, алиасинг 7 кГц (46.3 дБ), старение повторов (−22 дБ @5 кГц), Warm Cloud, FS_FAV, FS_ON, Tap Tempo, 3 гитарных пресета.
+- [x] **Сборка/деплой:** VST3 18.07 MB + Standalone 17.91 MB, `moduleinfo.json` через Wine, per-user deploy, отчёт `/reports/iter_2B_report.md`.
 
 ---
 
@@ -62,7 +65,7 @@
 
 - [ ] **3A (EDA/Калибровка):** Анализ референсных кривых (Saturn 2 / Decapitator / El Capistan / Thall Amp), математическое моделирование каскада `Pre-HPF -> Asymmetric Hysteresis WaveShaper -> Post Sub-Bump + Moog Ladder LPF`.
 - [ ] **3B (Боевой код):**
-  - [ ] Внедрение `juce::dsp::Oversampling` (`2x/4x/8x`).
+  - [x] Базовый `juce::dsp::Oversampling` 1x/2x/4x/8x внедрён в 2B; в 3B — калибровка 8x и aliasing regression.
   - [ ] Реализация 3 режимов `ADV_SAT_TOPOLOGY` (*El Cap Tape*, *Moog Ladder Fat*, *Thall Low-Chug*) и параметров `ADV_SAT_ASYM`, `ADV_PRE_TIGHT`, `ADV_POST_BUMP`, `ADV_FIZZ_TAME`.
   - [ ] Спектральный тест гармоник (проверка доминирования четных гармоник 2f/4f и отсутствия алиасинга выше 8 кГц). Отчет `/reports/iter_3B_report.md`.
 
@@ -72,7 +75,8 @@
 
 - [ ] **4A (EDA) -> 4B (Боевой код):**
   - [ ] Продвинутая физика ленты: `Crinkle`, `Dropouts`, `Splice`, стерео-азимут (`ADV_AZIMUTH`).
-  - [ ] Расширение слота `P_SPRING` до полноценного модуля `ISpaceModule`: *Warm Cloud*, *Timeline Smear* (размытие атаки внутри петли) и *Dark Sub-Shimmer (-1 Oct)*.
+  - [x] Базовый `ISpaceModule` (*Warm Cloud*) реализован в 2B.
+  - [ ] Расширение `P_SPRING` до *Timeline Smear* и *Dark Sub-Shimmer (-1 Oct)*, калибровка `ADV_SPACE_MODE`.
   - [ ] Реализация динамического дакинга (`ADV_DUCKING`). Отчет `/reports/iter_4B_report.md`.
 
 ---
