@@ -16,11 +16,12 @@ namespace volante
 /**
     Realtime-safe orchestration of the DSP graph.
 
-    Iteration 1B uses transparent module stubs, but the full graph and the
-    parameter smoothing contract are already in place:
-        input -> drive compensation -> saturation -> delay -> space -> mix
-    The engine is shared by VolanteAudioProcessor and volante_cli, which keeps
-    the offline null test honest.
+    Signal flow (2A):
+        input -> drive compensation -> saturation -> 4-head delay
+              -> space -> dry + echo-level wet
+
+    The dry signal always passes at 1.0 (0.0 with SYS_KILL_DRY). P_ECHO_LVL is
+    an additive wet level: 0 = silence, 7 = 0 dB, 10 = +6 dB.
 */
 class VolanteEngine
 {
@@ -36,6 +37,9 @@ public:
 
     const ParameterSnapshot& getParameters() const noexcept { return parameters; }
 
+    /** Authentic Volante mapping: 0 -> 0, 7 -> 1.0, 10 -> 2.0 (linear). */
+    static float echoLevelToGain (float echoLevel) noexcept;
+
 private:
     std::unique_ptr<ISaturationModule> saturation;
     std::unique_ptr<IMultiHeadDelayLine> delayLine;
@@ -44,8 +48,10 @@ private:
     ParameterSnapshot parameters;
     ProcessContext context;
     juce::AudioBuffer<float> wetBuffer;
+    juce::AudioBuffer<float> delayBuffer;
     juce::SmoothedValue<float> driveGain;
-    juce::SmoothedValue<float> bypassMix;
+    juce::SmoothedValue<float> inputSend;
+    juce::SmoothedValue<float> echoGain;
     bool prepared = false;
 };
 

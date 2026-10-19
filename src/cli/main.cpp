@@ -1,8 +1,13 @@
 #include <juce_audio_formats/juce_audio_formats.h>
 #include <juce_core/juce_core.h>
 #include <iostream>
+#include <iomanip>
+#include <vector>
+#include <cmath>
 
 #include "dsp/VolanteEngine.h"
+#include "dsp/MultiHeadDelayLine.h"
+#include "processor/ParameterIDs.h"
 
 namespace
 {
@@ -13,10 +18,129 @@ void printUsage()
         << "Usage:\n"
         << "  volante_cli --input in.wav --output out.wav [options]\n\n"
         << "Options:\n"
-        << "  --block N        processing block size (default 512)\n"
-        << "  --bypass         start with FS_ON = false (soft bypass)\n"
-        << "  --bits 24|32     output bit depth (default 24)\n"
-        << "  --quiet          only print the JSON summary\n";
+        << "  --block N             processing block size (default 512)\n"
+        << "  --bypass              start with FS_ON = false (soft bypass)\n"
+        << "  --bits 24|32          output bit depth (default 24)\n"
+        << "  --param ID=VALUE      set any APVTS parameter (repeatable)\n"
+        << "  --sweep ID=START:END  linear parameter sweep across the output\n"
+        << "  --tail SECONDS        append a silent tail for delay/feedback decay\n"
+        << "  --warmup SECONDS      process silence before the input (settle smoothers)\n"
+        << "  --selftest-lagrange   print Lagrange coefficient self-test and exit\n"
+        << "  --quiet               only print the JSON summary\n\n"
+        << "Examples:\n"
+        << "  volante_cli --input impulse.wav --output out.wav \\\n"
+        << "      --param P_TIME=400 --param P_SPACING=2 --param P_REPEATS=0 \\\n"
+        << "      --param P_ECHO_LVL=7 --param SYS_KILL_DRY=1 --tail 2\n";
+}
+
+bool applyParameter (volante::ParameterSnapshot& s, const juce::String& id, float v)
+{
+    using namespace volante::params;
+
+    auto clamp = [] (float x, float lo, float hi) { return juce::jlimit (lo, hi, x); };
+
+    if (id == P_REC_LVL)  { s.recLevel = clamp (v, 0.0f, 10.0f); return true; }
+    if (id == P_MECH)     { s.mech = clamp (v, 0.0f, 10.0f); return true; }
+    if (id == P_WEAR)     { s.wear = clamp (v, 0.0f, 10.0f); return true; }
+    if (id == P_LOW_CUT)  { s.lowCut = clamp (v, 0.0f, 10.0f); return true; }
+    if (id == P_TIME)     { s.timeMs = clamp (v, 50.0f, 2000.0f); return true; }
+    if (id == P_SPACING)  { s.spacing = clamp (v, 0.0f, 3.0f); return true; }
+    if (id == P_SPEED)    { s.speed = juce::jlimit (0, 2, juce::roundToInt (v)); return true; }
+    if (id == P_TYPE)     { s.type = juce::jlimit (0, 2, juce::roundToInt (v)); return true; }
+    if (id == P_REPEATS)  { s.repeatsPct = clamp (v, 0.0f, 120.0f); return true; }
+    if (id == P_SPRING)   { s.spring = clamp (v, 0.0f, 10.0f); return true; }
+    if (id == P_ECHO_LVL) { s.echoLevel = clamp (v, 0.0f, 10.0f); return true; }
+
+    if (id == H_PB_1) { s.headPlayMode[0] = juce::jlimit (0, 2, juce::roundToInt (v)); return true; }
+    if (id == H_PB_2) { s.headPlayMode[1] = juce::jlimit (0, 2, juce::roundToInt (v)); return true; }
+    if (id == H_PB_3) { s.headPlayMode[2] = juce::jlimit (0, 2, juce::roundToInt (v)); return true; }
+    if (id == H_PB_4) { s.headPlayMode[3] = juce::jlimit (0, 2, juce::roundToInt (v)); return true; }
+
+    if (id == H_FB_1) { s.headFeedback[0] = v > 0.5f; return true; }
+    if (id == H_FB_2) { s.headFeedback[1] = v > 0.5f; return true; }
+    if (id == H_FB_3) { s.headFeedback[2] = v > 0.5f; return true; }
+    if (id == H_FB_4) { s.headFeedback[3] = v > 0.5f; return true; }
+
+    if (id == H_PAN_1) { s.headPan[0] = clamp (v, -1.0f, 1.0f); return true; }
+    if (id == H_PAN_2) { s.headPan[1] = clamp (v, -1.0f, 1.0f); return true; }
+    if (id == H_PAN_3) { s.headPan[2] = clamp (v, -1.0f, 1.0f); return true; }
+    if (id == H_PAN_4) { s.headPan[3] = clamp (v, -1.0f, 1.0f); return true; }
+
+    if (id == FS_ON)  { s.fsOn = v > 0.5f; return true; }
+    if (id == FS_FAV) { s.fsFav = v > 0.5f; return true; }
+    if (id == FS_TAP) { return true; } // trigger only, no persistent DSP state
+
+    if (id == ADV_SAT_TOPOLOGY) { s.satTopology = juce::jlimit (0, 2, juce::roundToInt (v)); return true; }
+    if (id == ADV_SAT_ASYM)     { s.satAsym = clamp (v, 0.0f, 1.0f); return true; }
+    if (id == ADV_PRE_TIGHT)    { s.preTightHz = clamp (v, 20.0f, 300.0f); return true; }
+    if (id == ADV_POST_BUMP)    { s.postBumpDb = clamp (v, 0.0f, 12.0f); return true; }
+    if (id == ADV_FIZZ_TAME)    { s.fizzHz = clamp (v, 3000.0f, 16000.0f); return true; }
+
+    if (id == ADV_WOW_DEPTH)     { s.wowDepth = clamp (v, 0.0f, 10.0f); return true; }
+    if (id == ADV_WOW_RATE)      { s.wowRate = clamp (v, 0.2f, 2.0f); return true; }
+    if (id == ADV_FLUTTER_DEPTH) { s.flutterDepth = clamp (v, 0.0f, 10.0f); return true; }
+    if (id == ADV_CRINKLE)       { s.crinkle = clamp (v, 0.0f, 10.0f); return true; }
+    if (id == ADV_AZIMUTH)       { s.azimuth = clamp (v, 0.0f, 10.0f); return true; }
+
+    if (id == ADV_H1_GAIN) { s.headGainDb[0] = clamp (v, -24.0f, 6.0f); return true; }
+    if (id == ADV_H2_GAIN) { s.headGainDb[1] = clamp (v, -24.0f, 6.0f); return true; }
+    if (id == ADV_H3_GAIN) { s.headGainDb[2] = clamp (v, -24.0f, 6.0f); return true; }
+    if (id == ADV_H4_GAIN) { s.headGainDb[3] = clamp (v, -24.0f, 6.0f); return true; }
+
+    if (id == ADV_H1_OFFSET) { s.headOffsetMs[0] = clamp (v, -25.0f, 25.0f); return true; }
+    if (id == ADV_H2_OFFSET) { s.headOffsetMs[1] = clamp (v, -25.0f, 25.0f); return true; }
+    if (id == ADV_H3_OFFSET) { s.headOffsetMs[2] = clamp (v, -25.0f, 25.0f); return true; }
+    if (id == ADV_H4_OFFSET) { s.headOffsetMs[3] = clamp (v, -25.0f, 25.0f); return true; }
+
+    if (id == ADV_SPACE_MODE) { s.spaceMode = juce::jlimit (0, 2, juce::roundToInt (v)); return true; }
+    if (id == ADV_SMEAR)      { s.smear = clamp (v, 0.0f, 10.0f); return true; }
+    if (id == ADV_DUCKING)    { s.ducking = clamp (v, 0.0f, 10.0f); return true; }
+
+    if (id == SYS_OVERSAMPLE) { s.oversample = juce::jlimit (0, 3, juce::roundToInt (v)); return true; }
+    if (id == SYS_KILL_DRY)   { s.killDry = v > 0.5f; return true; }
+    if (id == SYS_TEMPO_SYNC) { s.tempoSync = v > 0.5f; return true; }
+    if (id == SYS_UI_DEBUG)   { s.uiDebug = v > 0.5f; return true; }
+
+    return false;
+}
+
+struct ParameterSpec
+{
+    juce::String id;
+    float value = 0.0f;
+};
+
+struct SweepSpec
+{
+    juce::String id;
+    float start = 0.0f;
+    float end = 0.0f;
+};
+
+void printLagrangeSelfTest()
+{
+    using volante::MultiHeadDelayLine;
+
+    std::cout << std::setprecision (12);
+    std::cout << "{\n  \"coefficients\": [\n";
+
+    for (int i = 0; i <= 10; ++i)
+    {
+        const float frac = (float) i / 10.0f;
+        const auto c = MultiHeadDelayLine::lagrangeCoefficients (frac);
+        const float sum = c[0] + c[1] + c[2] + c[3];
+        std::cout << "    { \"frac\": " << frac
+                  << ", \"c\": [" << c[0] << ", " << c[1] << ", " << c[2] << ", " << c[3] << "]"
+                  << ", \"sum\": " << sum << " }"
+                  << (i == 10 ? "" : ",") << "\n";
+    }
+
+    const auto zero = MultiHeadDelayLine::lagrangeCoefficients (0.0f);
+    std::cout << "  ],\n"
+              << "  \"zero_frac\": [" << zero[0] << ", " << zero[1] << ", " << zero[2] << ", " << zero[3] << "],\n"
+              << "  \"zero_is_exact\": " << ((zero[0] == 0.0f && zero[1] == 1.0f
+                                               && zero[2] == 0.0f && zero[3] == 0.0f) ? "true" : "false")
+              << "\n}\n";
 }
 } // namespace
 
@@ -27,6 +151,11 @@ int main (int argc, char** argv)
     int bits = 24;
     bool bypass = false;
     bool quiet = false;
+    bool lagrangeSelfTest = false;
+    double tailSeconds = 0.0;
+    double warmupSeconds = 0.0;
+    std::vector<ParameterSpec> parameterSpecs;
+    std::vector<SweepSpec> sweepSpecs;
 
     for (int i = 1; i < argc; ++i)
     {
@@ -39,8 +168,44 @@ int main (int argc, char** argv)
         else if (arg == "--bits")    bits = next().getIntValue() == 32 ? 32 : 24;
         else if (arg == "--bypass")  bypass = true;
         else if (arg == "--quiet")   quiet = true;
+        else if (arg == "--tail")    tailSeconds = juce::jmax (0.0, next().getDoubleValue());
+        else if (arg == "--warmup")  warmupSeconds = juce::jmax (0.0, next().getDoubleValue());
+        else if (arg == "--selftest-lagrange") lagrangeSelfTest = true;
+        else if (arg == "--param")
+        {
+            const auto spec = next();
+            const int eq = spec.indexOfChar ('=');
+            if (eq <= 0)
+            {
+                std::cerr << "Bad --param (expected ID=VALUE): " << spec << "\n";
+                return 2;
+            }
+            parameterSpecs.push_back ({ spec.substring (0, eq), spec.substring (eq + 1).getFloatValue() });
+        }
+        else if (arg == "--sweep")
+        {
+            const auto spec = next();
+            const int eq = spec.indexOfChar ('=');
+            const int colon = spec.indexOfChar (':');
+            if (eq <= 0 || colon <= eq)
+            {
+                std::cerr << "Bad --sweep (expected ID=START:END): " << spec << "\n";
+                return 2;
+            }
+            SweepSpec sw;
+            sw.id = spec.substring (0, eq);
+            sw.start = spec.substring (eq + 1, colon).getFloatValue();
+            sw.end = spec.substring (colon + 1).getFloatValue();
+            sweepSpecs.push_back (sw);
+        }
         else if (arg == "--help" || arg == "-h") { printUsage(); return 0; }
         else { std::cerr << "Unknown argument: " << arg << "\n"; printUsage(); return 2; }
+    }
+
+    if (lagrangeSelfTest)
+    {
+        printLagrangeSelfTest();
+        return 0;
     }
 
     if (inputPath.isEmpty() || outputPath.isEmpty())
@@ -60,26 +225,89 @@ int main (int argc, char** argv)
         return 3;
     }
 
-    const int channels = (int) reader->numChannels;
-    const juce::int64 totalFrames = reader->lengthInSamples;
+    const int sourceChannels = (int) reader->numChannels;
+    const juce::int64 inputFrames = reader->lengthInSamples;
     const double sampleRate = reader->sampleRate;
 
-    juce::AudioBuffer<float> buffer (channels, (int) totalFrames);
-    reader->read (&buffer, 0, (int) totalFrames, 0, true, true);
+    if (sourceChannels <= 0 || inputFrames <= 0)
+    {
+        std::cerr << "Empty input: " << inFile.getFullPathName() << "\n";
+        return 3;
+    }
+
+    // The pedal is a stereo effect. Mono test signals are up-mixed so the
+    // constant-power head panning is exercised in the offline renderer too.
+    const int channels = juce::jmax (2, sourceChannels);
+
+    juce::AudioBuffer<float> source (sourceChannels, (int) inputFrames);
+    reader->read (&source, 0, (int) inputFrames, 0, true, true);
+
+    const juce::int64 tailFrames = (juce::int64) std::llround (tailSeconds * sampleRate);
+    const juce::int64 outputFrames = inputFrames + tailFrames;
+
+    juce::AudioBuffer<float> buffer (channels, (int) outputFrames);
+    buffer.clear();
+
+    for (int ch = 0; ch < channels; ++ch)
+        buffer.copyFrom (ch, 0, source, juce::jmin (ch, sourceChannels - 1), 0, (int) inputFrames);
 
     volante::VolanteEngine engine;
     engine.prepare (sampleRate, blockSize, channels);
 
     volante::ParameterSnapshot snapshot;
     snapshot.fsOn = ! bypass;
+
+    for (const auto& p : parameterSpecs)
+    {
+        if (! applyParameter (snapshot, p.id, p.value))
+        {
+            std::cerr << "Unknown parameter: " << p.id << "\n";
+            return 2;
+        }
+    }
+
+    for (const auto& sw : sweepSpecs)
+    {
+        if (! applyParameter (snapshot, sw.id, sw.start))
+        {
+            std::cerr << "Unknown sweep parameter: " << sw.id << "\n";
+            return 2;
+        }
+    }
+
     engine.setParameters (snapshot);
 
     const auto startMs = juce::Time::getMillisecondCounterHiRes();
 
-    for (int start = 0; start < (int) totalFrames; start += blockSize)
+    // Optional silence pre-roll: settles feedback/smoothing without polluting
+    // the rendered file.
+    const juce::int64 warmupFrames = (juce::int64) std::llround (warmupSeconds * sampleRate);
+    if (warmupFrames > 0)
     {
-        const int n = juce::jmin (blockSize, (int) totalFrames - start);
-        juce::AudioBuffer<float> block (buffer.getArrayOfWritePointers(), channels, start, n);
+        juce::AudioBuffer<float> warm (channels, blockSize);
+        warm.clear();
+
+        for (juce::int64 start = 0; start < warmupFrames; start += blockSize)
+        {
+            const int n = (int) juce::jmin ((juce::int64) blockSize, warmupFrames - start);
+            juce::AudioBuffer<float> block (warm.getArrayOfWritePointers(), channels, 0, n);
+            engine.process (block);
+        }
+    }
+
+    for (juce::int64 start = 0; start < outputFrames; start += blockSize)
+    {
+        const int n = (int) juce::jmin ((juce::int64) blockSize, outputFrames - start);
+
+        if (! sweepSpecs.empty())
+        {
+            const float progress = (float) ((double) start / (double) juce::jmax ((juce::int64) 1, outputFrames));
+            for (const auto& sw : sweepSpecs)
+                applyParameter (snapshot, sw.id, sw.start + (sw.end - sw.start) * progress);
+            engine.setParameters (snapshot);
+        }
+
+        juce::AudioBuffer<float> block (buffer.getArrayOfWritePointers(), channels, (int) start, n);
         engine.process (block);
     }
 
@@ -107,10 +335,9 @@ int main (int argc, char** argv)
 
     // The writer owns the stream from this point.
     stream.release();
-    writer->writeFromAudioSampleBuffer (buffer, 0, (int) totalFrames);
+    writer->writeFromAudioSampleBuffer (buffer, 0, (int) outputFrames);
     writer.reset();
 
-    // Summary metrics.
     float peak = 0.0f;
     double sumSq = 0.0;
     int clipped = 0;
@@ -118,7 +345,7 @@ int main (int argc, char** argv)
     for (int ch = 0; ch < channels; ++ch)
     {
         const auto* data = buffer.getReadPointer (ch);
-        for (int i = 0; i < (int) totalFrames; ++i)
+        for (int i = 0; i < (int) outputFrames; ++i)
         {
             const float v = data[i];
             if (! std::isfinite (v))
@@ -129,8 +356,9 @@ int main (int argc, char** argv)
                 ++clipped;
         }
     }
-    const double rms = std::sqrt (sumSq / (double) juce::jmax (1, (int) totalFrames * channels));
-    const double duration = (double) totalFrames / sampleRate;
+
+    const double rms = std::sqrt (sumSq / (double) juce::jmax (1, (int) (outputFrames * channels)));
+    const double duration = (double) outputFrames / sampleRate;
 
     if (! quiet)
         std::cout << "Rendered " << inFile.getFileName() << " -> " << outFile.getFileName() << "\n";
@@ -140,15 +368,17 @@ int main (int argc, char** argv)
               << "  \"output\": \"" << outFile.getFullPathName().replace ("\\", "\\\\") << "\",\n"
               << "  \"sample_rate\": " << sampleRate << ",\n"
               << "  \"channels\": " << channels << ",\n"
-              << "  \"frames\": " << totalFrames << ",\n"
+              << "  \"frames\": " << outputFrames << ",\n"
               << "  \"duration_s\": " << juce::String (duration, 6) << ",\n"
+              << "  \"tail_seconds\": " << juce::String (tailSeconds, 3) << ",\n"
+              << "  \"warmup_seconds\": " << juce::String (warmupSeconds, 3) << ",\n"
               << "  \"block_size\": " << blockSize << ",\n"
               << "  \"bits\": " << bits << ",\n"
               << "  \"bypass\": " << (bypass ? "true" : "false") << ",\n"
               << "  \"render_ms\": " << juce::String (elapsedMs, 3) << ",\n"
               << "  \"realtime_factor\": " << juce::String (elapsedMs / (duration * 1000.0), 4) << ",\n"
-              << "  \"peak_dbfs\": " << (peak > 0.0f ? juce::String (20.0 * std::log10 (peak), 3) : "-inf") << ",\n"
-              << "  \"rms_dbfs\": " << (rms > 0.0 ? juce::String (20.0 * std::log10 (rms), 3) : "-inf") << ",\n"
+              << "  \"peak_dbfs\": " << (peak > 0.0f ? juce::String (20.0 * std::log10 (peak), 3) : juce::String ("null")) << ",\n"
+              << "  \"rms_dbfs\": " << (rms > 0.0 ? juce::String (20.0 * std::log10 (rms), 3) : juce::String ("null")) << ",\n"
               << "  \"non_finite_samples\": " << nonFinite << ",\n"
               << "  \"clipped_samples\": " << clipped << "\n"
               << "}" << std::endl;

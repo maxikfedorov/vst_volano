@@ -11,6 +11,8 @@ add_subdirectory(external/JUCE)
 # 1. DSP core: no GUI, no APVTS; shared by plugin and headless CLI.
 # ---------------------------------------------------------------------------
 add_library(volante_dsp STATIC
+    src/dsp/HeadMatrix.cpp
+    src/dsp/TapeModulation.cpp
     src/dsp/SaturationModule.cpp
     src/dsp/MultiHeadDelayLine.cpp
     src/dsp/SpaceModule.cpp
@@ -101,6 +103,13 @@ target_compile_definitions(VolanteClone PRIVATE
     JUCE_DISPLAY_SPLASH_SCREEN=0
     JUCE_VST3_CAN_REPLACE_VST2=0
 )
+
+# The cross build cannot execute the Windows manifest helper during the build,
+# so build it as a separate tool. deploy_vst3.sh runs it under Wine and falls
+# back gracefully when Wine/helper is unavailable.
+if (CMAKE_CROSSCOMPILING)
+    _juce_add_vst3_manifest_helper_target()
+endif()
 
 # ---------------------------------------------------------------------------
 # 5. Native Linux headless renderer (never built for the Windows cross build).

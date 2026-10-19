@@ -31,6 +31,53 @@ if [ ! -d "$SOURCE" ]; then
     exit 3
 fi
 
+# Optional VST3 3.7 moduleinfo.json. The helper is a Windows .exe, so it runs
+# under Wine. Failure is non-fatal: the plugin bundle is valid without it.
+generate_moduleinfo() {
+    local bundle="$1"
+    local helper="$ROOT/build_win/juce_vst3_helper.exe"
+    local output="$bundle/Contents/Resources/moduleinfo.json"
+
+    if [ "${VOLANTE_SKIP_MODULEINFO:-0}" = "1" ]; then
+        echo "moduleinfo: skipped by VOLANTE_SKIP_MODULEINFO=1"
+        return 0
+    fi
+    if [ -s "$output" ]; then
+        echo "moduleinfo: already present"
+        return 0
+    fi
+    if [ ! -f "$helper" ]; then
+        echo "moduleinfo: helper not built (optional, continuing)"
+        return 0
+    fi
+    if ! command -v wine >/dev/null 2>&1; then
+        echo "moduleinfo: wine not available (optional, continuing)"
+        return 0
+    fi
+
+    mkdir -p "$bundle/Contents/Resources"
+
+    local win_bundle win_output
+    if [[ "$bundle" == /mnt/* ]]; then
+        win_bundle="$(wslpath -w "$bundle")"
+        win_output="$(wslpath -w "$output")"
+    else
+        win_bundle="Z:$(printf '%s' "$bundle" | sed 's#/#\\#g')"
+        win_output="Z:$(printf '%s' "$output" | sed 's#/#\\#g')"
+    fi
+
+    if WINEDEBUG=-all wine "$helper" -create -version 0.1.0 \
+            -path "$win_bundle" -output "$win_output" >/dev/null 2>&1 \
+       && [ -s "$output" ]; then
+        echo "moduleinfo: generated (VST 3.7 manifest)"
+    else
+        rm -f "$output"
+        echo "moduleinfo: generation failed (optional, continuing)" >&2
+    fi
+}
+
+generate_moduleinfo "$SOURCE"
+
 WIN_USER="${WIN_USER:-maxik}"
 USER_VST3="/mnt/c/Users/$WIN_USER/AppData/Local/Programs/Common/VST3"
 USER_DEST="$USER_VST3/VolanteClone.vst3"

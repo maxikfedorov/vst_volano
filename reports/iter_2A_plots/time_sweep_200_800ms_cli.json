@@ -1,0 +1,19 @@
+{
+  "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/sine_1khz.wav",
+  "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_2/time_sweep_200_800ms.wav",
+  "sample_rate": 48000,
+  "channels": 2,
+  "frames": 216000,
+  "duration_s": 4.5,
+  "tail_seconds": 1.5,
+  "warmup_seconds": 0.05,
+  "block_size": 512,
+  "bits": 32,
+  "bypass": false,
+  "render_ms": 53.453,
+  "realtime_factor": 0.0119,
+  "peak_dbfs": -9.01,
+  "rms_dbfs": -13.161,
+  "non_finite_samples": 0,
+  "clipped_samples": 0
+}

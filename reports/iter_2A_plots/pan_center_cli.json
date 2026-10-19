@@ -1,0 +1,19 @@
+{
+  "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/impulse.wav",
+  "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_2/pan_center.wav",
+  "sample_rate": 48000,
+  "channels": 2,
+  "frames": 120000,
+  "duration_s": 2.5,
+  "tail_seconds": 0.5,
+  "warmup_seconds": 0.05,
+  "block_size": 512,
+  "bits": 32,
+  "bypass": false,
+  "render_ms": 31.038,
+  "realtime_factor": 0.0124,
+  "peak_dbfs": -3.01,
+  "rms_dbfs": -53.802,
+  "non_finite_samples": 0,
+  "clipped_samples": 0
+}
