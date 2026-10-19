@@ -1,0 +1,54 @@
+{
+  "file": "/home/maxim/projects/sandbox/vst_volante/data/iteration_1/sweep_20_20k_pass.wav",
+  "sample_rate": 48000,
+  "channels": 1,
+  "frames": 240000,
+  "duration_s": 5.0,
+  "subtype": "FLOAT",
+  "nan_inf_samples": 0,
+  "all_finite": true,
+  "per_channel": [
+    {
+      "channel": 1,
+      "peak_dbfs": -6.021,
+      "peak_linear": 0.5,
+      "rms_dbfs": -9.04,
+      "rms_linear": 0.353197,
+      "dc_offset": 0.00060225,
+      "dc_offset_dbfs": -64.405,
+      "crest_factor_db": 3.019,
+      "clipped_samples": 0,
+      "full_scale_samples": 0
+    }
+  ],
+  "spectral": {
+    "fft_size": 240000,
+    "bin_hz": 0.2,
+    "dominant_peaks": [
+      {
+        "freq_hz": 209.4,
+        "level_dbfs": -40.89
+      },
+      {
+        "freq_hz": 214.6,
+        "level_dbfs": -40.89
+      },
+      {
+        "freq_hz": 204.2,
+        "level_dbfs": -40.89
+      },
+      {
+        "freq_hz": 219.8,
+        "level_dbfs": -40.89
+      },
+      {
+        "freq_hz": 199.0,
+        "level_dbfs": -40.89
+      },
+      {
+        "freq_hz": 225.0,
+        "level_dbfs": -40.9
+      }
+    ]
+  }
+}

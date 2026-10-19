@@ -1,0 +1,69 @@
+#include <juce_gui_basics/juce_gui_basics.h>
+#include <juce_audio_utils/juce_audio_utils.h>
+#include <iostream>
+
+#include "processor/VolanteAudioProcessor.h"
+#include "processor/VolanteAudioProcessorEditor.h"
+
+int main (int argc, char** argv)
+{
+    juce::ScopedJuceInitialiser_GUI juceInit;
+
+    const bool listParams = argc > 1 && juce::String (argv[1]) == "--list-params";
+
+    auto outDir = juce::File::getCurrentWorkingDirectory().getChildFile ("reports/iter_1B_plots");
+    if (argc > 1 && juce::String (argv[1]) != "--save-layout")
+        outDir = juce::File::getCurrentWorkingDirectory().getChildFile (juce::String (argv[1]));
+
+    if (! outDir.exists() && ! outDir.createDirectory().wasOk())
+    {
+        std::cerr << "Cannot create output directory: " << outDir.getFullPathName() << "\n";
+        return 2;
+    }
+
+    volante::VolanteAudioProcessor processor;
+    processor.prepareToPlay (48000.0, 512);
+
+    if (listParams)
+    {
+        for (auto* p : processor.getParameters())
+        {
+            if (auto* rp = dynamic_cast<juce::RangedAudioParameter*> (p))
+                std::cout << rp->getParameterID() << " | " << rp->getName (64) << "\n";
+        }
+        return 0;
+    }
+
+    std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
+    auto* pedalEditor = dynamic_cast<volante::VolanteAudioProcessorEditor*> (editor.get());
+    if (pedalEditor == nullptr)
+    {
+        std::cerr << "Unexpected editor type\n";
+        return 3;
+    }
+
+    pedalEditor->setSize (1160, 780);
+    pedalEditor->setVisible (true);
+
+    const auto defaultFile = outDir.getChildFile ("ui_snapshot_default.png");
+    pedalEditor->writeSnapshotToFile (defaultFile);
+    std::cout << "wrote " << defaultFile.getFullPathName() << "\n";
+
+    pedalEditor->setLayoutDebugMode (true);
+    const auto debugFile = outDir.getChildFile ("ui_snapshot_debug_mode.png");
+    pedalEditor->writeSnapshotToFile (debugFile);
+    std::cout << "wrote " << debugFile.getFullPathName() << "\n";
+
+    pedalEditor->setLayoutDebugMode (false);
+
+    for (int i = 1; i + 1 < argc; ++i)
+    {
+        if (juce::String (argv[i]) == "--save-layout")
+        {
+            auto target = juce::File::getCurrentWorkingDirectory().getChildFile (juce::String (argv[i + 1]));
+            pedalEditor->saveLayoutToFile (target);
+            std::cout << "saved layout " << target.getFullPathName() << "\n";
+        }
+    }
+    return 0;
+}

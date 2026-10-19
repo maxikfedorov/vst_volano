@@ -1,0 +1,54 @@
+{
+  "file": "/home/maxim/projects/sandbox/vst_volante/data/iteration_1/sine_100hz_pass.wav",
+  "sample_rate": 48000,
+  "channels": 1,
+  "frames": 144000,
+  "duration_s": 3.0,
+  "subtype": "FLOAT",
+  "nan_inf_samples": 0,
+  "all_finite": true,
+  "per_channel": [
+    {
+      "channel": 1,
+      "peak_dbfs": -6.0,
+      "peak_linear": 0.501187,
+      "rms_dbfs": -9.01,
+      "rms_linear": 0.354393,
+      "dc_offset": -6e-08,
+      "dc_offset_dbfs": -144.604,
+      "crest_factor_db": 3.01,
+      "clipped_samples": 0,
+      "full_scale_samples": 0
+    }
+  ],
+  "spectral": {
+    "fft_size": 144000,
+    "bin_hz": 0.3333,
+    "dominant_peaks": [
+      {
+        "freq_hz": 100.0,
+        "level_dbfs": -6.0
+      },
+      {
+        "freq_hz": 105.33,
+        "level_dbfs": -157.3
+      },
+      {
+        "freq_hz": 94.67,
+        "level_dbfs": -157.3
+      },
+      {
+        "freq_hz": 19100.0,
+        "level_dbfs": -157.75
+      },
+      {
+        "freq_hz": 17500.0,
+        "level_dbfs": -159.1
+      },
+      {
+        "freq_hz": 14100.0,
+        "level_dbfs": -159.15
+      }
+    ]
+  }
+}

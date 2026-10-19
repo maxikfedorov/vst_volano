@@ -1,0 +1,62 @@
+#pragma once
+
+#include <array>
+
+namespace volante
+{
+
+/** Plain, allocation-free snapshot of all APVTS values used by the DSP core. */
+struct ParameterSnapshot
+{
+    // CORE_PEDAL
+    float recLevel = 3.0f;
+    float mech = 2.5f;
+    float wear = 4.0f;
+    float lowCut = 2.0f;
+    float timeMs = 500.0f;
+    float spacing = 0.0f;      // 0..3 continuous, UI snaps to integers
+    float repeatsPct = 45.0f;
+    float spring = 2.0f;
+    float echoLevel = 5.0f;
+
+    int speed = 1;             // 0 Half, 1 Norm, 2 Double
+    int type = 0;              // 0 Studio, 1 Drum, 2 Tape
+
+    std::array<int, 4> headPlayMode { 2, 2, 2, 2 }; // 0 Off, 1 Half, 2 Full
+    std::array<bool, 4> headFeedback { false, false, false, false };
+    std::array<float, 4> headPan { 0.0f, 0.0f, 0.0f, 0.0f };
+
+    bool fsOn = true;
+    bool fsFav = false;
+
+    // ADV_DRIVE_FAT
+    int satTopology = 0;
+    float satAsym = 0.2f;
+    float preTightHz = 40.0f;
+    float postBumpDb = 0.0f;
+    float fizzHz = 12000.0f;
+
+    // ADV_TAPE_WOW
+    float wowDepth = 2.0f;
+    float wowRate = 0.6f;
+    float flutterDepth = 1.5f;
+    float crinkle = 0.0f;
+    float azimuth = 0.0f;
+
+    // ADV_HEAD_MATRIX
+    std::array<float, 4> headGainDb { 0.0f, 0.0f, 0.0f, 0.0f };
+    std::array<float, 4> headOffsetMs { 0.0f, 0.0f, 0.0f, 0.0f };
+
+    // ADV_SPACE_DYNAMICS
+    int spaceMode = 0;
+    float smear = 0.0f;
+    float ducking = 0.0f;
+
+    // SYS_SETTINGS
+    int oversample = 2;        // 0 1x, 1 2x, 2 4x, 3 8x
+    bool killDry = false;
+    bool tempoSync = false;
+    bool uiDebug = false;
+};
+
+} // namespace volante

@@ -1,0 +1,25 @@
+{
+  "criterion": "max |input - output| < -120 dBFS",
+  "all_pass": true,
+  "results": [
+    {
+      "input": "data/test_inputs/impulse.wav",
+      "output": "data/iteration_1/impulse_bypass.wav",
+      "sample_rate_in": 48000,
+      "sample_rate_out": 48000,
+      "channels": 1,
+      "frames_compared": 96000,
+      "max_abs_diff": 0.0,
+      "max_diff_dbfs": null,
+      "rms_diff_dbfs": null,
+      "peak_in": 0.9999998807907104,
+      "peak_out": 0.9999998807907104,
+      "peak_delta_dbfs": null,
+      "dc_in": 1.0416665424903233e-05,
+      "dc_out": 1.0416665424903233e-05,
+      "dc_delta": 0.0,
+      "non_finite_diff_samples": 0,
+      "pass_lt_minus_120_dbfs": true
+    }
+  ]
+}

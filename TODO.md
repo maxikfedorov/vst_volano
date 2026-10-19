@@ -16,13 +16,17 @@
 - [x] **Проектирование архитектуры C++ классов и `layout.json`:** координаты 9 крутилок, 2 тумблеров, 8 кнопок головок, 3 футсвитчей и 3 LED сохранены в `/assets/layout.json`; сетка-оверлей в `/reports/iter_1A_plots/pedal_grid_overlay.png`.
 - [x] **Отчет:** `/reports/iter_1A_report.md` сформирован, git-коммит сделан.
 
-### Итерация 1B: Боевой каркас плагина, UI педали и Headless-рендерер
+### Итерация 1B: Боевой каркас плагина, UI педали и Headless-рендерер (ЗАВЕРШЕНА)
 
-- [ ] Настроить `CMakeLists.txt` для двойной сборки: Linux CLI (`volante_cli`) и Windows VST3/Standalone (`VolanteClone.vst3`) с toolchain `cmake/toolchain-mingw-w64-x86_64.cmake`.
-- [ ] Реализовать полное дерево параметров `APVTS` со всеми ID из `README.md` (чтобы автоматизация DAW сразу видела структуру).
-- [ ] Отрисовать UI педали (`pedal_bg.png`), вращающиеся крутилки (`knob_clean.png` + векторная риска), векторные светящиеся кнопки головок `1-4` и тумблеры.
-- [ ] Встроить в UI режим калибровки (`Debug Layout Mode` по клавише `F12` или кнопке в топ-баре): возможность перетаскивать элементы мышкой прямо по педали с автоматическим сохранением точных координат в `/assets/layout.json`.
-- [ ] Собрать Windows `.vst3`, задеплоить в per-user VST3-папку `/mnt/c/Users/maxik/AppData/Local/Programs/Common/VST3/VolanteClone.vst3` (Program Files требует прав администратора) и выпустить отчет `/reports/iter_1B_report.md`.
+- [x] **CMake-каркас:** `volante_dsp` (static), `VolanteAssets` (BinaryData), `volante_ui`, `VolanteClone` (VST3 + Standalone), `volante_cli`, `volante_ui_snapshot`; toolchain `cmake/toolchain-mingw-w64-x86_64.cmake`.
+- [x] **Полное дерево APVTS:** 51 параметр — `CORE_PEDAL` (26), `ADV_DRIVE_FAT` (5), `ADV_TAPE_WOW` (5), `ADV_HEAD_MATRIX` (8), `ADV_SPACE_DYNAMICS` (3), `SYS_SETTINGS` (4); проверено совпадение ID с README.
+- [x] **DSP-заглушки:** `ISaturationModule`, `IMultiHeadDelayLine`, `ISpaceModule` + pass-through реализации; `VolanteEngine` с мягким байпасом и сглаживанием; сквозной тракт проверен.
+- [x] **UI педали:** кадрирование фона, антрацитовый фон `pedal_bg_dark.png`, 9 крутилок с векторной рисковой (`-135°..+135°`), 2 тумблера, 8 кнопок головок, 3 футсвича, 3 LED, топ-бар с Oversampling и `F12`.
+- [x] **Debug Layout Mode:** сетка 50 px, контуры/ID, drag мышью, колесо = радиус, `Save Layout`/`Ctrl+S`, запись в `Documents/VolanteClone/layout.json` + буфер обмена; round-trip 25 контролов проверен.
+- [x] **Snapshot UI:** `reports/iter_1B_plots/ui_snapshot_default.png`, `ui_snapshot_debug_mode.png`.
+- [x] **Headless CLI:** `volante_cli` собран, все 5 сигналов отрендерены в `/data/iteration_1/` (32-bit float), Null Test = цифровой ноль, анализ сохранён.
+- [x] **Windows-сборка и деплой:** `VolanteClone_VST3` (15.7 MB) и `VolanteClone_Standalone` (17.1 MB) собраны MinGW, задеплоены в per-user VST3; `deploy_vst3.sh --system` добавлен для UAC-варианта.
+- [x] **Отчет:** `/reports/iter_1B_report.md` сформирован, git-коммит сделан.
 
 ---
 

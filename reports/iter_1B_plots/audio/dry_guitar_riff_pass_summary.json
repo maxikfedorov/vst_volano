@@ -1,0 +1,66 @@
+{
+  "file": "/home/maxim/projects/sandbox/vst_volante/data/iteration_1/dry_guitar_riff_pass.wav",
+  "sample_rate": 48000,
+  "channels": 2,
+  "frames": 240000,
+  "duration_s": 5.0,
+  "subtype": "FLOAT",
+  "nan_inf_samples": 0,
+  "all_finite": true,
+  "per_channel": [
+    {
+      "channel": 1,
+      "peak_dbfs": -6.0,
+      "peak_linear": 0.501187,
+      "rms_dbfs": -23.963,
+      "rms_linear": 0.063363,
+      "dc_offset": 3.39e-06,
+      "dc_offset_dbfs": -109.399,
+      "crest_factor_db": 17.963,
+      "clipped_samples": 0,
+      "full_scale_samples": 0
+    },
+    {
+      "channel": 2,
+      "peak_dbfs": -7.395,
+      "peak_linear": 0.426834,
+      "rms_dbfs": -23.736,
+      "rms_linear": 0.065043,
+      "dc_offset": 3.08e-06,
+      "dc_offset_dbfs": -110.216,
+      "crest_factor_db": 16.341,
+      "clipped_samples": 0,
+      "full_scale_samples": 0
+    }
+  ],
+  "spectral": {
+    "fft_size": 240000,
+    "bin_hz": 0.2,
+    "dominant_peaks": [
+      {
+        "freq_hz": 589.0,
+        "level_dbfs": -36.9
+      },
+      {
+        "freq_hz": 441.0,
+        "level_dbfs": -37.1
+      },
+      {
+        "freq_hz": 370.8,
+        "level_dbfs": -37.22
+      },
+      {
+        "freq_hz": 785.2,
+        "level_dbfs": -39.59
+      },
+      {
+        "freq_hz": 1112.0,
+        "level_dbfs": -41.07
+      },
+      {
+        "freq_hz": 741.4,
+        "level_dbfs": -41.2
+      }
+    ]
+  }
+}

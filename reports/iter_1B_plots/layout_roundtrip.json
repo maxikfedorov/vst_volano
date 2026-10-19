@@ -1,0 +1,200 @@
+{
+  "schema_version": "1.0",
+  "generated_by": "VolanteClone Debug Layout Mode",
+  "iteration": "1B",
+  "design_width": 1254.0,
+  "design_height": 1254.0,
+  "source_image": "assets/pedal_bg.png",
+  "coordinate_system": "pixels, origin top-left, x right, y down",
+  "pedal_body_bbox": [
+    58.0,
+    268.0,
+    1166.0,
+    957.0
+  ],
+  "knobs": [
+    {
+      "id": "P_REC_LVL",
+      "label": "REC LEVEL",
+      "x": 166.8999938964844,
+      "y": 380.0,
+      "radius": 40.0
+    },
+    {
+      "id": "P_MECH",
+      "label": "MECHANICS",
+      "x": 340.6000061035156,
+      "y": 380.7000122070312,
+      "radius": 40.0
+    },
+    {
+      "id": "P_TIME",
+      "label": "TIME",
+      "x": 615.5,
+      "y": 381.7999877929688,
+      "radius": 40.0
+    },
+    {
+      "id": "P_REPEATS",
+      "label": "REPEATS",
+      "x": 884.5999755859375,
+      "y": 382.2999877929688,
+      "radius": 40.0
+    },
+    {
+      "id": "P_ECHO_LVL",
+      "label": "ECHO LEVEL",
+      "x": 1060.5,
+      "y": 382.7999877929688,
+      "radius": 40.0
+    },
+    {
+      "id": "P_LOW_CUT",
+      "label": "LOW CUT",
+      "x": 166.8000030517578,
+      "y": 542.0,
+      "radius": 40.0
+    },
+    {
+      "id": "P_WEAR",
+      "label": "WEAR",
+      "x": 340.3999938964844,
+      "y": 542.7000122070312,
+      "radius": 40.0
+    },
+    {
+      "id": "P_SPACING",
+      "label": "SPACING",
+      "x": 884.7000122070312,
+      "y": 543.9000244140625,
+      "radius": 32.0
+    },
+    {
+      "id": "P_SPRING",
+      "label": "SPRING",
+      "x": 1060.699951171875,
+      "y": 544.2999877929688,
+      "radius": 40.0
+    }
+  ],
+  "toggles": [
+    {
+      "id": "P_TYPE",
+      "label": "TYPE",
+      "x": 507.7999877929688,
+      "y": 389.2999877929688,
+      "radius": 28.0
+    },
+    {
+      "id": "P_SPEED",
+      "label": "SPEED",
+      "x": 718.9000244140625,
+      "y": 390.0,
+      "radius": 28.0
+    }
+  ],
+  "head_buttons": [
+    {
+      "id": "H_PB_1",
+      "label": "HEAD 1 PLAY",
+      "x": 484.5,
+      "y": 514.5,
+      "radius": 16.0
+    },
+    {
+      "id": "H_PB_2",
+      "label": "HEAD 2 PLAY",
+      "x": 571.0,
+      "y": 515.0,
+      "radius": 16.0
+    },
+    {
+      "id": "H_PB_3",
+      "label": "HEAD 3 PLAY",
+      "x": 657.5,
+      "y": 514.5,
+      "radius": 16.0
+    },
+    {
+      "id": "H_PB_4",
+      "label": "HEAD 4 PLAY",
+      "x": 743.5,
+      "y": 514.5,
+      "radius": 16.0
+    },
+    {
+      "id": "H_FB_1",
+      "label": "HEAD 1 FEEDBACK",
+      "x": 484.5,
+      "y": 574.5,
+      "radius": 16.0
+    },
+    {
+      "id": "H_FB_2",
+      "label": "HEAD 2 FEEDBACK",
+      "x": 571.0,
+      "y": 574.5,
+      "radius": 16.0
+    },
+    {
+      "id": "H_FB_3",
+      "label": "HEAD 3 FEEDBACK",
+      "x": 657.0,
+      "y": 575.5,
+      "radius": 16.0
+    },
+    {
+      "id": "H_FB_4",
+      "label": "HEAD 4 FEEDBACK",
+      "x": 744.0,
+      "y": 574.5,
+      "radius": 16.0
+    }
+  ],
+  "footswitches": [
+    {
+      "id": "FS_ON",
+      "label": "ON",
+      "x": 181.0,
+      "y": 817.2999877929688,
+      "radius": 52.0
+    },
+    {
+      "id": "FS_FAV",
+      "label": "FAVORITE",
+      "x": 612.2999877929688,
+      "y": 816.2000122070312,
+      "radius": 50.0
+    },
+    {
+      "id": "FS_TAP",
+      "label": "TAP",
+      "x": 1044.800048828125,
+      "y": 820.5999755859375,
+      "radius": 52.0
+    }
+  ],
+  "leds": [
+    {
+      "id": "FS_ON_LED",
+      "label": "",
+      "x": 189.0,
+      "y": 733.0,
+      "radius": 10.0
+    },
+    {
+      "id": "FS_FAV_LED",
+      "label": "",
+      "x": 614.0,
+      "y": 732.5,
+      "radius": 10.0
+    },
+    {
+      "id": "FS_TAP_LED",
+      "label": "",
+      "x": 1037.0,
+      "y": 732.0,
+      "radius": 10.0
+    }
+  ]
+}
