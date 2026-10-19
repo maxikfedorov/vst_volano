@@ -36,6 +36,7 @@ __pycache__/
 
 # --- Regenerated validation renders (only musical presets are committed) ---
 /data/iteration_2/validation/*.wav
+/data/iteration_2c/validation/*.wav
 
 # --- Local dependencies: JUCE is a git submodule, never store build trees ---
 /external/JUCE/build/

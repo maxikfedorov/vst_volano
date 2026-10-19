@@ -41,11 +41,13 @@ public:
     //==========================================================================
     juce::AudioProcessorValueTreeState& getApvts() noexcept { return apvts; }
     const juce::AudioProcessorValueTreeState& getApvts() const noexcept { return apvts; }
+    juce::UndoManager& getUndoManager() noexcept { return undoManager; }
 
     ParameterSnapshot readParameterSnapshot() const;
     float getParameterValue (const char* id) const;
 
 private:
+    juce::UndoManager undoManager;
     juce::AudioProcessorValueTreeState apvts;
     VolanteEngine engine;
 

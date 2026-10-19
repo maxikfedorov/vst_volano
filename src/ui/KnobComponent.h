@@ -22,20 +22,28 @@ public:
     double snapValue (double attemptedValue, DragMode dragMode) override;
 
     void setDisplayName (juce::String n) { displayName = std::move (n); }
+    void setValueFormatter (std::function<juce::String (double)> formatter)
+    {
+        textFromValueFunction = std::move (formatter);
+    }
+    void rebindTo (const juce::String& parameterID, bool snapIntegers);
     void setSnapToIntegers (bool shouldSnap, double tolerance = 0.05)
     {
         snapEnabled = shouldSnap;
         snapTolerance = tolerance;
     }
+    void setStepSize (double step) { stepSize = step; }
 
     juce::String getDisplayName() const { return displayName; }
     juce::String getControlId() const { return controlId; }
 
 private:
+    juce::AudioProcessorValueTreeState& state;
     juce::String displayName;
     juce::String controlId;
     bool snapEnabled = false;
     double snapTolerance = 0.05;
+    double stepSize = 0.0;
     bool hovered = false;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> attachment;
 

@@ -19,7 +19,7 @@
 ### Итерация 1B: Боевой каркас плагина, UI педали и Headless-рендерер (ЗАВЕРШЕНА)
 
 - [x] **CMake-каркас:** `volante_dsp` (static), `VolanteAssets` (BinaryData), `volante_ui`, `VolanteClone` (VST3 + Standalone), `volante_cli`, `volante_ui_snapshot`; toolchain `cmake/toolchain-mingw-w64-x86_64.cmake`.
-- [x] **Полное дерево APVTS:** 51 параметр — `CORE_PEDAL` (26), `ADV_DRIVE_FAT` (5), `ADV_TAPE_WOW` (5), `ADV_HEAD_MATRIX` (8), `ADV_SPACE_DYNAMICS` (3), `SYS_SETTINGS` (4); проверено совпадение ID с README.
+- [x] **Полное дерево APVTS:** 56 параметров — `CORE_PEDAL` (31), `ADV_DRIVE_FAT` (5), `ADV_TAPE_WOW` (5), `ADV_HEAD_MATRIX` (8), `ADV_SPACE_DYNAMICS` (3), `SYS_SETTINGS` (4); проверено совпадение ID с README.
 - [x] **DSP-заглушки:** `ISaturationModule`, `IMultiHeadDelayLine`, `ISpaceModule` + pass-through реализации; `VolanteEngine` с мягким байпасом и сглаживанием; сквозной тракт проверен.
 - [x] **UI педали:** кадрирование фона, антрацитовый фон `pedal_bg_dark.png`, 9 крутилок с векторной рисковой (`-135°..+135°`), 2 тумблера, 8 кнопок головок, 3 футсвича, 3 LED, топ-бар с Oversampling и `F12`.
 - [x] **Debug Layout Mode:** сетка 50 px, контуры/ID, drag мышью, колесо = радиус, `Save Layout`/`Ctrl+S`, запись в `Documents/VolanteClone/layout.json` + буфер обмена; round-trip 25 контролов проверен.
@@ -61,6 +61,26 @@
 
 ---
 
+### Итерация 2C: DAW UX, Top-Bar, Tempo Sync, Mix и Time Warp (ЗАВЕРШЕНА)
+
+- [x] **Вращение спрайта крутилки:** `knob_clean.png` и векторная риска вращаются вместе на `-135°..+135°` вокруг центра; контактная тень статична и нарисована под спрайтом.
+- [x] **Кнопки без паразитных колец:** убраны декоративные окружности вокруг 8 кнопок головок и 3 футсвитчей в обычном режиме; контуры остаются только в `F12 Layout Debug`.
+- [x] **Анимация нажатия:** `+2 px` вниз, масштаб `0.96x`, затемнение/внутренняя тень; активное состояние — мягкое радиальное свечение тела кнопки/LED.
+- [x] **Размер и масштабирование окна:** дефолт `986×663` (85 %); нативный `ResizableCornerComponent`, фиксированные пропорции, лимиты `60…150 %`; пресеты `75/85/100/125/150 %` в Settings.
+- [x] **Top-Bar:** `FEDOROV / VOLANTE`, Undo/Redo (`juce::UndoManager`), Presets (`<`, список, `>`, Save, Save As...), A/B + Copy, SYNC, WARP, ADVANCED, Help `?`, Settings `...`.
+- [x] **5 заводских пресетов + Init:** Warm Tape, Fat Drum, Golden Cloud, Silver Ambient, Studio Clean; сохранение/загрузка XML в `Documents/VolanteClone/Presets`.
+- [x] **A/B:** независимые снимки состояния APVTS в памяти, мгновенное переключение A/B и Copy.
+- [x] **Help Mode:** английские всплывающие карточки с заголовком, описанием и модификаторами для всех контролов; вне Help Mode тултипы отключены.
+- [x] **`P_MIX`:** новая ручка Mix `0…100 %` (default 50 %), equal-power Dry/Wet; `P_ECHO_LVL` переведён в мастер/буст `-12…+6 dB` (0 dB = unity).
+- [x] **Tempo Sync:** чтение BPM из `getPlayHead()` с fallback 120; `P_SYNC_DIV` (11 длительностей); при SYNC ручка Time переключает ноты (`1/8D` при 120 BPM = 375.0 ms).
+- [x] **Time Warp / Whammy:** `P_WARP_ON`, `P_WARP_AMOUNT`, `P_WARP_SPEED`; медленный LFO + envelope-triggered модуляция `±15…80 ms`; демо `data/iteration_2c/guitar_time_warp_whammy.wav`.
+- [x] **Шаг крутилок:** по умолчанию музыкальные шаги (`Time` 5 ms, `Repeats` 1 %, остальные 0.1, Mix 1 %); **Alt+Drag** (и Shift+Drag) — плавная тонкая настройка без шага.
+- [x] **Педаль v2:** прозрачный `pedal_bg_v2.png` на белом фоне; все 9 крутилок увеличены до радиуса 58 (чуть меньше кольца SPACING).
+- [x] **Валидация:** `validate_iter_2c.py` — Tempo Sync 375.0 ms (0 samples), Mix 0/100, Time Warp pitch std 126 Hz, гитарный демо-рендер без клиппинга; 2A/2B регрессы обновлены.
+- [x] **Сборка/деплой/отчет:** Windows VST3 + Standalone, `moduleinfo.json`, per-user deploy, `reports/iter_2C_report.md`, скриншоты `reports/iter_2C_plots/ui_2c_*.png`.
+
+---
+
 ## Итерация 3: Алгоритмический «Жир» (Zero-Fizz Fat Saturation Engine)
 
 - [ ] **3A (EDA/Калибровка):** Анализ референсных кривых (Saturn 2 / Decapitator / El Capistan / Thall Amp), математическое моделирование каскада `Pre-HPF -> Asymmetric Hysteresis WaveShaper -> Post Sub-Bump + Moog Ladder LPF`.
@@ -86,7 +106,8 @@
 - [ ] **5A (UX Layout) -> 5B (Боевой код):**
   - [ ] Реализация выдвижного дока `ADV_DRAWER` в нижней части окна с 4 категориальными табами слева.
   - [ ] Эффект **Contextual Spotlight**: при открытии вкладки в Advanced-панели или правом клике по крутилке педаль плавно диммируется, подсвечивая активные органы управления на корпусе педали.
-  - [ ] Топ-бар с менеджером пресетов (XML/JSON), кнопками `Kill Dry`, `Oversampling` и заводским банком пресетов (*Nostalgic Tape*, *Moog Fat Lead*, *Thall Ambient Clean*, *Golden Cloud*).
+  - [x] Базовый топ-бар с пресетами, A/B, Undo/Redo, Kill Dry и Oversampling реализован в 2C.
+  - [ ] Полный менеджер банков/категорий и расширенный банк заводских пресетов в 5B.
   - [ ] Профилирование нагрузки на CPU и финальный отчет `/reports/iter_5B_report.md`.
 
 ---

@@ -1,0 +1,43 @@
+{
+  "iteration": "2C",
+  "tempo_sync": {
+    "bpm": 120.0,
+    "division": "1/8D",
+    "effective_time_ms_from_cli": 375.0,
+    "expected_delay_ms": 375.0,
+    "measured_delay_ms": 375.0,
+    "error_samples": 0.0,
+    "peak": 0.707107,
+    "non_finite": 0,
+    "pass": true
+  },
+  "mix": {
+    "input_peak": 0.501187,
+    "dry_peak": 0.501187,
+    "wet_peak": 0.354393,
+    "dry_is_input": true,
+    "wet_is_present": true,
+    "pass": true
+  },
+  "time_warp": {
+    "off_std_hz": 0.0,
+    "on_std_hz": 126.005,
+    "on_pitch_range_hz": [
+      839.8402,
+      1281.2794
+    ],
+    "non_finite": 0,
+    "pass": true
+  },
+  "guitar_demo": {
+    "file": "data/iteration_2c/guitar_time_warp_whammy.wav",
+    "peak_dbfs": -8.041,
+    "rms_dbfs": -26.111,
+    "render_ms": 344.292,
+    "realtime_factor": 0.0383,
+    "non_finite": 0,
+    "clipped": 0,
+    "pass": true
+  },
+  "all_pass": true
+}

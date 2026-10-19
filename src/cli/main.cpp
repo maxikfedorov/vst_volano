@@ -8,6 +8,7 @@
 #include "dsp/VolanteEngine.h"
 #include "dsp/MultiHeadDelayLine.h"
 #include "processor/ParameterIDs.h"
+#include "dsp/TempoSync.h"
 
 namespace
 {
@@ -25,12 +26,13 @@ void printUsage()
         << "  --sweep ID=START:END  linear parameter sweep across the output\n"
         << "  --tail SECONDS        append a silent tail for delay/feedback decay\n"
         << "  --warmup SECONDS      process silence before the input (settle smoothers)\n"
+        << "  --bpm BPM             host tempo for SYS_TEMPO_SYNC (default 120)\n"
         << "  --selftest-lagrange   print Lagrange coefficient self-test and exit\n"
         << "  --quiet               only print the JSON summary\n\n"
         << "Examples:\n"
         << "  volante_cli --input impulse.wav --output out.wav \\\n"
         << "      --param P_TIME=400 --param P_SPACING=2 --param P_REPEATS=0 \\\n"
-        << "      --param P_ECHO_LVL=7 --param SYS_KILL_DRY=1 --tail 2\n";
+        << "      --param P_ECHO_LVL=0 --param P_MIX=100 --param SYS_KILL_DRY=1 --tail 2\n";
 }
 
 bool applyParameter (volante::ParameterSnapshot& s, const juce::String& id, float v)
@@ -49,7 +51,12 @@ bool applyParameter (volante::ParameterSnapshot& s, const juce::String& id, floa
     if (id == P_TYPE)     { s.type = juce::jlimit (0, 2, juce::roundToInt (v)); return true; }
     if (id == P_REPEATS)  { s.repeatsPct = clamp (v, 0.0f, 120.0f); return true; }
     if (id == P_SPRING)   { s.spring = clamp (v, 0.0f, 10.0f); return true; }
-    if (id == P_ECHO_LVL) { s.echoLevel = clamp (v, 0.0f, 10.0f); return true; }
+    if (id == P_ECHO_LVL) { s.echoLevel = clamp (v, -12.0f, 6.0f); return true; }
+    if (id == P_MIX)      { s.mixPct = clamp (v, 0.0f, 100.0f); return true; }
+    if (id == P_SYNC_DIV) { s.syncDivision = juce::jlimit (0, volante::tempo::numDivisions - 1, juce::roundToInt (v)); return true; }
+    if (id == P_WARP_ON)  { s.warpOn = v > 0.5f; return true; }
+    if (id == P_WARP_AMOUNT) { s.warpAmount = clamp (v, 0.0f, 10.0f); return true; }
+    if (id == P_WARP_SPEED)  { s.warpSpeed = clamp (v, 0.05f, 2.0f); return true; }
 
     if (id == H_PB_1) { s.headPlayMode[0] = juce::jlimit (0, 2, juce::roundToInt (v)); return true; }
     if (id == H_PB_2) { s.headPlayMode[1] = juce::jlimit (0, 2, juce::roundToInt (v)); return true; }
@@ -154,6 +161,7 @@ int main (int argc, char** argv)
     bool lagrangeSelfTest = false;
     double tailSeconds = 0.0;
     double warmupSeconds = 0.0;
+    double hostBpm = 120.0;
     std::vector<ParameterSpec> parameterSpecs;
     std::vector<SweepSpec> sweepSpecs;
 
@@ -170,6 +178,7 @@ int main (int argc, char** argv)
         else if (arg == "--quiet")   quiet = true;
         else if (arg == "--tail")    tailSeconds = juce::jmax (0.0, next().getDoubleValue());
         else if (arg == "--warmup")  warmupSeconds = juce::jmax (0.0, next().getDoubleValue());
+        else if (arg == "--bpm")     hostBpm = juce::jlimit (20.0, 400.0, next().getDoubleValue());
         else if (arg == "--selftest-lagrange") lagrangeSelfTest = true;
         else if (arg == "--param")
         {
@@ -256,6 +265,7 @@ int main (int argc, char** argv)
 
     volante::ParameterSnapshot snapshot;
     snapshot.fsOn = ! bypass;
+    snapshot.hostBpm = (float) hostBpm;
 
     for (const auto& p : parameterSpecs)
     {
@@ -378,6 +388,8 @@ int main (int argc, char** argv)
               << "  \"render_ms\": " << juce::String (elapsedMs, 3) << ",\n"
               << "  \"realtime_factor\": " << juce::String (elapsedMs / (duration * 1000.0), 4) << ",\n"
               << "  \"latency_samples\": " << engine.getLatencySamples() << ",\n"
+              << "  \"host_bpm\": " << juce::String (hostBpm, 4) << ",\n"
+              << "  \"effective_time_ms\": " << juce::String (engine.getEffectiveTimeMs(), 6) << ",\n"
               << "  \"peak_dbfs\": " << (peak > 0.0f ? juce::String (20.0 * std::log10 (peak), 3) : juce::String ("null")) << ",\n"
               << "  \"rms_dbfs\": " << (rms > 0.0 ? juce::String (20.0 * std::log10 (rms), 3) : juce::String ("null")) << ",\n"
               << "  \"non_finite_samples\": " << nonFinite << ",\n"

@@ -2,9 +2,11 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <array>
+#include <vector>
 #include "ui/PedalLookAndFeel.h"
 #include "ui/LayoutManager.h"
 #include "ui/PedalCanvas.h"
+#include "ui/AdvancedPanel.h"
 
 namespace volante
 {
@@ -19,6 +21,7 @@ public:
     ~VolanteAudioProcessorEditor() override;
 
     void paint (juce::Graphics&) override;
+    void paintOverChildren (juce::Graphics&) override;
     void resized() override;
     void parentHierarchyChanged() override;
     bool keyPressed (const juce::KeyPress&) override;
@@ -32,6 +35,7 @@ public:
 
     /** Used by volante_ui_snapshot to render the whole editor offscreen. */
     void writeSnapshotToFile (const juce::File& file);
+    void prepareSnapshotDemo (bool showHelpAndMenu);
 
     void setStatus (const juce::String& text);
 
@@ -39,25 +43,82 @@ public:
     void handleTapTempoAt (double nowMs);
 
 private:
+    struct BuiltInPreset
+    {
+        juce::String name;
+        std::vector<std::pair<juce::String, float>> values;
+    };
+
     void timerCallback() override;
     void updateTapLed();
     void handleTapTempo();
+
+    void setWindowScale (double scale);
+    void updateUndoRedoButtons();
+    void updateABButtons();
+    void updateSyncUi();
+    void toggleHelpMode();
+    void showSettingsMenu();
+    void rebuildPresetList();
+    void selectPresetIndex (int index, bool notify);
+    void loadBuiltInPreset (int index);
+    void loadPresetFile (const juce::File& file);
+    void savePreset (bool saveAs);
+    void savePresetFile (const juce::File& file);
+    void switchAB (bool toA);
+    void copyAB();
+    void setParameterValue (const char* id, float value);
+    void resetToDefaults();
+    juce::File getPresetFolder() const;
+    void drawTopBar (juce::Graphics&);
+    void drawSnapshotDemo (juce::Graphics&);
 
     VolanteAudioProcessor& processor;
     PedalLookAndFeel lookAndFeel;
     LayoutManager layoutManager;
 
-    juce::Label titleLabel;
-    juce::Label oversampleLabel;
+    juce::Label brandLabel;
+    juce::Label brandSubLabel;
     juce::Label statusLabel;
-    juce::ComboBox oversampleBox;
-    juce::TextButton layoutButton { "F12: Edit Layout" };
-    juce::TextButton saveButton { "Save Layout" };
+    juce::Label mixLabel;
+    juce::Label syncLabel;
 
+    juce::TextButton undoButton { "Undo" };
+    juce::TextButton redoButton { "Redo" };
+    juce::TextButton presetPrevButton { "<" };
+    juce::TextButton presetNextButton { ">" };
+    juce::TextButton savePresetButton { "Save" };
+    juce::TextButton saveAsPresetButton { "Save As..." };
+    juce::ComboBox presetBox;
+    juce::TextButton aButton { "A" };
+    juce::TextButton bButton { "B" };
+    juce::TextButton copyButton { "Copy" };
+    juce::TextButton syncButton { "SYNC" };
+    juce::TextButton warpButton { "WARP" };
+    juce::TextButton advancedButton { "ADVANCED" };
+    juce::TextButton helpButton { "?" };
+    juce::TextButton settingsButton { "..." };
+
+    std::unique_ptr<KnobComponent> mixKnob;
     std::unique_ptr<PedalCanvas> canvas;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> oversampleAttachment;
+    std::unique_ptr<AdvancedPanel> advancedPanel;
+    std::unique_ptr<juce::TooltipWindow> tooltipWindow;
+    std::unique_ptr<juce::ComponentBoundsConstrainer> resizeConstrainer;
+    std::unique_ptr<juce::ResizableCornerComponent> resizeCorner;
+
+    std::vector<BuiltInPreset> builtIns;
+    std::vector<juce::File> userPresetFiles;
+    juce::File currentPresetFile;
+    int currentPresetIndex = -1;
+
+    juce::ValueTree stateA;
+    juce::ValueTree stateB;
+    bool slotA = true;
 
     bool debugMode = false;
+    bool helpMode = false;
+    bool advancedOpen = false;
+    bool snapshotHelpDemo = false;
     double tapFlashUntilMs = 0.0;
     double lastTapMs = 0.0;
     std::array<double, 3> tapIntervals {};

@@ -79,36 +79,42 @@ void FootswitchComponent::mouseExit (const juce::MouseEvent&)
 void FootswitchComponent::paint (juce::Graphics& g)
 {
     auto bounds = getLocalBounds().toFloat();
-    auto centre = bounds.getCentre();
-    const float radius = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
+    const float pressScale = pressed ? 0.96f : 1.0f;
+    const auto visual = bounds.withSizeKeepingCentre (bounds.getWidth() * pressScale,
+                                                           bounds.getHeight() * pressScale)
+                              .translated (0.0f, pressed ? 2.0f : 0.0f);
+    const auto centre = visual.getCentre();
+    const float radius = juce::jmin (visual.getWidth(), visual.getHeight()) * 0.5f;
 
     const bool on = isOn();
     const auto glow = juce::Colour (0xffb8f06a);
 
+    // The photo already contains the metal footswitch. We only overlay a soft
+    // organic glow (On) or a pressed-in shadow; no vector outline in normal mode.
     if (on)
     {
-        g.setColour (glow.withAlpha (0.12f));
-        g.fillEllipse (juce::Rectangle<float> (radius * 2.2f, radius * 2.2f).withCentre (centre));
-        g.setColour (glow.withAlpha (0.85f));
-        g.drawEllipse (juce::Rectangle<float> (radius * 1.85f, radius * 1.85f).withCentre (centre),
-                       pressed ? 3.0f : 2.0f);
-    }
-    else
-    {
-        g.setColour (juce::Colours::black.withAlpha (pressed ? 0.35f : 0.15f));
-        g.drawEllipse (juce::Rectangle<float> (radius * 1.85f, radius * 1.85f).withCentre (centre), 1.0f);
+        juce::ColourGradient halo (glow.withAlpha (0.36f), centre.x, centre.y,
+                                   glow.withAlpha (0.0f), centre.x + radius * 2.4f, centre.y, false);
+        halo.addColour (0.45, glow.withAlpha (0.14f));
+        g.setGradientFill (halo);
+        g.fillEllipse (juce::Rectangle<float> (radius * 3.0f, radius * 3.0f).withCentre (centre));
+        g.setColour (glow.withAlpha (0.38f));
+        g.fillEllipse (juce::Rectangle<float> (radius * 1.55f, radius * 1.55f).withCentre (centre));
     }
 
     if (pressed)
     {
-        g.setColour (juce::Colours::black.withAlpha (0.22f));
-        g.fillEllipse (juce::Rectangle<float> (radius * 1.7f, radius * 1.7f).withCentre (centre));
+        g.setColour (juce::Colours::black.withAlpha (0.32f));
+        g.fillEllipse (juce::Rectangle<float> (radius * 1.62f, radius * 1.62f).withCentre (centre));
+        g.setColour (juce::Colours::white.withAlpha (0.06f));
+        g.fillEllipse (juce::Rectangle<float> (radius * 1.30f, radius * 0.55f)
+                           .withCentre (centre.translated (0.0f, -radius * 0.35f)));
     }
 
     if (hovered)
     {
-        g.setColour (juce::Colour (0xffe8e3d6).withAlpha (0.55f));
-        g.drawEllipse (juce::Rectangle<float> (radius * 2.05f, radius * 2.05f).withCentre (centre), 1.0f);
+        g.setColour (juce::Colours::white.withAlpha (0.10f));
+        g.fillEllipse (juce::Rectangle<float> (radius * 1.75f, radius * 1.75f).withCentre (centre));
     }
 }
 

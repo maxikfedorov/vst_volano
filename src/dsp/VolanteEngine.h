@@ -38,7 +38,10 @@ public:
 
     const ParameterSnapshot& getParameters() const noexcept { return parameters; }
 
-    /** Authentic Volante mapping: 0 -> 0, 7 -> 1.0, 10 -> 2.0 (linear). */
+    /** Returns the free-run time or the host-synced note length, in ms. */
+    float getEffectiveTimeMs() const noexcept;
+
+    /** P_ECHO_LVL is a dB master/boost for the echo section (-12 .. +6 dB). */
     static float echoLevelToGain (float echoLevel) noexcept;
 
 private:
@@ -55,8 +58,11 @@ private:
     LoopFilters loopFilters;
     juce::SmoothedValue<float> inputSend;
     juce::SmoothedValue<float> echoGain;
+    juce::SmoothedValue<float> mixSmoothed;
     juce::SmoothedValue<float> repeatsGain;
     juce::SmoothedValue<float> holdRamp;
+    double warpPhase = 0.0;
+    float warpEnvelope = 0.0f;
     bool prepared = false;
 };
 

@@ -7,7 +7,8 @@
 namespace volante
 {
 
-class FootswitchComponent final : public juce::Component
+class FootswitchComponent final : public juce::Component,
+                             public juce::SettableTooltipClient
 {
 public:
     // Latching / parameter-bound footswitch (FS_ON, FS_FAV).

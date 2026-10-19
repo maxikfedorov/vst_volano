@@ -29,6 +29,8 @@ void ToggleComponent::resized()
 
 void ToggleComponent::mouseDown (const juce::MouseEvent& e)
 {
+    pressed = true;
+    repaint();
     const int count = juce::jmax (1, labels.size());
     int next = (int) std::lround (valueSlider.getValue()) + 1;
     if (e.mods.isRightButtonDown() || e.mods.isShiftDown())
@@ -37,41 +39,47 @@ void ToggleComponent::mouseDown (const juce::MouseEvent& e)
     valueSlider.setValue ((double) next, juce::sendNotificationSync);
 }
 
+void ToggleComponent::mouseUp (const juce::MouseEvent&)
+{
+    pressed = false;
+    repaint();
+}
+
 void ToggleComponent::paint (juce::Graphics& g)
 {
     auto bounds = getLocalBounds().toFloat();
-    auto centre = bounds.getCentre();
-    const float radius = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
-
-    // Mounting plate / shadow.
-    g.setColour (juce::Colours::black.withAlpha (0.35f));
-    g.fillEllipse (juce::Rectangle<float> (radius * 1.9f, radius * 1.9f)
-                       .withCentre (centre.translated (0.0f, 2.0f)));
+    const float pressScale = pressed ? 0.96f : 1.0f;
+    const auto visual = bounds.withSizeKeepingCentre (bounds.getWidth() * pressScale,
+                                                       bounds.getHeight() * pressScale)
+                              .translated (0.0f, pressed ? 2.0f : 0.0f);
+    const auto centre = visual.getCentre();
+    const float radius = juce::jmin (visual.getWidth(), visual.getHeight()) * 0.5f;
 
     const int value = juce::jlimit (0, juce::jmax (0, labels.size() - 1),
                                     (int) std::lround (valueSlider.getValue()));
 
     // Lever geometry: 0 = down, 1 = centre, 2 = up.
-    const float leverLength = radius * 1.15f;
-    const float angle = ((float) value - 1.0f) * 0.55f; // radians-ish tilt
+    const float leverLength = radius * 1.05f;
+    const float angle = ((float) value - 1.0f) * 0.55f;
     juce::Point<float> tip (centre.x + std::sin (angle) * leverLength,
                             centre.y - std::cos (angle) * leverLength);
 
-    g.setColour (juce::Colour (0xff141619).withAlpha (0.85f));
-    g.fillEllipse (juce::Rectangle<float> (radius * 1.3f, radius * 1.3f).withCentre (centre));
+    g.setColour (juce::Colour (0xff111316).withAlpha (0.55f));
+    g.fillEllipse (juce::Rectangle<float> (radius * 0.95f, radius * 0.95f).withCentre (centre));
 
-    g.setColour (juce::Colour (0xff6d7278));
+    g.setColour (juce::Colour (0xff5c6268));
     g.drawLine (centre.x, centre.y, tip.x, tip.y, 5.0f);
-    g.setColour (juce::Colour (0xffd8d2c2));
+    g.setColour (juce::Colour (0xffe1dac8));
     g.drawLine (centre.x, centre.y, tip.x, tip.y, 2.0f);
-    g.fillEllipse (juce::Rectangle<float> (radius * 0.55f, radius * 0.55f).withCentre (centre));
+    g.fillEllipse (juce::Rectangle<float> (radius * 0.48f, radius * 0.48f).withCentre (centre));
 
-    // Active position pip.
     const auto active = juce::Colour (0xffa9e36b);
-    g.setColour (active.withAlpha (0.25f));
-    g.fillEllipse (juce::Rectangle<float> (radius * 1.65f, radius * 1.65f).withCentre (centre));
+    juce::ColourGradient glow (active.withAlpha (0.38f), tip.x, tip.y,
+                               active.withAlpha (0.0f), tip.x + radius * 0.9f, tip.y, false);
+    g.setGradientFill (glow);
+    g.fillEllipse (juce::Rectangle<float> (radius * 1.8f, radius * 1.8f).withCentre (tip));
     g.setColour (active);
-    g.fillEllipse (juce::Rectangle<float> (radius * 0.28f, radius * 0.28f).withCentre (tip));
+    g.fillEllipse (juce::Rectangle<float> (radius * 0.30f, radius * 0.30f).withCentre (tip));
 }
 
 } // namespace volante

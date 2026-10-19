@@ -1,16 +1,16 @@
 {
   "schema_version": "1.0",
   "generated_by": "src/scripts/inspect_assets.py",
-  "iteration": "1A",
+  "iteration": "2C",
   "design_width": 1254,
   "design_height": 1254,
-  "source_image": "assets/pedal_bg.png",
+  "source_image": "assets/pedal_bg_v2.png",
   "coordinate_system": "pixels, origin top-left, x right, y down",
   "pedal_body_bbox": [
-    58,
-    268,
-    1166,
-    957
+    40,
+    220,
+    1208,
+    966
   ],
   "front_panel_bbox": [
     96,
@@ -25,7 +25,7 @@
       "param_id": "P_REC_LVL",
       "x": 166.9,
       "y": 380.0,
-      "radius": 40,
+      "radius": 58,
       "normalized": [
         0.13309,
         0.30303
@@ -37,7 +37,7 @@
       "param_id": "P_MECH",
       "x": 340.6,
       "y": 380.7,
-      "radius": 40,
+      "radius": 58,
       "normalized": [
         0.27161,
         0.30359
@@ -49,7 +49,7 @@
       "param_id": "P_TIME",
       "x": 615.5,
       "y": 381.8,
-      "radius": 40,
+      "radius": 58,
       "normalized": [
         0.49083,
         0.30447
@@ -61,7 +61,7 @@
       "param_id": "P_REPEATS",
       "x": 884.6,
       "y": 382.3,
-      "radius": 40,
+      "radius": 58,
       "normalized": [
         0.70542,
         0.30486
@@ -73,7 +73,7 @@
       "param_id": "P_ECHO_LVL",
       "x": 1060.5,
       "y": 382.8,
-      "radius": 40,
+      "radius": 58,
       "normalized": [
         0.84569,
         0.30526
@@ -85,7 +85,7 @@
       "param_id": "P_LOW_CUT",
       "x": 166.8,
       "y": 542.0,
-      "radius": 40,
+      "radius": 58,
       "normalized": [
         0.13301,
         0.43222
@@ -97,7 +97,7 @@
       "param_id": "P_WEAR",
       "x": 340.4,
       "y": 542.7,
-      "radius": 40,
+      "radius": 58,
       "normalized": [
         0.27145,
         0.43278
@@ -109,7 +109,7 @@
       "param_id": "P_SPACING",
       "x": 884.7,
       "y": 543.9,
-      "radius": 32,
+      "radius": 58,
       "normalized": [
         0.7055,
         0.43373
@@ -121,7 +121,7 @@
       "param_id": "P_SPRING",
       "x": 1060.7,
       "y": 544.3,
-      "radius": 40,
+      "radius": 58,
       "normalized": [
         0.84585,
         0.43405
@@ -318,9 +318,10 @@
     }
   ],
   "notes": [
-    "Preliminary coordinates; final calibration is performed in Iteration 1B with Debug Layout Mode (F12).",
-    "P_SPACING uses radius 32 because it is the smaller mode selector inside the dotted arc.",
-    "Head buttons are the 8 green pads: playback row on top, feedback row below."
+    "Iteration 2C: pedal_bg_v2.png is transparent; the plugin paints a white studio background.",
+    "All nine knobs share radius 58, just inside the SPACING dotted-ring diameter (~130 design px).",
+    "Head buttons are the 8 green pads: playback row on top, feedback row below.",
+    "Debug Layout Mode (F12) shows the editable outlines; normal mode has no decorative rings."
   ],
   "knob_audit": {
     "source": {

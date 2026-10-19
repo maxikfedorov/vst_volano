@@ -36,6 +36,7 @@ target_compile_definitions(volante_dsp PUBLIC
 juce_add_binary_data(VolanteAssets SOURCES
     assets/pedal_bg.png
     assets/pedal_bg_dark.png
+    assets/pedal_bg_v2.png
     assets/knob_clean.png
     assets/layout.json
 )
@@ -53,6 +54,7 @@ add_library(volante_ui STATIC
     src/ui/HeadButtonComponent.cpp
     src/ui/FootswitchComponent.cpp
     src/ui/LedComponent.cpp
+    src/ui/AdvancedPanel.cpp
     src/ui/PedalCanvas.cpp
     src/processor/VolanteAudioProcessorEditor.cpp
 )

@@ -19,6 +19,9 @@ public:
                                const juce::Colour& backgroundColour,
                                bool shouldDrawButtonAsHighlighted,
                                bool shouldDrawButtonAsDown) override;
+
+    void drawTooltip (juce::Graphics&, const juce::String& text,
+                      int width, int height) override;
 };
 
 } // namespace volante

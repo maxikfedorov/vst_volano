@@ -60,6 +60,8 @@ NEUTRAL_2A = {
     "P_LOW_CUT": 0.0,
     "P_SPRING": 0.0,
     "SYS_OVERSAMPLE": 0,
+    "P_ECHO_LVL": 0.0,
+    "P_MIX": 100.0,
 }
 
 
@@ -133,7 +135,7 @@ def timing_tests() -> tuple[list[dict], np.ndarray, dict]:
                 "P_SPEED": speed,
                 "P_REPEATS": 0.0,
                 "P_MECH": 0.0,
-                "P_ECHO_LVL": 7.0,
+                "P_ECHO_LVL": 0.0,
                 "SYS_KILL_DRY": 1.0,
                 "H_PB_1": 2, "H_PB_2": 2, "H_PB_3": 2, "H_PB_4": 2,
                 **NEUTRAL_2A,
@@ -224,7 +226,7 @@ def feedback_test() -> dict:
         "P_SPEED": 1,
         "P_REPEATS": FEEDBACK_AMOUNT,
         "P_MECH": 0.0,
-        "P_ECHO_LVL": 7.0,
+        "P_ECHO_LVL": 0.0,
         "SYS_KILL_DRY": 1.0,
         "H_PB_1": 0, "H_PB_2": 0, "H_PB_3": 0, "H_PB_4": 2,
         "H_FB_1": 0, "H_FB_2": 0, "H_FB_3": 0, "H_FB_4": 1,
@@ -326,7 +328,7 @@ def modulation_test() -> dict:
         "ADV_WOW_DEPTH": 10.0,
         "ADV_WOW_RATE": 0.6,
         "ADV_FLUTTER_DEPTH": 10.0,
-        "P_ECHO_LVL": 7.0,
+        "P_ECHO_LVL": 0.0,
         "SYS_KILL_DRY": 1.0,
         "H_PB_1": 0, "H_PB_2": 0, "H_PB_3": 0, "H_PB_4": 2,
         **NEUTRAL_2A,
@@ -390,7 +392,7 @@ def sweep_test() -> dict:
         "P_SPEED": 1,
         "P_REPEATS": 0.0,
         "P_MECH": 0.0,
-        "P_ECHO_LVL": 7.0,
+        "P_ECHO_LVL": 0.0,
         "SYS_KILL_DRY": 1.0,
         "H_PB_1": 0, "H_PB_2": 0, "H_PB_3": 0, "H_PB_4": 2,
         **NEUTRAL_2A,
@@ -462,14 +464,15 @@ def mix_and_pan_tests() -> dict:
 
     # Dry-only path: Echo Level 0 must silence the wet, dry stays at unity.
     dry_out = DATA_OUT / "mix_dry_only.wav"
-    run_cli(dry_out, {**base, "P_ECHO_LVL": 0.0}, tail=0.1)
+    run_cli(dry_out, {**base, "P_MIX": 0.0}, tail=0.1)
     dry_data, sr = read_audio(dry_out)
     dry_signal = np.max(np.abs(dry_data), axis=1)
     dry_peak = float(dry_signal[max(0, offset - 4):offset + 5].max())
 
     # Kill Dry + Echo Level 0 must be silence.
     kill_out = DATA_OUT / "mix_kill_dry_silence.wav"
-    run_cli(kill_out, {**base, "P_ECHO_LVL": 0.0, "SYS_KILL_DRY": 1.0}, tail=0.1)
+    run_cli(kill_out, {**base, "P_MIX": 0.0, "P_ECHO_LVL": 0.0,
+                       "SYS_KILL_DRY": 1.0}, tail=0.1)
     kill_data, _ = read_audio(kill_out)
     kill_peak = float(np.max(np.abs(kill_data)))
 
@@ -479,7 +482,7 @@ def mix_and_pan_tests() -> dict:
     for pan in (-1.0, 0.0, 1.0):
         name = { -1.0: "left", 0.0: "center", 1.0: "right" }[pan]
         out = DATA_OUT / f"pan_{name}.wav"
-        run_cli(out, {**base, "P_TIME": 400.0, "P_ECHO_LVL": 7.0,
+        run_cli(out, {**base, "P_TIME": 400.0, "P_ECHO_LVL": 0.0,
                       "SYS_KILL_DRY": 1.0, "H_PAN_4": pan}, tail=0.5)
         data, _ = read_audio(out)
         center = int(round(expected))
@@ -496,7 +499,7 @@ def mix_and_pan_tests() -> dict:
     # Maximum 4 s head delay: P_TIME = 2000 ms at Half speed.
     max_out = DATA_OUT / "max_delay_4s.wav"
     run_cli(max_out, {**base, "P_TIME": 2000.0, "P_SPEED": 0,
-                      "P_ECHO_LVL": 7.0, "SYS_KILL_DRY": 1.0}, tail=5.0)
+                      "P_ECHO_LVL": 0.0, "SYS_KILL_DRY": 1.0}, tail=5.0)
     max_data, _ = read_audio(max_out)
     max_signal = np.max(np.abs(max_data), axis=1)
     max_expected = offset + 4000.0 * sr / 1000.0

@@ -10,7 +10,7 @@ VolanteAudioProcessor::VolanteAudioProcessor()
     : AudioProcessor (BusesProperties()
                           .withInput ("Input", juce::AudioChannelSet::stereo(), true)
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      apvts (*this, nullptr, "PARAMETERS", createParameterLayout())
+      apvts (*this, &undoManager, "PARAMETERS", createParameterLayout())
 {
 }
 
@@ -36,7 +36,13 @@ void VolanteAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     for (int ch = getTotalNumInputChannels(); ch < totalOut; ++ch)
         buffer.clear (ch, 0, buffer.getNumSamples());
 
-    engine.setParameters (readParameterSnapshot());
+    auto snapshot = readParameterSnapshot();
+    if (auto* playHead = getPlayHead())
+        if (auto position = playHead->getPosition())
+            if (auto bpm = position->getBpm())
+                snapshot.hostBpm = (float) juce::jlimit (20.0, 400.0, *bpm);
+
+    engine.setParameters (snapshot);
 
     const int latency = engine.getLatencySamples();
     if (latency != getLatencySamples())
@@ -84,6 +90,11 @@ ParameterSnapshot VolanteAudioProcessor::readParameterSnapshot() const
     s.repeatsPct= getParameterValue (P_REPEATS);
     s.spring    = getParameterValue (P_SPRING);
     s.echoLevel = getParameterValue (P_ECHO_LVL);
+    s.mixPct     = getParameterValue (P_MIX);
+    s.syncDivision = juce::roundToInt (getParameterValue (P_SYNC_DIV));
+    s.warpOn     = getParameterValue (P_WARP_ON) > 0.5f;
+    s.warpAmount = getParameterValue (P_WARP_AMOUNT);
+    s.warpSpeed  = getParameterValue (P_WARP_SPEED);
 
     s.speed = juce::roundToInt (getParameterValue (P_SPEED));
     s.type  = juce::roundToInt (getParameterValue (P_TYPE));

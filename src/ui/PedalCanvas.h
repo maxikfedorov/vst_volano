@@ -40,6 +40,9 @@ public:
 
     void setDebugMode (bool shouldBeDebug);
     bool isDebugMode() const noexcept { return debugMode; }
+    void setHelpMode (bool shouldHelp);
+    void setTempoSync (bool sync);
+    KnobComponent* getKnob (const juce::String& id) const;
     void refreshLayout();
     void updateTapLeds();
     void setTapLed (bool shouldBeOn);
@@ -71,6 +74,8 @@ private:
     LayoutManager& layout;
     Transform transform;
     bool debugMode = false;
+    bool helpMode = false;
+    int tempoSyncState = -1;
 
     juce::Image pedalImage;
 

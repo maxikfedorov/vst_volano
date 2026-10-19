@@ -2,6 +2,7 @@
 #include "processor/VolanteAudioProcessor.h"
 #include "processor/ParameterIDs.h"
 #include "BinaryData.h"
+#include "dsp/TempoSync.h"
 #include <cmath>
 
 namespace volante
@@ -10,8 +11,8 @@ namespace volante
 PedalCanvas::PedalCanvas (VolanteAudioProcessor& p, LayoutManager& lm)
     : processor (p), layout (lm)
 {
-    pedalImage = juce::ImageCache::getFromMemory (BinaryData::pedal_bg_dark_png,
-                                                  BinaryData::pedal_bg_dark_pngSize);
+    pedalImage = juce::ImageCache::getFromMemory (BinaryData::pedal_bg_v2_png,
+                                                  BinaryData::pedal_bg_v2_pngSize);
     setOpaque (true);
     createControls();
 }
@@ -27,10 +28,22 @@ void PedalCanvas::createControls()
             juce::String suffix;
             if (c.id == params::P_TIME)         suffix = " ms";
             else if (c.id == params::P_REPEATS) suffix = " %";
+            else if (c.id == params::P_ECHO_LVL) suffix = " dB";
 
             auto* knob = knobs.add (new KnobComponent (apvts, c.id, c.label, suffix));
+
+            // Musical default steps; Alt-drag bypasses them for fine tuning.
             if (c.id == params::P_SPACING)
+            {
                 knob->setSnapToIntegers (true, 0.05);
+                knob->setStepSize (1.0);
+            }
+            else if (c.id == params::P_TIME)
+                knob->setStepSize (5.0);
+            else if (c.id == params::P_REPEATS)
+                knob->setStepSize (1.0);
+            else
+                knob->setStepSize (0.1);
             addAndMakeVisible (knob);
         }
         else if (c.group == "toggles")
@@ -114,7 +127,8 @@ void PedalCanvas::updateControlBounds()
 
 void PedalCanvas::paint (juce::Graphics& g)
 {
-    g.fillAll (juce::Colour (0xff141619));
+    // v2 pedal artwork is transparent; the studio surface is pure white.
+    g.fillAll (juce::Colours::white);
 
     if (! pedalImage.isValid())
         return;
@@ -124,9 +138,9 @@ void PedalCanvas::paint (juce::Graphics& g)
         transform.crop.getWidth() * transform.scale,
         transform.crop.getHeight() * transform.scale);
 
-    // Ambient shadow under the pedal photograph.
-    g.setColour (juce::Colours::black.withAlpha (0.55f));
-    g.fillRoundedRectangle (dest.expanded (7.0f), 22.0f);
+    // A soft neutral shadow keeps the transparent pedal grounded on white.
+    g.setColour (juce::Colours::black.withAlpha (0.10f));
+    g.fillRoundedRectangle (dest.expanded (8.0f).translated (0.0f, 5.0f), 26.0f);
 
     g.setOpacity (1.0f);
     g.drawImage (pedalImage,
@@ -136,8 +150,8 @@ void PedalCanvas::paint (juce::Graphics& g)
                  (int) std::lround (transform.crop.getWidth()), (int) std::lround (transform.crop.getHeight()));
 
     // Very light edge shading; keep the pedal photo bright and readable.
-    g.setColour (juce::Colours::black.withAlpha (0.10f));
-    g.drawRoundedRectangle (dest, 18.0f, 2.0f);
+    g.setColour (juce::Colours::black.withAlpha (0.06f));
+    g.drawRoundedRectangle (dest, 18.0f, 1.0f);
 }
 
 void PedalCanvas::paintOverChildren (juce::Graphics& g)
@@ -282,6 +296,91 @@ void PedalCanvas::mouseWheelMove (const juce::MouseEvent&, const juce::MouseWhee
             onStatus (c->id + "  R=" + juce::String (juce::roundToInt (c->radius)));
         repaint();
     }
+}
+
+KnobComponent* PedalCanvas::getKnob (const juce::String& id) const
+{
+    for (auto* knob : knobs)
+        if (knob->getControlId() == id)
+            return knob;
+    return nullptr;
+}
+
+void PedalCanvas::setTempoSync (bool sync)
+{
+    const int state = sync ? 1 : 0;
+    if (tempoSyncState == state)
+        return;
+    tempoSyncState = state;
+
+    if (auto* timeKnob = getKnob (params::P_TIME))
+    {
+        if (sync)
+        {
+            timeKnob->rebindTo (params::P_SYNC_DIV, true);
+            timeKnob->setStepSize (1.0);
+            timeKnob->setValueFormatter ([] (double v)
+            {
+                return juce::String (tempo::nameForDivision (juce::roundToInt (v)));
+            });
+        }
+        else
+        {
+            timeKnob->rebindTo (params::P_TIME, false);
+            timeKnob->setStepSize (5.0);
+            timeKnob->setValueFormatter ([] (double v)
+            {
+                return juce::String (v, 1) + " ms";
+            });
+        }
+    }
+}
+
+void PedalCanvas::setHelpMode (bool shouldHelp)
+{
+    helpMode = shouldHelp;
+
+    auto helpFor = [] (const juce::String& id) -> juce::String
+    {
+        if (id == params::P_REC_LVL)
+            return "REC LEVEL - Magnetic Drive\nSets record-amplifier drive and even-harmonic density without a level explosion.\nDouble-click: Reset | Alt+Drag: Fine Tune";
+        if (id == params::P_MECH)
+            return "MECHANICS - Tape Motion\nAdds Wow, Flutter and Crinkle to the moving tape.\nDouble-click: Reset | Alt+Drag: Fine Tune";
+        if (id == params::P_WEAR)
+            return "WEAR - Magnetic Highs\nDarkens every repeat with a 12 dB/oct loop LPF and a gentle head resonance.\nDouble-click: Reset | Alt+Drag: Fine Tune";
+        if (id == params::P_LOW_CUT)
+            return "LOW CUT - Loop Sub Control\nRemoves rumble and sub-bass from the feedback loop so repeats stay tight.\nDouble-click: Reset | Alt+Drag: Fine Tune";
+        if (id == params::P_TIME)
+            return "TIME - Head 4 Delay\nSets the master delay time; with SYNC on it selects musical note divisions.\nDouble-click: Reset | Alt+Drag: Fine Tune";
+        if (id == params::P_SPACING)
+            return "SPACING - Head Timing Geometry\nMorphs playback heads 1-4 between Even, Triplet, Golden Ratio and Silver Ratio grids.\nDouble-click: Reset | Alt+Drag: Fine Tune";
+        if (id == params::P_REPEATS)
+            return "REPEATS - Feedback\nSets the amount of signal returned to the magnetic record path.\nDouble-click: Reset | Alt+Drag: Fine Tune";
+        if (id == params::P_SPRING)
+            return "SPRING - Warm Cloud\nAdds a dark, diffuse ambient tail from the stereo Warm Cloud diffuser.\nDouble-click: Reset | Alt+Drag: Fine Tune";
+        if (id == params::P_ECHO_LVL)
+            return "ECHO LEVEL - Wet Master\nMaster level and boost for the echo section, from -12 dB to +6 dB.\nDouble-click: Reset | Alt+Drag: Fine Tune";
+        if (id == params::P_TYPE)
+            return "TYPE - Record Character\nStudio is open and smooth, Drum adds even-harmonic bite, Tape is dark and warm.";
+        if (id == params::P_SPEED)
+            return "SPEED - Tape Speed\nHalf, Normal and Double change delay time and the Wear filter ceiling.";
+        if (id.startsWith ("H_PB"))
+            return id + " - Playback Head\nClick: On/Off | Shift+Click: Half level";
+        if (id.startsWith ("H_FB"))
+            return id + " - Feedback Head\nSends this head back into the record path for polyrhythmic feedback.";
+        if (id == params::FS_ON)
+            return "ON - Soft Bypass\nCloses the input to the tape while the delay and space tails continue.";
+        if (id == params::FS_FAV)
+            return "FAVORITE - Infinite Hold\nRamps feedback to 106% and freezes the tape into warm oscillation.";
+        if (id == params::FS_TAP)
+            return "TAP - Tap Tempo\nClick twice or more to set the delay time from the average interval.";
+        return {};
+    };
+
+    for (auto* k : knobs)          k->setTooltip (helpMode ? helpFor (k->getControlId()) : juce::String());
+    for (auto* t : toggles)        t->setTooltip (helpMode ? helpFor (t->getControlId()) : juce::String());
+    for (auto* h : headButtons)    h->setTooltip (helpMode ? helpFor (h->getControlId()) : juce::String());
+    for (auto* f : footswitches)   f->setTooltip (helpMode ? helpFor (f->getControlId()) : juce::String());
 }
 
 void PedalCanvas::setDebugMode (bool shouldBeDebug)

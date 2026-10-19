@@ -2,6 +2,8 @@
 #include "dsp/SaturationModule.h"
 #include "dsp/MultiHeadDelayLine.h"
 #include "dsp/SpaceModule.h"
+#include "dsp/TempoSync.h"
+#include <cmath>
 
 namespace volante
 {
@@ -21,12 +23,16 @@ VolanteEngine::~VolanteEngine() = default;
 
 float VolanteEngine::echoLevelToGain (float echoLevel) noexcept
 {
-    const float level = juce::jlimit (0.0f, 10.0f, echoLevel);
+    return juce::Decibels::decibelsToGain (juce::jlimit (-12.0f, 6.0f, echoLevel));
+}
 
-    if (level <= 7.0f)
-        return level / 7.0f;
+float VolanteEngine::getEffectiveTimeMs() const noexcept
+{
+    if (parameters.tempoSync)
+        return (float) tempo::millisecondsForDivision (parameters.syncDivision,
+                                                       (double) parameters.hostBpm);
 
-    return 1.0f + (level - 7.0f) / 3.0f;
+    return parameters.timeMs;
 }
 
 void VolanteEngine::prepare (double sampleRate, int maxBlockSize, int numChannels)
@@ -53,13 +59,17 @@ void VolanteEngine::prepare (double sampleRate, int maxBlockSize, int numChannel
 
     inputSend.reset (context.sampleRate, 0.02);
     echoGain.reset (context.sampleRate, 0.02);
+    mixSmoothed.reset (context.sampleRate, 0.02);
     repeatsGain.reset (context.sampleRate, 0.02);
     holdRamp.reset (context.sampleRate, 0.40);
 
     inputSend.setCurrentAndTargetValue (parameters.fsOn ? 1.0f : 0.0f);
     echoGain.setCurrentAndTargetValue (echoLevelToGain (parameters.echoLevel));
+    mixSmoothed.setCurrentAndTargetValue (juce::jlimit (0.0f, 1.0f, parameters.mixPct / 100.0f));
     repeatsGain.setCurrentAndTargetValue (juce::jlimit (0.0f, 1.2f, parameters.repeatsPct / 100.0f));
     holdRamp.setCurrentAndTargetValue (parameters.fsFav ? 1.0f : 0.0f);
+    warpPhase = 0.0;
+    warpEnvelope = 0.0f;
 
     prepared = true;
 }
@@ -80,8 +90,11 @@ void VolanteEngine::reset()
 
     inputSend.setCurrentAndTargetValue (inputSend.getTargetValue());
     echoGain.setCurrentAndTargetValue (echoGain.getTargetValue());
+    mixSmoothed.setCurrentAndTargetValue (mixSmoothed.getTargetValue());
     repeatsGain.setCurrentAndTargetValue (repeatsGain.getTargetValue());
     holdRamp.setCurrentAndTargetValue (holdRamp.getTargetValue());
+    warpPhase = 0.0;
+    warpEnvelope = 0.0f;
 }
 
 void VolanteEngine::setParameters (const ParameterSnapshot& snapshot)
@@ -93,12 +106,13 @@ void VolanteEngine::setParameters (const ParameterSnapshot& snapshot)
 
     inputSend.setTargetValue (parameters.fsOn ? 1.0f : 0.0f);
     echoGain.setTargetValue (echoLevelToGain (parameters.echoLevel));
+    mixSmoothed.setTargetValue (juce::jlimit (0.0f, 1.0f, parameters.mixPct / 100.0f));
     repeatsGain.setTargetValue (juce::jlimit (0.0f, 1.2f, parameters.repeatsPct / 100.0f));
     holdRamp.setTargetValue (parameters.fsFav ? 1.0f : 0.0f);
 
     saturation->setOversamplingFactor (1 << juce::jlimit (0, 3, parameters.oversample));
 
-    delayLine->setTimeMs ((double) parameters.timeMs);
+    delayLine->setTimeMs ((double) getEffectiveTimeMs());
     delayLine->setSpacing (parameters.spacing);
     delayLine->setSpeed (parameters.speed);
     delayLine->setHeadOffsets (parameters.headOffsetMs);
@@ -149,7 +163,6 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
     sat.topology = parameters.satTopology;
     sat.type = parameters.type;
 
-    const float dryGain = parameters.killDry ? 0.0f : 1.0f;
     const float spring = parameters.spring / 10.0f;
     const float smear = parameters.smear / 10.0f;
     const float ducking = parameters.ducking / 10.0f;
@@ -157,6 +170,32 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
     for (int start = 0; start < numSamples; start += internalBlockSize)
     {
         const int n = juce::jmin (internalBlockSize, numSamples - start);
+
+        // Time Warp: a slow sine plus an attack-triggered envelope pulls the
+        // base delay around, producing the musical Whammy-style pitch dive.
+        if (parameters.warpOn && parameters.warpAmount > 0.001f)
+        {
+            float peak = 0.0f;
+            for (int ch = 0; ch < numChannels; ++ch)
+                peak = juce::jmax (peak, buffer.getMagnitude (ch, start, n));
+
+            if (peak > 0.035f)
+                warpEnvelope = juce::jmin (1.0f, warpEnvelope + 0.10f);
+            else
+                warpEnvelope *= 0.985f;
+
+            const double speed = juce::jlimit (0.05f, 2.0f, parameters.warpSpeed);
+            warpPhase += 2.0 * juce::MathConstants<double>::pi * speed * (double) n
+                       / juce::jmax (1.0, context.sampleRate);
+            if (warpPhase >= 2.0 * juce::MathConstants<double>::pi)
+                warpPhase -= 2.0 * juce::MathConstants<double>::pi;
+
+            const float amount = juce::jlimit (0.0f, 10.0f, parameters.warpAmount) / 10.0f;
+            const float depthMs = 15.0f + 6.5f * parameters.warpAmount;
+            const float lfo = (float) std::sin (warpPhase);
+            const float offset = depthMs * amount * (0.65f * lfo + 0.35f * warpEnvelope);
+            delayLine->setTimeMs ((double) (getEffectiveTimeMs() + offset));
+        }
 
         // 1. Input copy and soft-bypass send ramp.
         for (int ch = 0; ch < numChannels; ++ch)
@@ -213,7 +252,11 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
 
         for (int i = 0; i < n; ++i)
         {
-            const float wetGain = echoGain.getNextValue();
+            const float mix = mixSmoothed.getNextValue();
+            const float dryGain = parameters.killDry ? 0.0f
+                                                      : std::cos (mix * juce::MathConstants<float>::halfPi);
+            const float wetGain = std::sin (mix * juce::MathConstants<float>::halfPi)
+                                * echoGain.getNextValue();
 
             for (int ch = 0; ch < numChannels; ++ch)
             {

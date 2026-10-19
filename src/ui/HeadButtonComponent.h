@@ -6,7 +6,8 @@
 namespace volante
 {
 
-class HeadButtonComponent final : public juce::Component
+class HeadButtonComponent final : public juce::Component,
+                              public juce::SettableTooltipClient
 {
 public:
     HeadButtonComponent (juce::AudioProcessorValueTreeState& apvts,
@@ -17,6 +18,7 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
     void mouseDown (const juce::MouseEvent&) override;
+    void mouseUp (const juce::MouseEvent&) override;
     void mouseEnter (const juce::MouseEvent&) override;
     void mouseExit (const juce::MouseEvent&) override;
 
@@ -29,6 +31,7 @@ private:
     juce::String controlId;
     bool feedback = false;
     bool hovered = false;
+    bool pressed = false;
     juce::Slider valueSlider;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> attachment;
 };

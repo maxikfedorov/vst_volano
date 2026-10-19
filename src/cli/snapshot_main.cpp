@@ -46,7 +46,7 @@ int main (int argc, char** argv)
         return 3;
     }
 
-    pedalEditor->setSize (1160, 780);
+    pedalEditor->setSize (986, 663);
     pedalEditor->setVisible (true);
 
     if (tapTest)
@@ -77,16 +77,23 @@ int main (int argc, char** argv)
         return 0;
     }
 
-    const auto defaultFile = outDir.getChildFile ("ui_snapshot_default.png");
+    const auto defaultFile = outDir.getChildFile ("ui_2c_default.png");
     pedalEditor->writeSnapshotToFile (defaultFile);
     std::cout << "wrote " << defaultFile.getFullPathName() << "\n";
 
+    pedalEditor->prepareSnapshotDemo (true);
+    const auto helpFile = outDir.getChildFile ("ui_2c_help_tooltip.png");
+    pedalEditor->writeSnapshotToFile (helpFile);
+    std::cout << "wrote " << helpFile.getFullPathName() << "\n";
+    pedalEditor->prepareSnapshotDemo (false);
+
     pedalEditor->setLayoutDebugMode (true);
-    const auto debugFile = outDir.getChildFile ("ui_snapshot_debug_mode.png");
+    const auto debugFile = outDir.getChildFile ("ui_2c_debug_mode.png");
     pedalEditor->writeSnapshotToFile (debugFile);
     std::cout << "wrote " << debugFile.getFullPathName() << "\n";
 
     pedalEditor->setLayoutDebugMode (false);
+    pedalEditor->setSize (986, 663);
 
     for (int i = 1; i + 1 < argc; ++i)
     {

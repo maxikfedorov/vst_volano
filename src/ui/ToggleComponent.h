@@ -7,7 +7,8 @@ namespace volante
 {
 
 /** Three-position TYPE/SPEED switch drawn on top of the pedal photo. */
-class ToggleComponent final : public juce::Component
+class ToggleComponent final : public juce::Component,
+                         public juce::SettableTooltipClient
 {
 public:
     ToggleComponent (juce::AudioProcessorValueTreeState& apvts,
@@ -18,6 +19,7 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
     void mouseDown (const juce::MouseEvent&) override;
+    void mouseUp (const juce::MouseEvent&) override;
 
     void setDisplayName (juce::String n) { name = std::move (n); }
     juce::String getDisplayName() const { return name; }
@@ -27,6 +29,7 @@ private:
     juce::String name;
     juce::String controlId;
     juce::StringArray labels;
+    bool pressed = false;
     juce::Slider valueSlider;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> attachment;
 };

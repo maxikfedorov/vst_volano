@@ -17,7 +17,13 @@ struct ParameterSnapshot
     float spacing = 0.0f;      // 0..3 continuous, UI snaps to integers
     float repeatsPct = 45.0f;
     float spring = 2.0f;
-    float echoLevel = 5.0f;
+    float echoLevel = 0.0f;    // dB, -12 .. +6
+    float mixPct = 50.0f;      // 0 = dry, 100 = wet
+    int syncDivision = 5;      // index into volante::tempo::divisionNames (1/4)
+    float hostBpm = 120.0f;
+    bool warpOn = false;
+    float warpAmount = 0.0f;   // 0..10
+    float warpSpeed = 0.28f;   // Hz
 
     int speed = 1;             // 0 Half, 1 Norm, 2 Double
     int type = 0;              // 0 Studio, 1 Drum, 2 Tape

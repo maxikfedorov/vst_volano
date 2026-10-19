@@ -1,0 +1,22 @@
+{
+  "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/sine_1khz.wav",
+  "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_2c/validation/mix_100_wet.wav",
+  "sample_rate": 48000,
+  "channels": 2,
+  "frames": 148800,
+  "duration_s": 3.1,
+  "tail_seconds": 0.1,
+  "warmup_seconds": 0.1,
+  "block_size": 512,
+  "bits": 32,
+  "bypass": false,
+  "render_ms": 51.36,
+  "realtime_factor": 0.0166,
+  "latency_samples": 0,
+  "host_bpm": 120.0,
+  "effective_time_ms": 300.0,
+  "peak_dbfs": -9.01,
+  "rms_dbfs": -12.463,
+  "non_finite_samples": 0,
+  "clipped_samples": 0
+}

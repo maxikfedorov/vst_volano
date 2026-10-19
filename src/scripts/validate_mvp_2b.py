@@ -122,7 +122,8 @@ def saturation_params(level: int, sat_type: int, oversample: int = 2) -> dict:
         "P_SPEED": 1,
         "P_REPEATS": 0.0,
         "P_MECH": 0.0,
-        "P_ECHO_LVL": 7.0,
+        "P_ECHO_LVL": 0.0,
+        "P_MIX": 100.0,
         "P_SPRING": 0.0,
         "P_WEAR": 0.0,
         "P_LOW_CUT": 0.0,
@@ -274,7 +275,8 @@ def aliasing_test() -> dict:
         "P_SPEED": 1,
         "P_REPEATS": 0.0,
         "P_MECH": 0.0,
-        "P_ECHO_LVL": 7.0,
+        "P_ECHO_LVL": 0.0,
+        "P_MIX": 100.0,
         "P_SPRING": 0.0,
         "P_WEAR": 0.0,
         "P_LOW_CUT": 0.0,
@@ -362,7 +364,8 @@ def loop_aging_test() -> dict:
         "P_SPEED": 1,
         "P_REPEATS": 75.0,
         "P_MECH": 0.0,
-        "P_ECHO_LVL": 7.0,
+        "P_ECHO_LVL": 0.0,
+        "P_MIX": 100.0,
         "P_SPRING": 0.0,
         "P_WEAR": 6.0,
         "P_LOW_CUT": 5.0,
@@ -465,7 +468,7 @@ def spring_test() -> dict:
         "P_SPEED": 1,
         "P_REPEATS": 0.0,
         "P_MECH": 0.0,
-        "P_ECHO_LVL": 7.0,
+        "P_ECHO_LVL": 0.0, "P_MIX": 100.0,
         "P_WEAR": 0.0,
         "P_LOW_CUT": 0.0,
         "SYS_KILL_DRY": 1.0,
@@ -528,7 +531,7 @@ def hold_test() -> dict:
         "P_SPEED": 1,
         "P_REPEATS": 50.0,
         "P_MECH": 0.0,
-        "P_ECHO_LVL": 7.0,
+        "P_ECHO_LVL": 0.0, "P_MIX": 100.0,
         "P_WEAR": 4.0,
         "P_LOW_CUT": 2.0,
         "SYS_KILL_DRY": 1.0,
@@ -589,7 +592,7 @@ def fs_on_test() -> dict:
         "P_SPEED": 1,
         "P_REPEATS": 60.0,
         "P_MECH": 0.0,
-        "P_ECHO_LVL": 7.0,
+        "P_ECHO_LVL": 0.0, "P_MIX": 100.0,
         "P_WEAR": 4.0,
         "P_LOW_CUT": 2.0,
         "H_PB_1": 0, "H_PB_2": 0, "H_PB_3": 0, "H_PB_4": 2,
@@ -601,20 +604,20 @@ def fs_on_test() -> dict:
     offset = int(np.argmax(np.abs(sf.read(DATA_IN / "impulse.wav", always_2d=True)[0][:, 0])))
 
     out_dry = VAL / "fs_on_off_dry.wav"
-    run_cli(out_dry, {**base, "FS_ON": 0, "SYS_KILL_DRY": 0},
+    run_cli(out_dry, {**base, "FS_ON": 0, "SYS_KILL_DRY": 0, "P_MIX": 0.0},
             input_file=DATA_IN / "impulse.wav", tail=0.5, warmup=0.2)
     dry_data, _ = read_audio(out_dry)
     dry_signal = np.max(np.abs(dry_data), axis=1)
     dry_peak = float(dry_signal[offset - 3:offset + 4].max())
 
     out_silence = VAL / "fs_on_off_wet_silence.wav"
-    run_cli(out_silence, {**base, "FS_ON": 0, "SYS_KILL_DRY": 1},
+    run_cli(out_silence, {**base, "FS_ON": 0, "SYS_KILL_DRY": 1, "P_MIX": 100.0},
             input_file=DATA_IN / "impulse.wav", tail=1.0, warmup=0.2)
     sil_data, _ = read_audio(out_silence)
     silence_peak = float(np.max(np.abs(sil_data)))
 
     out_on = VAL / "fs_on_on_wet.wav"
-    run_cli(out_on, {**base, "FS_ON": 1, "SYS_KILL_DRY": 1},
+    run_cli(out_on, {**base, "FS_ON": 1, "SYS_KILL_DRY": 1, "P_MIX": 100.0},
             input_file=DATA_IN / "impulse.wav", tail=1.0, warmup=0.2)
     on_data, _ = read_audio(out_on)
     on_peak = float(np.max(np.abs(on_data)))
@@ -648,21 +651,21 @@ def guitar_presets() -> dict:
         "mvp_guitar_warm_tape.wav": {
             "P_TIME": 500.0, "P_SPACING": 2, "P_SPEED": 1, "P_TYPE": 2,
             "P_REC_LVL": 5.5, "P_WEAR": 5.0, "P_MECH": 4.0, "P_SPRING": 3.5,
-            "P_REPEATS": 55.0, "P_ECHO_LVL": 6.5, "P_LOW_CUT": 3.0,
+            "P_REPEATS": 55.0, "P_ECHO_LVL": 0.0, "P_MIX": 50.0, "P_LOW_CUT": 3.0,
             "H_PB_1": 2, "H_PB_2": 2, "H_PB_3": 2, "H_PB_4": 2,
             "H_FB_4": 1, "SYS_OVERSAMPLE": 2,
         },
         "mvp_guitar_fat_drum.wav": {
             "P_TIME": 350.0, "P_SPACING": 0, "P_SPEED": 1, "P_TYPE": 1,
             "P_REC_LVL": 7.5, "P_WEAR": 6.0, "P_MECH": 3.0, "P_SPRING": 1.5,
-            "P_REPEATS": 60.0, "P_ECHO_LVL": 7.0, "P_LOW_CUT": 4.0,
+            "P_REPEATS": 60.0, "P_ECHO_LVL": 0.0, "P_MIX": 50.0, "P_LOW_CUT": 4.0,
             "H_PB_1": 2, "H_PB_2": 2, "H_PB_3": 2, "H_PB_4": 2,
             "H_FB_4": 1, "SYS_OVERSAMPLE": 2,
         },
         "mvp_guitar_ambient_cloud.wav": {
             "P_TIME": 600.0, "P_SPACING": 3, "P_SPEED": 0, "P_TYPE": 0,
             "P_REC_LVL": 3.0, "P_WEAR": 4.0, "P_MECH": 5.0, "P_SPRING": 7.0,
-            "P_REPEATS": 80.0, "P_ECHO_LVL": 4.2, "P_LOW_CUT": 2.0,
+            "P_REPEATS": 80.0, "P_ECHO_LVL": -3.0, "P_MIX": 55.0, "P_LOW_CUT": 2.0,
             "H_PB_1": 2, "H_PB_2": 2, "H_PB_3": 2, "H_PB_4": 2,
             "H_FB_3": 1, "H_FB_4": 1, "SYS_OVERSAMPLE": 2,
         },

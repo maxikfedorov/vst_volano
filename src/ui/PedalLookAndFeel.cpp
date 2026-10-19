@@ -36,7 +36,40 @@ juce::Font PedalLookAndFeel::getLabelFont (juce::Label&)
 
 juce::Font PedalLookAndFeel::getTextButtonFont (juce::TextButton&, int buttonHeight)
 {
-    return juce::Font (juce::jmin (13.0f, buttonHeight * 0.55f));
+    return juce::Font (juce::jmin (10.5f, juce::jmax (8.0f, buttonHeight * 0.45f)));
+}
+
+void PedalLookAndFeel::drawTooltip (juce::Graphics& g, const juce::String& text,
+                                    int width, int height)
+{
+    const auto bounds = juce::Rectangle<float> (0.0f, 0.0f, (float) width, (float) height).reduced (0.5f);
+    g.setColour (juce::Colour (0xf0181c21));
+    g.fillRoundedRectangle (bounds, 8.0f);
+    g.setColour (juce::Colour (0xffa9e36b).withAlpha (0.55f));
+    g.drawRoundedRectangle (bounds, 8.0f, 1.0f);
+
+    juce::StringArray lines;
+    lines.addLines (text);
+    if (lines.isEmpty())
+        return;
+
+    auto area = bounds.reduced (12.0f, 8.0f);
+    g.setColour (juce::Colour (0xffa9e36b));
+    g.setFont (juce::Font (12.0f, juce::Font::bold));
+    g.drawFittedText (lines[0], area.removeFromTop (17.0f).toNearestInt(),
+                      juce::Justification::centredLeft, 1);
+
+    g.setFont (juce::Font (11.0f));
+    for (int i = 1; i < lines.size(); ++i)
+    {
+        const bool modifier = lines[i].containsIgnoreCase ("Double-click")
+                           || lines[i].containsIgnoreCase ("Shift+")
+                           || lines[i].containsIgnoreCase ("Click:");
+        g.setColour (modifier ? juce::Colour (0xff8d968a) : juce::Colour (0xffe8e3d6));
+        const int lineHeight = modifier ? 15 : 23;
+        g.drawFittedText (lines[i], area.removeFromTop (lineHeight).toNearestInt(),
+                          juce::Justification::topLeft, 2);
+    }
 }
 
 void PedalLookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button& button,
