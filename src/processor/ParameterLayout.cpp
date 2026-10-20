@@ -58,6 +58,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         b (P_WARP_ON,  "Time Warp", false),
         f (P_WARP_AMOUNT, "Warp Amount", NR (0.0f, 10.0f, 0.01f), 6.5f),
         f (P_WARP_SPEED,  "Warp Speed",  NR (0.05f, 2.0f, 0.001f, 0.5f), 0.28f, "Hz", " Hz"),
+        c (P_WARP_MODE,   "Warp Mode",
+           { "Smooth LFO", "Snap Back", "Random Snap" }, 0),
         c (H_PB_1, "Head 1 Play", { "Off", "Half", "Full" }, 2),
         c (H_PB_2, "Head 2 Play", { "Off", "Half", "Full" }, 2),
         c (H_PB_3, "Head 3 Play", { "Off", "Half", "Full" }, 2),

@@ -95,6 +95,26 @@ for name, sweep in (("up", "P_REC_LVL=0:10"), ("down", "P_REC_LVL=10:0")):
           and info.get("clipped_samples", 1) == 0,
           sweeps[name])
 
+# ---------------------------------------------------------------- warp modes
+noise = VALID / "iter5b_warp_noise_4s.wav"
+rng = np.random.default_rng (0x5B11)
+sf.write (noise, (rng.standard_normal (192000) * 0.12).astype (np.float32), 48000)
+warp_audio = {}
+for mode in (0, 1, 2):
+    path = VALID / f"iter5b_warp_mode_{mode}.wav"
+    render(path, ["P_WARP_ON=1", f"P_WARP_MODE={mode}", "P_WARP_AMOUNT=7",
+                  "P_WARP_SPEED=1.5", "P_MIX=100", "P_REPEATS=35", "P_SPRING=2"], None, noise)
+    y, _ = load(path)
+    warp_audio[mode] = y
+warp_diff_1 = float(np.sqrt(np.mean((warp_audio[1] - warp_audio[0]) ** 2)))
+warp_diff_2 = float(np.sqrt(np.mean((warp_audio[2] - warp_audio[1]) ** 2)))
+check("warp_snap_back_modes_are_distinct",
+      warp_diff_1 > 1.0e-4 and warp_diff_2 > 1.0e-4
+      and np.isfinite(warp_audio[0]).all() and np.isfinite(warp_audio[1]).all()
+      and np.isfinite(warp_audio[2]).all(),
+      {"smooth_vs_snap_rms": round(warp_diff_1, 6),
+       "snap_vs_random_rms": round(warp_diff_2, 6)})
+
 # Topology transitions must also be exactly silent (Tape / Drum / Studio).
 topology_sweep = {}
 for topology, label in ((0, "tape_ja"), (1, "moog_fat"), (2, "thall_tight")):
@@ -123,15 +143,14 @@ def load_img(name: str) -> np.ndarray:
 
 advanced = [load_img(f"ui_5_advanced_{i}.png") for i in range(1, 5)]
 
-# The preview is 68 px high at local y=206 inside the drawer (absolute y=564).
-PREVIEW_TOP, PREVIEW_BOTTOM = 358 + 206, 358 + 274
+# The preview is 72 px high at local y=204 and reaches the drawer bottom.
+PREVIEW_TOP, PREVIEW_BOTTOM = 358 + 204, 358 + 276
 preview_region = [img[PREVIEW_TOP:PREVIEW_BOTTOM, 165:855] for img in advanced]
 preview_stats = []
 for i, region in enumerate(preview_region, 1):
-    grid = ((np.abs(region[..., 0] - 110) < 42)
-            & (np.abs(region[..., 1] - 120) < 42)
-            & (np.abs(region[..., 2] - 133) < 46)
-            & (region[..., 2] >= region[..., 0]))
+    grid = ((region[..., 2] > region[..., 0] + 8)
+            & (region[..., 2] > 45)
+            & (region[..., 1] > region[..., 0]))
     green = ((region[..., 1] > region[..., 0] + 20)
              & (region[..., 1] > region[..., 2] + 20))
     preview_stats.append({
@@ -141,7 +160,7 @@ for i, region in enumerate(preview_region, 1):
         "green_px": int(green.sum()),
     })
     check(f"engineering_plot_{i}_has_grid",
-          region.std() > 12.0 and int(grid.sum()) > 120 and int(green.sum()) > 60,
+          region.std() > 12.0 and int(grid.sum()) > 250 and int(green.sum()) > 60,
           preview_stats[-1])
 
 pair_diffs = []
@@ -242,20 +261,24 @@ static_checks = {
                           and "BrandLogoButton brandLogoButton" in (ROOT / "src/processor/VolanteAudioProcessorEditor.h").read_text(encoding="utf-8"),
     "spotlight_uses_ellipse": "mask.addEllipse" in canvas_cpp
                               and "mask.addRoundedRectangle" in canvas_cpp,
-    "preview_height_68": "preview->setBounds (165, 206, 690, 68)" in drawer_cpp,
-    "blueprint_axis_labels": all(token in preview_cpp for token in
-                                 ('"Y: AMPLITUDE"', '"X: PHASE / TIME"', '"Y: PITCH & HF"',
-                                  '"X: TAPE TIME"', '"X: DELAY TIME (0..100% T)"')),
+    "preview_height_72_full_bottom": "preview->setBounds (165, 204, 690, 72)" in drawer_cpp,
+    "axis_captions_removed": all(token not in preview_cpp for token in
+                                 ("Y: AMPLITUDE", "X: PHASE / TIME", "Y: PITCH & HF",
+                                  "X: TAPE TIME", "X: DELAY TIME", "Y: DECAY & PITCH",
+                                  "axesForTab")),
     "double_click_reset": "setDoubleClickReturnValue" in knob_cpp
                           and "setDoubleClickReturnValue" in modern_cpp,
     "hover_cursors": "PointingHandCursor" in knob_cpp and "PointingHandCursor" in editor_cpp
                      and "PointingHandCursor" in drawer_cpp,
-    "head_state_controls": "HeadStateControl" in drawer_cpp
-                            and "OFF" in drawer_cpp and "HALF" in drawer_cpp and "FULL" in drawer_cpp,
+    "head_state_controls_removed": "HeadStateControl" not in drawer_cpp
+                                    and "P_WARP_MODE" in drawer_cpp,
+    "warp_snap_back_mode": "warpMode" in (ROOT / "src/dsp/VolanteEngine.cpp").read_text()
+                            and "warpSnapOffsetMs" in (ROOT / "src/dsp/VolanteEngine.cpp").read_text()
+                            and "P_WARP_MODE" in (ROOT / "src/processor/ParameterIDs.h").read_text(),
     "exact_zero_compensation": "shapeTapeRaw (0.0f" in sat_cpp
                                and "shapeDrumRaw (0.0f" in sat_cpp
                                and "biasGateFor" in sat_cpp,
-    "version_1_1": "VERSION 1.1.0" in cmake and "1.1.0" in cmake,
+    "version_1_1": "VERSION 1.1.1" in cmake and "1.1.1" in cmake,
 }
 for name, ok in static_checks.items():
     check(name, ok, {"source": "static"})

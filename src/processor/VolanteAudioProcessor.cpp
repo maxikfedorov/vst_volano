@@ -172,6 +172,7 @@ ParameterSnapshot VolanteAudioProcessor::readParameterSnapshot() const
     s.warpOn     = getParameterValue (P_WARP_ON) > 0.5f;
     s.warpAmount = getParameterValue (P_WARP_AMOUNT);
     s.warpSpeed  = getParameterValue (P_WARP_SPEED);
+    s.warpMode   = juce::roundToInt (getParameterValue (P_WARP_MODE));
 
     s.speed = juce::roundToInt (getParameterValue (P_SPEED));
     s.type  = juce::roundToInt (getParameterValue (P_TYPE));

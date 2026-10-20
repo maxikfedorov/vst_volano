@@ -1,5 +1,19 @@
 # Changelog — VolanteClone
 
+## v1.1.1 — Post-release polish (2026-10-20)
+
+- Removed duplicated `Y`/axis captions from all four Advanced Drawer plots and
+  stretched each graph over the full 72 px miniature down to the drawer edge.
+- Removed the `OFF / HALF / FULL + FB` controls from HEAD MATRIX; head state is
+  read directly from the pedal buttons again.
+- Added `P_WARP_MODE` (`Smooth LFO / Snap Back / Random Snap`). Snap modes make
+  a sudden delay-time jump followed by a smooth exponential return; Random Snap
+  randomizes interval and direction.
+- Enlarged the About / Credits typography (21 px title, 13.5 px subtitle,
+  14 px body, 12 px build plate) and the card itself.
+- Validation `validate_iter_5b.py`: **30/30 PASS**. Windows binaries archived in
+  `backups/v1.1.1/`.
+
 ## v1.1.0 — Iteration 5B “Golden Master” (2026-10-20)
 
 ### Fixed

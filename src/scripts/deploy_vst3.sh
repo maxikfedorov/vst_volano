@@ -66,7 +66,7 @@ generate_moduleinfo() {
         win_output="Z:$(printf '%s' "$output" | sed 's#/#\\#g')"
     fi
 
-    if WINEDEBUG=-all wine "$helper" -create -version 1.1.0 \
+    if WINEDEBUG=-all wine "$helper" -create -version 1.1.1 \
             -path "$win_bundle" -output "$win_output" >/dev/null 2>&1 \
        && [ -s "$output" ]; then
         echo "moduleinfo: generated (VST 3.7 manifest)"

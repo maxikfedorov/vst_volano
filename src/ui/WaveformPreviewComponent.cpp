@@ -17,22 +17,6 @@ juce::Colour lime()        { return juce::Colour (0xffa9e36b); }
 juce::Colour limeBright()  { return juce::Colour (0xffd7ffb0); }
 juce::Colour tapeCyan()    { return juce::Colour (0xff9fe8e0); }
 
-struct AxisText
-{
-    const char* y;
-    const char* x;
-};
-
-AxisText axesForTab (int tab)
-{
-    switch (tab)
-    {
-        case 0:  return { "Y: AMPLITUDE", "X: PHASE / TIME" };
-        case 1:  return { "Y: PITCH & HF", "X: TAPE TIME" };
-        case 2:  return { "Y: GAIN (dB) / PAN", "X: DELAY TIME (0..100% T)" };
-        default: return { "Y: DECAY & PITCH", "X: ECHO TAIL" };
-    }
-}
 } // namespace
 
 WaveformPreviewComponent::WaveformPreviewComponent (juce::AudioProcessorValueTreeState& apvts)
@@ -83,22 +67,10 @@ void WaveformPreviewComponent::paint (juce::Graphics& g)
     g.setColour (juce::Colour (0xff343c43));
     g.drawRoundedRectangle (bounds.reduced (0.5f), 6.0f, 1.0f);
 
-    auto plot = bounds.reduced (10.0f, 6.0f);
-    auto labelRow = plot.removeFromBottom (12.0f);
-    auto yLabelRow = plot.removeFromLeft (0.0f); // reserved for the grid origin
-    juce::ignoreUnused (yLabelRow);
-
-    const auto axis = axesForTab (tab);
-    g.setFont (juce::Font (10.0f, juce::Font::bold));
-    g.setColour (gridColour());
-    g.drawText (axis.y, plot.removeFromTop (11.0f).toNearestInt(),
-                juce::Justification::topLeft, false);
-    // Re-add the label strip so the grid still owns the full plotting area.
-    plot = bounds.reduced (10.0f, 6.0f);
-    plot.removeFromBottom (12.0f);
+    // No axis captions: the full height of the miniature belongs to the graph.
+    const auto gridArea = bounds.reduced (9.0f, 5.0f);
 
     // ------------------------------------------------------------- blueprint grid
-    const auto gridArea = plot.reduced (0.0f, 2.0f);
     g.setColour (gridColour().withAlpha (0.13f));
     for (int i = 0; i <= 8; ++i)
     {
@@ -118,16 +90,6 @@ void WaveformPreviewComponent::paint (juce::Graphics& g)
                         gridArea.getY(), gridArea.getBottom());
     g.setColour (gridColour().withAlpha (0.30f));
     g.drawRect (gridArea, 1.0f);
-
-    // Small engineering tick labels.
-    g.setFont (juce::Font (8.0f, juce::Font::bold));
-    g.setColour (gridColour().withAlpha (0.82f));
-    g.drawText ("+1", juce::Rectangle<int> ((int) gridArea.getX() + 2, (int) gridArea.getY() + 1, 18, 10),
-                juce::Justification::centredLeft, false);
-    g.drawText ("0", juce::Rectangle<int> ((int) gridArea.getX() + 2, (int) gridArea.getCentreY() - 5, 12, 10),
-                juce::Justification::centredLeft, false);
-    g.drawText ("-1", juce::Rectangle<int> ((int) gridArea.getX() + 2, (int) gridArea.getBottom() - 11, 18, 10),
-                juce::Justification::centredLeft, false);
 
     const float centreY = gridArea.getCentreY();
     const float amp = gridArea.getHeight() * 0.38f;
@@ -237,16 +199,6 @@ void WaveformPreviewComponent::paint (juce::Graphics& g)
         g.setColour (tapeCyan().withAlpha (0.92f));
         g.strokePath (makePath (right), juce::PathStrokeType (1.1f));
 
-        // L / R legend, kept in the top-right corner of the plot.
-        g.setFont (juce::Font (8.5f, juce::Font::bold));
-        g.setColour (lime().withAlpha (0.9f));
-        g.drawText ("L", juce::Rectangle<int> ((int) gridArea.getRight() - 26,
-                                               (int) gridArea.getY() + 2, 10, 10),
-                    juce::Justification::centredRight, false);
-        g.setColour (tapeCyan().withAlpha (0.9f));
-        g.drawText ("R", juce::Rectangle<int> ((int) gridArea.getRight() - 14,
-                                               (int) gridArea.getY() + 2, 10, 10),
-                    juce::Justification::centredRight, false);
     }
     else if (tab == 2)
     {
@@ -446,30 +398,10 @@ void WaveformPreviewComponent::paint (juce::Graphics& g)
             juce::PathStrokeType (0.9f).createDashedStroke (dashed, line, dash, 2);
             g.setColour (juce::Colour (0xffffb84d).withAlpha (0.70f));
             g.fillPath (dashed);
-            g.setFont (juce::Font (7.5f, juce::Font::bold));
-            g.drawText ("DUCK", juce::Rectangle<int> ((int) gridArea.getRight() - 48, (int) y - 10, 42, 9),
-                        juce::Justification::centredRight, false);
         }
     }
 
-    // ------------------------------------------------------------- axis captions
-    g.setFont (juce::Font (10.0f, juce::Font::bold));
-    g.setColour (gridColour());
-    g.drawText ("Y", juce::Rectangle<int> ((int) bounds.getX() + 2,
-                                           (int) bounds.getY() + 1, 10, 10),
-                juce::Justification::centredLeft, false);
-    g.drawText (axis.y, juce::Rectangle<int> ((int) bounds.getX() + 13,
-                                              (int) bounds.getY() + 1, 180, 10),
-                juce::Justification::centredLeft, false);
-    g.setFont (juce::Font (10.0f, juce::Font::bold));
-    g.setColour (gridColour());
-    g.drawText ("X", juce::Rectangle<int> ((int) labelRow.getRight() - 12,
-                                           (int) labelRow.getY() + 1, 10, 10),
-                juce::Justification::centredRight, false);
-    g.drawText (axis.x, juce::Rectangle<int> ((int) labelRow.getX(),
-                                              (int) labelRow.getY() + 1,
-                                              (int) labelRow.getWidth() - 14, 10),
-                juce::Justification::centredRight, false);
+
 }
 
 } // namespace volante

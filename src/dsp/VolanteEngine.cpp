@@ -98,6 +98,10 @@ void VolanteEngine::prepare (double sampleRate, int maxBlockSize, int numChannel
     wetMakeupSmoothed.setCurrentAndTargetValue (1.0f);
     warpPhase = 0.0;
     warpEnvelope = 0.0f;
+    warpSnapTimer = 0.0;
+    warpSnapOffsetMs = 0.0f;
+    warpSnapSign = 1.0f;
+    warpRandomState = 0x9e3779b9u;
 
     prepared = true;
 }
@@ -127,6 +131,9 @@ void VolanteEngine::reset()
     energyGuard.reset();
     warpPhase = 0.0;
     warpEnvelope = 0.0f;
+    warpSnapTimer = 0.0;
+    warpSnapOffsetMs = 0.0f;
+    warpSnapSign = 1.0f;
 }
 
 void VolanteEngine::setParameters (const ParameterSnapshot& snapshot)
@@ -206,8 +213,9 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
     {
         const int n = juce::jmin (internalBlockSize, numSamples - start);
 
-        // Time Warp: a slow sine plus an attack-triggered envelope pulls the
-        // base delay around, producing the musical Whammy-style pitch dive.
+        // Time Warp. Mode 0 is the classic slow LFO. Mode 1/2 perform a
+        // sudden delay-time jump (alternating or random direction) followed by
+        // a smooth exponential "snap back" to the base tape time.
         if (parameters.warpOn && parameters.warpAmount > 0.001f)
         {
             float peak = 0.0f;
@@ -220,16 +228,53 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
                 warpEnvelope *= 0.997f;
 
             const double speed = juce::jlimit (0.05f, 2.0f, parameters.warpSpeed);
-            warpPhase += 2.0 * juce::MathConstants<double>::pi * speed * (double) n
-                       / juce::jmax (1.0, context.sampleRate);
-            if (warpPhase >= 2.0 * juce::MathConstants<double>::pi)
-                warpPhase -= 2.0 * juce::MathConstants<double>::pi;
-
+            const double blockSeconds = (double) n / juce::jmax (1.0, context.sampleRate);
             const float amount = juce::jlimit (0.0f, 10.0f, parameters.warpAmount) / 10.0f;
             const float depthMs = (15.0f + 6.5f * parameters.warpAmount) * 1.35f;
-            const float lfo = (float) std::sin (warpPhase);
-            const float offset = depthMs * amount * (0.65f * lfo + 0.35f * warpEnvelope);
-            delayLine->setTimeMs ((double) (getEffectiveTimeMs() + offset));
+            const int mode = juce::jlimit (0, 2, parameters.warpMode);
+
+            if (mode == 0)
+            {
+                warpPhase += 2.0 * juce::MathConstants<double>::pi * speed * blockSeconds;
+                if (warpPhase >= 2.0 * juce::MathConstants<double>::pi)
+                    warpPhase -= 2.0 * juce::MathConstants<double>::pi;
+
+                const float lfo = (float) std::sin (warpPhase);
+                const float offset = depthMs * amount * (0.65f * lfo + 0.35f * warpEnvelope);
+                delayLine->setTimeMs ((double) (getEffectiveTimeMs() + offset));
+            }
+            else
+            {
+                const double interval = 1.0 / juce::jmax (0.05, speed);
+                warpSnapTimer += blockSeconds;
+
+                if (warpSnapTimer >= interval)
+                {
+                    warpSnapTimer -= interval;
+
+                    if (mode == 1)
+                    {
+                        warpSnapSign = -warpSnapSign;
+                    }
+                    else
+                    {
+                        warpRandomState = warpRandomState * 1664525u + 1013904223u;
+                        warpSnapSign = (warpRandomState & 0x80000000u) != 0 ? 1.0f : -1.0f;
+                        const float jitter = (float) ((warpRandomState >> 8) & 0xffffu) / 65535.0f;
+                        warpSnapTimer -= interval * 0.45 * (double) jitter;
+                    }
+
+                    // The jump is deliberately much larger than the LFO depth:
+                    // a fast tape-speed lurch, then the return is exponential.
+                    warpSnapOffsetMs = warpSnapSign * depthMs * (0.75f + 0.75f * amount);
+                }
+
+                const double returnMs = juce::jlimit (140.0, 950.0, interval * 1000.0 * 0.42);
+                const float decay = (float) std::exp (-blockSeconds * 1000.0 / returnMs);
+                warpSnapOffsetMs *= decay;
+
+                delayLine->setTimeMs ((double) (getEffectiveTimeMs() + warpSnapOffsetMs));
+            }
         }
 
         // 1. Input copy and soft-bypass send ramp.

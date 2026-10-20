@@ -74,6 +74,10 @@ private:
     juce::SmoothedValue<float> wetMakeupSmoothed;
     double warpPhase = 0.0;
     float warpEnvelope = 0.0f;
+    double warpSnapTimer = 0.0;
+    float warpSnapOffsetMs = 0.0f;
+    float warpSnapSign = 1.0f;
+    juce::uint32 warpRandomState = 0x9e3779b9u;
     bool prepared = false;
 };
 

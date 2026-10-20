@@ -65,7 +65,7 @@ def main() -> None:
     peak = REPORT["silence_sweeps"]["up"]["peak_dbfs"]
     down = REPORT["silence_sweeps"]["down"]["peak_dbfs"]
     panels = [
-        ("01", "VolanteClone v1.1 · Golden Master",
+        ("01", "VolanteClone v1.1.1 · Golden Master",
          "Fixed pedal layout, F12 editor removed, hover cursors and double-click reset everywhere",
          load("ui_5_default.png")),
         ("02", "ABOUT / CREDITS modal",
@@ -78,10 +78,10 @@ def main() -> None:
          "Pitch spring / dropouts · L green + R cyan beams · circular spotlight halos clear of labels",
          load("ui_5_advanced_2.png")),
         ("05", "Advanced Drawer · HEAD MATRIX",
-         "Four glowing heads on the spacing grid · gain bars · pan markers · decay echoes · OFF/HALF/FULL + FB",
+         "Four glowing heads on the spacing grid · gain bars · pan markers · decay echoes (pedal controls head state)",
          load("ui_5_advanced_3.png")),
         ("06", "Advanced Drawer · SPACE & TIME",
-         "Echo cloud / smear bells · dark sub-shimmer layer · ducking threshold · warped time axis",
+         "Echo cloud / smear bells · dark sub-shimmer · ducking · Smooth LFO / Snap Back / Random Snap warp",
          load("ui_5_advanced_4.png")),
     ]
 
@@ -95,9 +95,9 @@ def main() -> None:
     canvas = Image.new("RGB", (WIDTH, total), BG)
     draw = ImageDraw.Draw(canvas)
 
-    draw.text((MARGIN, MARGIN), "VOLANTE CLONE  ·  v1.1 GOLDEN MASTER", fill=TEXT, font=F_HEADER)
+    draw.text((MARGIN, MARGIN), "VOLANTE CLONE  ·  v1.1.1 GOLDEN MASTER", fill=TEXT, font=F_HEADER)
     draw.text((MARGIN, MARGIN + 44),
-              "Silence-safe REC LEVEL · engineering plots · circular spotlights · About card · UX polish",
+              "Silence-safe REC LEVEL · full-height engineering plots · circular spotlights · bigger About card · Snap Back warp",
               fill=ACCENT, font=F_SUB)
     draw.line([(MARGIN, MARGIN + 74), (WIDTH - MARGIN, MARGIN + 74)],
               fill=CARD_EDGE, width=1)

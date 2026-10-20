@@ -60,6 +60,7 @@ bool applyParameter (volante::ParameterSnapshot& s, const juce::String& id, floa
     if (id == P_WARP_ON)  { s.warpOn = v > 0.5f; return true; }
     if (id == P_WARP_AMOUNT) { s.warpAmount = clamp (v, 0.0f, 10.0f); return true; }
     if (id == P_WARP_SPEED)  { s.warpSpeed = clamp (v, 0.05f, 2.0f); return true; }
+    if (id == P_WARP_MODE)   { s.warpMode = juce::jlimit (0, 2, juce::roundToInt (v)); return true; }
 
     if (id == H_PB_1) { s.headPlayMode[0] = juce::jlimit (0, 2, juce::roundToInt (v)); return true; }
     if (id == H_PB_2) { s.headPlayMode[1] = juce::jlimit (0, 2, juce::roundToInt (v)); return true; }

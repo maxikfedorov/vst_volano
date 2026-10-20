@@ -4,8 +4,8 @@ namespace volante
 {
 namespace
 {
-constexpr float cardWidth = 640.0f;
-constexpr float cardHeight = 412.0f;
+constexpr float cardWidth = 690.0f;
+constexpr float cardHeight = 438.0f;
 constexpr float closeSize = 26.0f;
 } // namespace
 
@@ -86,32 +86,32 @@ void AboutOverlayComponent::paint (juce::Graphics& g)
 
     auto area = card.reduced (30.0f, 22.0f);
 
-    auto title = area.removeFromTop (24.0f);
+    auto title = area.removeFromTop (28.0f);
     g.setColour (juce::Colour (0xfff1e8cc));
-    g.setFont (juce::Font (17.0f, juce::Font::bold));
-    g.drawText ("FEDOROV AUDIO LABS  \xe2\x80\x94  VOLANTE v1.1 (Golden Master)",
+    g.setFont (juce::Font (21.0f, juce::Font::bold));
+    g.drawText ("FEDOROV AUDIO LABS  \xe2\x80\x94  VOLANTE v1.1.1 (Golden Master)",
                 title, juce::Justification::centredLeft, false);
 
-    auto subtitle = area.removeFromTop (20.0f);
+    auto subtitle = area.removeFromTop (23.0f);
     g.setColour (juce::Colour (0xffa9e36b));
-    g.setFont (juce::Font (11.5f, juce::Font::bold));
+    g.setFont (juce::Font (13.5f, juce::Font::bold));
     g.drawText ("Progressive Multi-Head Magnetic Echo & Zero-Fizz Saturation Engine",
                 subtitle, juce::Justification::centredLeft, false);
 
-    area.removeFromTop (18.0f);
+    area.removeFromTop (22.0f);
 
     struct Paragraph { const char* text; float height; };
     const Paragraph paragraphs[] = {
-        { "\"Created & Architected by Maxim Fedorov (2026).\"", 18.0f },
+        { "\"Created & Architected by Maxim Fedorov (2026).\"", 23.0f },
         { "\"Built with pure C++20, systemic perfectionism, and zero tolerance for chaos, "
-          "digital fizz, or +143 dB feedback explosions.\"", 38.0f },
+          "digital fizz, or +143 dB feedback explosions.\"", 48.0f },
         { "\"Features: Jiles-Atherton Magnetic Hysteresis, 4-Pole Moog Ladder, Thall Tight "
-          "Low-Dist, Golden Ratio Head Matrix & Whammy Time Warp.\"", 38.0f },
+          "Low-Dist, Golden Ratio Head Matrix & Whammy Time Warp.\"", 48.0f },
         { "\"No proprietary binary was harmed during Clean-Room DSP engineering. Powered by "
-          "Gongfu Tea (Shu Pu'er & GABA Oolong) and progressive metal riffs.\"", 38.0f }
+          "Gongfu Tea (Shu Pu'er & GABA Oolong) and progressive metal riffs.\"", 58.0f }
     };
 
-    g.setFont (juce::Font (12.0f));
+    g.setFont (juce::Font (14.0f));
     for (const auto& paragraph : paragraphs)
     {
         auto line = area.removeFromTop (paragraph.height);
@@ -127,7 +127,7 @@ void AboutOverlayComponent::paint (juce::Graphics& g)
     g.setColour (juce::Colour (0xffa9e36b).withAlpha (0.42f));
     g.drawRoundedRectangle (plate.reduced (0.5f), 6.0f, 1.0f);
     g.setColour (juce::Colour (0xffcfe6bb));
-    g.setFont (juce::Font (10.5f, juce::Font::bold));
+    g.setFont (juce::Font (12.0f, juce::Font::bold));
     g.drawText ("VST3 x64  |  4x Oversampling  |  Zero-Click Engine",
                 plate, juce::Justification::centred, false);
 

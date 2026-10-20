@@ -34,32 +34,32 @@
   "engineering_plots": [
     {
       "tab": 1,
-      "std": 27.0,
-      "grid_px": 523,
-      "green_px": 1593
+      "std": 25.97,
+      "grid_px": 3689,
+      "green_px": 1751
     },
     {
       "tab": 2,
-      "std": 31.43,
-      "grid_px": 659,
-      "green_px": 1698
+      "std": 30.1,
+      "grid_px": 4714,
+      "green_px": 1730
     },
     {
       "tab": 3,
-      "std": 20.9,
-      "grid_px": 678,
-      "green_px": 389
+      "std": 20.43,
+      "grid_px": 4320,
+      "green_px": 684
     },
     {
       "tab": 4,
-      "std": 26.36,
-      "grid_px": 531,
-      "green_px": 1553
+      "std": 25.54,
+      "grid_px": 3618,
+      "green_px": 1774
     }
   ],
   "plot_pair_diff": {
-    "min": 8.171,
-    "max": 12.023
+    "min": 7.919,
+    "max": 11.496
   },
   "spotlight_labels": {
     "P_LOW_CUT": {
@@ -107,10 +107,10 @@
     "opened": true,
     "closed": true,
     "card": [
-      115,
-      112.5,
-      640,
-      412
+      90,
+      99.5,
+      690,
+      438
     ],
     "pass": true
   },
@@ -135,6 +135,14 @@
         "rms_dbfs": -240.0,
         "non_finite": 0,
         "clipped": 0
+      }
+    },
+    {
+      "check": "warp_snap_back_modes_are_distinct",
+      "pass": true,
+      "detail": {
+        "smooth_vs_snap_rms": 0.097175,
+        "snap_vs_random_rms": 0.083461
       }
     },
     {
@@ -166,9 +174,9 @@
       "pass": true,
       "detail": {
         "tab": 1,
-        "std": 27.0,
-        "grid_px": 523,
-        "green_px": 1593
+        "std": 25.97,
+        "grid_px": 3689,
+        "green_px": 1751
       }
     },
     {
@@ -176,9 +184,9 @@
       "pass": true,
       "detail": {
         "tab": 2,
-        "std": 31.43,
-        "grid_px": 659,
-        "green_px": 1698
+        "std": 30.1,
+        "grid_px": 4714,
+        "green_px": 1730
       }
     },
     {
@@ -186,9 +194,9 @@
       "pass": true,
       "detail": {
         "tab": 3,
-        "std": 20.9,
-        "grid_px": 678,
-        "green_px": 389
+        "std": 20.43,
+        "grid_px": 4320,
+        "green_px": 684
       }
     },
     {
@@ -196,17 +204,17 @@
       "pass": true,
       "detail": {
         "tab": 4,
-        "std": 26.36,
-        "grid_px": 531,
-        "green_px": 1553
+        "std": 25.54,
+        "grid_px": 3618,
+        "green_px": 1774
       }
     },
     {
       "check": "four_engineering_plots_distinct",
       "pass": true,
       "detail": {
-        "min_pair_diff": 8.171,
-        "max_pair_diff": 12.023
+        "min_pair_diff": 7.919,
+        "max_pair_diff": 11.496
       }
     },
     {
@@ -269,7 +277,7 @@
       "check": "head_matrix_unified_spotlight_block",
       "pass": true,
       "detail": {
-        "green_px": 14909
+        "green_px": 8626
       }
     },
     {
@@ -279,10 +287,10 @@
         "opened": true,
         "closed": true,
         "card": [
-          115,
-          112.5,
-          640,
-          412
+          90,
+          99.5,
+          690,
+          438
         ],
         "pass": true
       }
@@ -291,14 +299,14 @@
       "check": "about_card_visible_over_dimmed_ui",
       "pass": true,
       "detail": {
-        "card_mean_rgb": 45.37,
+        "card_mean_rgb": 44.65,
         "dim_corner_rgb": 15.08,
         "default_corner_rgb": 37.29,
         "card": [
-          115,
-          112.5,
-          640,
-          412
+          90,
+          99.5,
+          690,
+          438
         ]
       }
     },
@@ -331,14 +339,14 @@
       }
     },
     {
-      "check": "preview_height_68",
+      "check": "preview_height_72_full_bottom",
       "pass": true,
       "detail": {
         "source": "static"
       }
     },
     {
-      "check": "blueprint_axis_labels",
+      "check": "axis_captions_removed",
       "pass": true,
       "detail": {
         "source": "static"
@@ -359,7 +367,14 @@
       }
     },
     {
-      "check": "head_state_controls",
+      "check": "head_state_controls_removed",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "warp_snap_back_mode",
       "pass": true,
       "detail": {
         "source": "static"

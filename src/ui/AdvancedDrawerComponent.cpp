@@ -22,90 +22,6 @@ juce::String panText (double v)
 juce::String azimuthText (double v) { return juce::String (v * 4.5, 1) + " \xc2\xb5s"; }
 juce::String oneDecimal (double v) { return juce::String (v, 1); }
 
-//==============================================================================
-/** Compact OFF / HALF / FULL + FB switch shown above each HEAD MATRIX column. */
-class HeadStateControl final : public juce::Component
-{
-public:
-    HeadStateControl (juce::AudioProcessorValueTreeState& apvts,
-                      const char* playId, const char* feedbackId)
-        : playButton ("FULL"), feedbackButton ("FB")
-    {
-        playButton.setClickingTogglesState (false);
-        feedbackButton.setClickingTogglesState (false);
-        playButton.setMouseCursor (juce::MouseCursor::PointingHandCursor);
-        feedbackButton.setMouseCursor (juce::MouseCursor::PointingHandCursor);
-        playButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff20262c));
-        playButton.setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xff4d7434));
-        playButton.setColour (juce::TextButton::textColourOffId, juce::Colour (0xffaeb7b0));
-        playButton.setColour (juce::TextButton::textColourOnId, juce::Colour (0xffd7ffb0));
-        feedbackButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff20262c));
-        feedbackButton.setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xff4d7434));
-        feedbackButton.setColour (juce::TextButton::textColourOffId, juce::Colour (0xffaeb7b0));
-        feedbackButton.setColour (juce::TextButton::textColourOnId, juce::Colour (0xffd7ffb0));
-        addAndMakeVisible (playButton);
-        addAndMakeVisible (feedbackButton);
-
-        if (auto* p = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter (playId)))
-        {
-            playParam = p;
-            playAttachment = std::make_unique<juce::ParameterAttachment> (
-                *p, [this] (float v) { updatePlay (v); });
-            playAttachment->sendInitialUpdate();
-        }
-
-        if (auto* p = dynamic_cast<juce::AudioParameterBool*> (apvts.getParameter (feedbackId)))
-        {
-            feedbackParam = p;
-            feedbackAttachment = std::make_unique<juce::ParameterAttachment> (
-                *p, [this] (float v) { updateFeedback (v); });
-            feedbackAttachment->sendInitialUpdate();
-        }
-
-        playButton.onClick = [this]
-        {
-            if (playAttachment == nullptr || playParam == nullptr)
-                return;
-            const int count = juce::jmax (1, playParam->choices.size());
-            const int next = (playParam->getIndex() + 1) % count;
-            playAttachment->setValueAsCompleteGesture ((float) next);
-        };
-        feedbackButton.onClick = [this]
-        {
-            if (feedbackParam != nullptr)
-                feedbackParam->setValueNotifyingHost (feedbackOn ? 0.0f : 1.0f);
-        };
-    }
-
-    void resized() override
-    {
-        auto b = getLocalBounds();
-        feedbackButton.setBounds (b.removeFromRight (44).reduced (2, 0));
-        playButton.setBounds (b.reduced (0, 0));
-    }
-
-private:
-    void updatePlay (float normalised)
-    {
-        const int count = playParam != nullptr ? juce::jmax (1, playParam->choices.size()) : 3;
-        const int index = juce::jlimit (0, count - 1, juce::roundToInt (normalised * (float) (count - 1)));
-        static const char* names[] = { "OFF", "HALF", "FULL" };
-        playButton.setButtonText (index < 3 ? names[index] : juce::String (index));
-        playButton.setToggleState (index > 0, juce::dontSendNotification);
-    }
-
-    void updateFeedback (float value)
-    {
-        feedbackOn = value > 0.5f;
-        feedbackButton.setToggleState (feedbackOn, juce::dontSendNotification);
-    }
-
-    juce::TextButton playButton, feedbackButton;
-    juce::AudioParameterChoice* playParam = nullptr;
-    juce::AudioParameterBool* feedbackParam = nullptr;
-    bool feedbackOn = false;
-    std::unique_ptr<juce::ParameterAttachment> playAttachment, feedbackAttachment;
-};
 } // namespace
 
 AdvancedDrawerComponent::AdvancedDrawerComponent (juce::AudioProcessorValueTreeState& apvts)
@@ -224,26 +140,14 @@ void AdvancedDrawerComponent::buildPages()
                                   params::H_PAN_3, params::H_PAN_4 };
         const char* offsetIds[4] = { params::ADV_H1_OFFSET, params::ADV_H2_OFFSET,
                                      params::ADV_H3_OFFSET, params::ADV_H4_OFFSET };
-        const char* playIds[4] = { params::H_PB_1, params::H_PB_2,
-                                   params::H_PB_3, params::H_PB_4 };
-        const char* feedbackIds[4] = { params::H_FB_1, params::H_FB_2,
-                                       params::H_FB_3, params::H_FB_4 };
         const int x = h * 170;
-
-        auto* headState = new HeadStateControl (state, playIds[h], feedbackIds[h]);
-        headState->setBounds (x, 0, 158, 18);
-        pages[2]->addAndMakeVisible (headState);
-        helpEntries.push_back ({ headState,
-            "HEAD " + juce::String (h + 1) + " STATE\nClick the mode button to cycle OFF / HALF / FULL. "
-            "FB toggles this head's return into the magnetic feedback loop. Synced with the pedal buttons." });
-
-        addKnob (2, gainIds[h], "GAIN", "", x, 20, 158, 54,
+        addKnob (2, gainIds[h], "GAIN", "", x, 0, 158, 60,
                  "HEAD GAIN\nPer-head playback level, -24..+6 dB. Use it to balance the four "
                  "taps or to fade a head completely out.", true, db);
-        addKnob (2, panIds[h], "PAN", "", x, 76, 158, 54,
+        addKnob (2, panIds[h], "PAN", "", x, 62, 158, 60,
                  "HEAD PAN\nConstant-power stereo position of this head. L100/R100 spreads "
                  "the four repeats across the stereo field.", true, panText);
-        addKnob (2, offsetIds[h], "OFFSET", "", x, 132, 158, 54,
+        addKnob (2, offsetIds[h], "OFFSET", "", x, 124, 158, 60,
                  "HEAD OFFSET\nFine delay offset, -25..+25 ms. Positive values push this head "
                  "later; negative values pull it earlier for odd polyrhythms.", true, ms);
     }
@@ -255,6 +159,12 @@ void AdvancedDrawerComponent::buildPages()
                 "SPACE ALGORITHM\nWarm Cloud: the classic dark diffuser.\n"
                 "Timeline Smear: short all-passes diffuse transients without a long tail.\n"
                 "Dark Sub-Shimmer: an octave-down dual-head grain shifter for cinematic sub ambience.");
+    addSegment (3, params::P_WARP_MODE, "WARP MODE",
+                { "Smooth LFO", "Snap Back", "Random Snap" },
+                348, 2, 340, 44,
+                "WARP MODE\nSmooth LFO: the classic slow Whammy sine.\n"
+                "Snap Back: sudden delay-time jumps followed by a smooth exponential return.\n"
+                "Random Snap: the same jump/return gesture at randomized intervals and directions.");
     addKnob (3, params::ADV_SMEAR, "SMEAR DIFFUSION", "", 0, 56, 150, 132,
              "SMEAR DIFFUSION\nTimeline Smear diffusion depth. 0 is dry; 10 dissolves picks "
              "and keys into a dense velvet texture while keeping the tail short.",
@@ -380,7 +290,7 @@ void AdvancedDrawerComponent::resized()
         pages[i]->setBounds (165, 14, 690, 190);
 
     if (preview != nullptr)
-        preview->setBounds (165, 206, 690, 68);
+        preview->setBounds (165, 204, 690, 72);
 }
 
 void AdvancedDrawerComponent::paint (juce::Graphics& g)

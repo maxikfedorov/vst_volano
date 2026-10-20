@@ -1,22 +1,23 @@
-# Iteration 5B — VolanteClone v1.1 Golden Master
+# Iteration 5B — VolanteClone v1.1.1 Golden Master
 
 ## 1. Executive Summary
 
 Итерация 5B закрывает критический DSP-баг `REC LEVEL` на пустом входе и
-полирует релиз до **v1.1 (Golden Master)**:
+полирует релиз до **v1.1.1 (Golden Master)**:
 
 - Абсолютная тишина при агрессивном свипе `REC LEVEL` на нулевом входе:
   **0.0 linear / −240 dBFS** (ни одного щелчка) во всех трёх топологиях.
-- `WaveformPreviewComponent` переписан: 68 px, blueprint grid, подписи осей,
-  4 разных инженерных графика на 40 FPS.
+- `WaveformPreviewComponent` переписан: 72 px до нижней кромки drawer, blueprint grid,
+  без дублирующихся подписей осей, 4 разных инженерных графика на 40 FPS.
 - Spotlight теперь круглые ореолы; текстовые подписи `LOW CUT`, `WEAR`,
   `REPEATS`, `SPRING` не перечёркиваются (0 зелёных пикселей в полосе подписи).
-- Добавлено модальное окно **About / Credits** по клику на логотип.
-- `F12 Debug Layout` удалён полностью; добавлены hover-курсоры, статусы
-  `OFF / HALF / FULL + FB` в HEAD MATRIX и double-click reset крутилок.
+- Добавлено модальное окно **About / Credits** по клику на логотип (увеличенная типографика).
+- `F12 Debug Layout` удалён полностью; добавлены hover-курсоры и double-click reset крутилок.
+- Новый `P_WARP_MODE`: `Smooth LFO / Snap Back / Random Snap` — резкий скачок времени
+  задержки с плавным экспоненциальным возвратом.
 - Windows VST3/Standalone и Linux CLI/snapshot собраны; per-user VST3
   задеплоен и совпадает по MD5 с артефактом сборки.
-- `validate_iter_5b.py`: **28/28 PASS**.
+- `validate_iter_5b.py`: **30/30 PASS** (включая новый Snap Back / Random Snap warp).
 
 ## 2. Архитектурные и технические решения
 
@@ -62,8 +63,8 @@ y(x) = shaper(x, G, b) − shaper(0, G, b)
    колокола, `Dark Sub-Shimmer` рисует суб-октавный слой, `DUCKING` —
    порог прижатия, `WARP DEPTH/SPEED` изгибает ось времени.
 
-Сетка: 8×4 делений, тонкие оси, подписи `X`/`Y` 10 px `#6E7885`. Таймер
-40 FPS.
+Сетка: 8×4 делений, тонкие оси без текстовых подписей (чтобы не дублировать `Y`),
+график растянут на всю высоту 72 px. Таймер 40 FPS.
 
 ### 2.3 Spotlight, About, UX
 
@@ -86,13 +87,14 @@ y(x) = shaper(x, G, b) − shaper(0, G, b)
 | Silence sweep `P_REC_LVL 0→10` (Repeats 90 %, Mix 100 %, Output +12 dB) | peak **0.0 linear / −240 dBFS**, 0 NaN, 0 clips |
 | Silence sweep `10→0` | peak **0.0 linear / −240 dBFS** |
 | Tape JA / Moog Fat / Thall Tight на тишине | **−240 dBFS** каждая |
-| Engineering plots: std / grid px / green px | 27.0/523/1593 · 31.5/659/1698 · 20.9/678/389 · 26.4/531/1553 |
-| Минимальная попарная разница 4 графиков | **8.17…12.02** mean abs diff |
+| Engineering plots: std / grid px / green px | 26.0/3689/1751 · 30.1/4714/1730 · 20.4/4320/684 · 25.5/3618/1774 |
+| Минимальная попарная разница 4 графиков | **7.92…11.50** mean abs diff |
 | Spotlight ring pixels (LOW CUT / WEAR / REPEATS / SPRING) | 923 / 909 / 947 / 894 |
 | Зелёные пиксели в полосе подписи под кольцом | **0** для всех четырёх |
-| About overlay | click logo open + close PASS, card 640×412, затемнение подтверждено |
-| Валидация | **28/28 PASS** |
-| Windows VST3 | 21 MB, MD5 `e8efbddff0cc3396767bf6acc298626c` |
+| About overlay | click logo open + close PASS, card 690×438, крупная типографика |
+| Warp mode Snap Back vs Smooth / Random | RMS diff 0.0972 / 0.0835, без NaN |
+| Валидация | **30/30 PASS** |
+| Windows VST3 | 21 MB, MD5 `09168e21c78168821e5c974da38a8b69` |
 | Deployed per-user VST3 | MD5 совпадает с артефактом сборки |
 | Коллаж | `reports/iter_5b_plots/visual_summary_collage.png` (1300×6336, 4.1 MB) |
 
@@ -126,9 +128,9 @@ y(x) = shaper(x, G, b) − shaper(0, G, b)
 
 - `TODO.md` обновлён секцией «Итерация 5B».
 - `README.md` дополнен разделом v1.1; `SYS_UI_DEBUG` и F12 убраны из описания.
-- `changelog.md` ведёт историю v1.0.0 → v1.1.0; git tag `v1.0.0` создан,
+- `changelog.md` ведёт историю v1.0.0 → v1.1.1; git tag `v1.0.0` создан,
   исходники и Windows-бинарники v1.0 лежат в `backups/v1.0.0/` (локально,
   каталог исключён из git).
-- Версия `1.1.0` зафиксирована в CMake, About-карточке и deploy-скрипте.
+- Версия `1.1.1` зафиксирована в CMake, About-карточке и deploy-скрипте.
 - Остаётся только прослушать v1.1 в Ableton Live и, при закрытом Ableton,
   при желании выполнить `deploy_vst3.sh --system`. Вопросов к Архитектору нет.

@@ -39,6 +39,7 @@
 | `P_WARP_ON`            | **Time Warp**          | Bool (`Off / On`, default `Off`)            | Включает модулятор времени Time Warp / Whammy.                                                                                                                                                                                                                              |
 | `P_WARP_AMOUNT`        | **Warp Amount**        | Knob (`0.0 .. 10.0`, default `6.5`)         | Глубина «нырков»/«подтяжек» времени: от `20 ms` до `108 ms` (усиленный в 1.35 раза диапазон).                                                                                                                                                                                  |
 | `P_WARP_SPEED`         | **Warp Speed**         | Knob (`0.05 .. 2.0 Hz`, default `0.28 Hz`)  | Скорость медленного LFO Time Warp.                                                                                                                                                                                                                                           |
+| `P_WARP_MODE`          | **Warp Mode**          | Choice (`Smooth LFO / Snap Back / Random Snap`, default `Smooth LFO`) | `Smooth LFO` — классический плавный Whammy-изгиб. `Snap Back` — резкий скачок времени задержки с плавным экспоненциальным возвратом. `Random Snap` — тот же жест со случайными интервалами и направлением. |
 | `H_PB_1`..`H_PB_4`   | **Head 1–4 Play**     | 4x Toggle (`Off / Half / Full`)               | Включение считывающей головки на выход (клик: Вкл/Выкл, Shift+клик: половинная громкость `-6 dB`).                                                                                                                                       |
 | `H_FB_1`..`H_FB_4`   | **Head 1–4 Feedback** | 4x Toggle (`Off / On`)                        | Подача сигнала конкретной головки обратно в цепь записи (создает сложные полиритмы).                                                                                                                                                    |
 | `H_PAN_1`..`H_PAN_4` | **Head 1–4 Pan**      | 4x Knob (`-1.0 L .. +1.0 R`)                  | Положение каждой из 4 головок в стереополе.                                                                                                                                                                                                                                 |
@@ -192,11 +193,12 @@
 
 ---
 
-### Итерация 5B: VolanteClone v1.1 — Golden Master (ЗАВЕРШЕНА)
+### Итерация 5B: VolanteClone v1.1.1 — Golden Master (ЗАВЕРШЕНА)
 
 - **Critical DSP fix:** точная компенсация нуля `f(0, G, bias)` во всех топологиях сатуратора + zero-signal bias gate ниже `-75 dBFS`; свип `REC LEVEL 0→10→0` на абсолютной тишине при `Repeats 90%`, `Mix 100%`, `Output +12 dB` даёт пик **< -120 dBFS** без щелчков.
-- **Advanced Drawer plots:** высота миниатюры **68 px**, чертёжная сетка и подписи `X/Y`; 4 разных инженерных графика (бегущая волна, лента/детонация, 4 головки, эхо-облако) на 40 FPS.
+- **Advanced Drawer plots:** высота миниатюры **72 px** до нижней кромки, чертёжная сетка без дублирующихся подписей осей; 4 разных инженерных графика (бегущая волна, лента/детонация, 4 головки, эхо-облако) на 40 FPS.
 - **Spotlight:** круглые ореолы `addEllipse` (R = 63 source px) вокруг ручек/тумблеров; прямоугольник оставлен только для единого блока 8 кнопок головок; подписи `LOW CUT`, `WEAR`, `REPEATS`, `SPRING` больше не перечёркиваются.
 - **About / Credits:** кликабельный логотип `FEDOROV / VOLANTE`, модальная карточка v1.1, закрытие `[ × ]` / клик вне / `Esc`.
-- **UX polish:** `F12` debug layout полностью удалён (вместе с `SYS_UI_DEBUG`); hover-курсоры, `OFF/HALF/FULL + FB` над колонками HEAD MATRIX, double-click reset всех крутилок.
-- **Release:** `validate_iter_5b.py` — **28/28 PASS**; коллаж `reports/iter_5b_plots/visual_summary_collage.png`; отчёт `reports/iter_5b_report.md`; версии ведутся в `changelog.md`, бэкап v1.0 — `backups/v1.0.0/`.
+- **UX polish:** `F12` debug layout полностью удалён (вместе с `SYS_UI_DEBUG`); hover-курсоры, double-click reset всех крутилок. Кнопки `OFF/HALF/FULL + FB` из HEAD MATRIX убраны — состояние головок видно на педали.
+- **Time Warp modes:** `P_WARP_MODE` = `Smooth LFO / Snap Back / Random Snap`; Snap Back делает резкий скачок времени задержки и плавно возвращается, Random Snap рандомизирует интервал и направление.
+- **Release:** `validate_iter_5b.py` — **30/30 PASS**; коллаж `reports/iter_5b_plots/visual_summary_collage.png`; отчёт `reports/iter_5b_report.md`; версии ведутся в `changelog.md`, бэкап v1.0 — `backups/v1.0.0/`.
