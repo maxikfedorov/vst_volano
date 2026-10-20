@@ -7,10 +7,10 @@
     985
   ],
   "crop_bbox": [
-    31,
-    206,
-    1223,
-    1013
+    3,
+    178,
+    1251,
+    1041
   ],
   "rings_found": 11,
   "green_lenses_found": 11,
@@ -18,8 +18,8 @@
   "knob_top_y": 362.5885,
   "knob_bottom_y": 538.142,
   "paired_columns_x": {
-    "P_REC_LVL": 165.9695,
-    "P_MECH": 343.6089,
+    "P_REC_LVL": 161.6027,
+    "P_MECH": 339.2421,
     "P_REPEATS": 908.1545,
     "P_ECHO_LVL": 1088.0432
   },
@@ -34,6 +34,16 @@
     562.8779
   ],
   "toggle_control_radius": 34.56,
+  "spacing_dotted_center": {
+    "cx": 903.7877,
+    "cy": 536.0117,
+    "radius": 69.7149,
+    "inliers": 21,
+    "points": 24
+  },
+  "spacing_shift_dx": -4.3668,
+  "spacing_shift_dy": -2.1303,
+  "crop_margin": 56.0,
   "layout": "assets/layout.json",
   "proof": "reports/iter_2E_plots/v3_calibration_proof.png",
   "pass": true

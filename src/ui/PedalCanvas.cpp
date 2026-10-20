@@ -153,7 +153,7 @@ void PedalCanvas::createControls()
 
 void PedalCanvas::rebuildTransform()
 {
-    auto crop = layout.getSourceCrop (28.0f);
+    auto crop = layout.getSourceCrop (56.0f);
     const float w = (float) getWidth();
     const float h = (float) getHeight();
 
@@ -251,6 +251,54 @@ void PedalCanvas::paint (juce::Graphics& g)
 
 void PedalCanvas::paintOverChildren (juce::Graphics& g)
 {
+    if (spotlightAlpha > 0.002f && ! spotlightIds.isEmpty())
+    {
+        std::vector<juce::Rectangle<float>> holes;
+        holes.reserve ((size_t) spotlightIds.size());
+        for (const auto& id : spotlightIds)
+        {
+            const auto r = getControlRectInCanvas (id);
+            if (! r.isEmpty())
+                holes.push_back (r.expanded (5.0f));
+        }
+
+        if (! holes.empty())
+        {
+            juce::Path mask;
+            mask.addRectangle (getLocalBounds().toFloat());
+            for (const auto& hole : holes)
+                mask.addRoundedRectangle (hole, juce::jmin (12.0f, hole.getHeight() * 0.5f));
+            mask.setUsingNonZeroWinding (false);
+            g.setColour (juce::Colour (10, 12, 14).withAlpha (0.52f * spotlightAlpha));
+            g.fillPath (mask);
+
+            for (const auto& hole : holes)
+            {
+                g.setColour (juce::Colour (0xff88f050).withAlpha (0.25f * spotlightAlpha));
+                g.drawRoundedRectangle (hole, 10.0f, 5.0f);
+                g.setColour (juce::Colour (0xff88f050).withAlpha (0.78f * spotlightAlpha));
+                g.drawRoundedRectangle (hole, 10.0f, 1.6f);
+            }
+
+            if (lassoInitialised)
+            {
+                const float midY = (lassoOrigin.y + lassoHead.y) * 0.5f;
+                juce::Path lasso;
+                lasso.startNewSubPath (lassoOrigin);
+                lasso.cubicTo (lassoOrigin.x, midY, lassoHead.x, midY,
+                               lassoHead.x, lassoHead.y);
+                g.setColour (juce::Colour (0xff88f050).withAlpha (0.25f * spotlightAlpha));
+                g.strokePath (lasso, juce::PathStrokeType (5.0f,
+                              juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+                g.setColour (juce::Colour (0xff88f050).withAlpha (0.92f * spotlightAlpha));
+                g.strokePath (lasso, juce::PathStrokeType (2.0f,
+                              juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+                g.setColour (juce::Colour (0xffb8ff9a).withAlpha (0.9f * spotlightAlpha));
+                g.fillEllipse (juce::Rectangle<float> (5.0f, 5.0f).withCentre (lassoHead));
+            }
+        }
+    }
+
     if (! debugMode)
         return;
 
@@ -443,31 +491,31 @@ void PedalCanvas::setHelpMode (bool shouldHelp)
     auto helpFor = [] (const juce::String& id) -> juce::String
     {
         if (id == params::P_REC_LVL)
-            return "REC LEVEL - Magnetic Drive\nSets record-amplifier drive and even-harmonic density without a level explosion.\nDouble-click: Reset | Alt+Drag: Fine Tune";
+            return "REC LEVEL - Magnetic Drive\n0 is clean headroom; turning up compresses peaks, adds 2nd/3rd harmonics around 200-800 Hz and thickens the low-mid body. The loop stays bounded.\nShift+Click: Reset | Alt+Drag: Fine Tune";
         if (id == params::P_MECH)
-            return "MECHANICS - Tape Motion\nAdds Wow, Flutter and Crinkle to the moving tape.\nDouble-click: Reset | Alt+Drag: Fine Tune";
+            return "MECHANICS - Tape Motion\n0 is a perfectly stable transport. Higher values deepen slow Wow, fast Flutter and random Crinkle, making pitch and repeats drift like a worn tape.\nShift+Click: Reset | Alt+Drag: Fine Tune";
         if (id == params::P_WEAR)
-            return "WEAR - Magnetic Highs\nDarkens every repeat with a 12 dB/oct loop LPF and a gentle head resonance.\nDouble-click: Reset | Alt+Drag: Fine Tune";
+            return "WEAR - Magnetic Highs\n0 keeps a 14 kHz loop ceiling; 10 closes it to about 1.2 kHz. Each repeat gets darker and softer, with a gentle magnetic-head resonance.\nShift+Click: Reset | Alt+Drag: Fine Tune";
         if (id == params::P_LOW_CUT)
-            return "LOW CUT - Loop Sub Control\nRemoves rumble and sub-bass from the feedback loop so repeats stay tight.\nDouble-click: Reset | Alt+Drag: Fine Tune";
+            return "LOW CUT - Loop Sub Control\n20 Hz leaves the full sub-bass in the loop; 380 Hz removes rumble and makes every repeat tight and mid-focused.\nShift+Click: Reset | Alt+Drag: Fine Tune";
         if (id == params::P_TIME)
-            return "TIME - Head 4 Delay\nSets the master delay time; with SYNC on it selects musical note divisions.\nDouble-click: Reset | Alt+Drag: Fine Tune";
+            return "TIME - Head 4 Delay\n50 ms is a short slap; 2000 ms is a long ambient trail. With SYNC on, the knob selects 1/16 to 1/1 note divisions at the host BPM.\nShift+Click: Reset | Alt+Drag: Fine Tune";
         if (id == params::P_SPACING)
-            return "SPACING - Head Timing Geometry\nMorphs playback heads 1-4 between Even, Triplet, Golden Ratio and Silver Ratio grids.\nDouble-click: Reset | Alt+Drag: Fine Tune";
+            return "SPACING - Head Timing Geometry\nEven is a classic 1/4, 1/2, 3/4, 1 delay grid; Triplet, Golden and Silver ratios spread the four heads into complex polyrhythms.\nShift+Click: Reset | Alt+Drag: Fine Tune";
         if (id == params::P_REPEATS)
-            return "REPEATS - Feedback\nSets the amount of signal returned to the magnetic record path.\nDouble-click: Reset | Alt+Drag: Fine Tune";
+            return "REPEATS - Feedback\n0 is a single echo; 95% is long and dense; above 100% the loop approaches warm self-oscillation, limited by the EnergyGuard.\nShift+Click: Reset | Alt+Drag: Fine Tune";
         if (id == params::P_SPRING)
-            return "SPRING - Warm Cloud\nAdds a dark, diffuse ambient tail from the stereo Warm Cloud diffuser.\nDouble-click: Reset | Alt+Drag: Fine Tune";
+            return "SPRING - Space Amount\n0 is a dry delay. Higher values blend in Warm Cloud, Timeline Smear or Dark Sub-Shimmer, adding diffusion, width and a dark ambient tail.\nShift+Click: Reset | Alt+Drag: Fine Tune";
         if (id == params::P_ECHO_LVL)
-            return "ECHO LEVEL - Wet Master\nMaster level and boost for the echo section, from -12 dB to +6 dB.\nDouble-click: Reset | Alt+Drag: Fine Tune";
+            return "ECHO LEVEL - Wet Master\n-12 dB hides the echo under the dry signal; 0 dB is unity; +6 dB pushes the wet repeats forward without changing feedback.\nShift+Click: Reset | Alt+Drag: Fine Tune";
         if (id == params::P_TYPE)
-            return "TYPE - Record Character\nStudio is open and smooth, Drum adds even-harmonic bite, Tape is dark and warm.";
+            return "TYPE - Record Character\nStudio is open and tight; Drum adds strong even-harmonic bite and low-mid compression; Tape is dark, rounded and magnetic. Switching is clickless.";
         if (id == params::P_SPEED)
-            return "SPEED - Tape Speed\nHalf, Normal and Double change delay time and the Wear filter ceiling.";
+            return "SPEED - Tape Speed\nHalf doubles all head times and darkens the Wear ceiling; Double halves the times and opens the high end. Normal is the reference transport.";
         if (id.startsWith ("H_PB"))
-            return id + " - Playback Head\nClick: On/Off | Shift+Click: Half level";
+            return id + " - Playback Head\nOff mutes the tap, Half plays at -6 dB, Full plays at unity. Click cycles it; Shift+Click steps backward.";
         if (id.startsWith ("H_FB"))
-            return id + " - Feedback Head\nSends this head back into the record path for polyrhythmic feedback.";
+            return id + " - Feedback Head\nRoutes this head back into the record path. Enabling several heads creates interacting polyrhythmic feedback and longer, more complex tails.";
         if (id == params::FS_ON)
             return "ON - Soft Bypass\nCloses the input to the tape while the delay and space tails continue.";
         if (id == params::FS_FAV)
@@ -557,6 +605,89 @@ void PedalCanvas::setKnobShadowForTest (bool shouldBeVisible)
 {
     for (auto* knob : knobs)
         knob->setContactShadowVisible (shouldBeVisible);
+}
+
+juce::Rectangle<float> PedalCanvas::getControlRectInCanvas (const juce::String& id) const
+{
+    if (id == params::P_WARP_ON && timeWarpIcon != nullptr)
+        return timeWarpIcon->getBounds().toFloat().expanded (4.0f);
+
+    if (auto* c = layout.find (id))
+    {
+        const auto centre = transform.toScreen ({ c->x, c->y });
+        const float radius = c->radius * transform.scale * 1.12f;
+        return juce::Rectangle<float> (radius * 2.0f, radius * 2.0f).withCentre (centre);
+    }
+    return {};
+}
+
+juce::Point<float> PedalCanvas::getControlCentreInCanvas (const juce::String& id) const
+{
+    return getControlRectInCanvas (id).getCentre();
+}
+
+juce::Point<float> PedalCanvas::getLassoOriginForDrawerTop (int drawerTopInMainContent) const
+{
+    return { (float) getWidth() * 0.5f, (float) (drawerTopInMainContent - getY()) };
+}
+
+void PedalCanvas::setAdvancedHighlight (const juce::StringArray& controlIds,
+                                        float strength,
+                                        juce::Point<float> lassoOriginCanvasCoords)
+{
+    spotlightIds = controlIds;
+    spotlightStrength = juce::jlimit (0.0f, 1.0f, strength);
+    lassoOrigin = lassoOriginCanvasCoords;
+
+    juce::Point<float> sum;
+    int count = 0;
+    for (const auto& id : spotlightIds)
+    {
+        const auto r = getControlRectInCanvas (id);
+        if (! r.isEmpty())
+        {
+            sum += r.getCentre();
+            ++count;
+        }
+    }
+    if (count > 0)
+        lassoTarget = sum / (float) count;
+
+    if (! lassoInitialised)
+    {
+        lassoHead = lassoTarget;
+        lassoInitialised = true;
+    }
+
+    if ((spotlightStrength > 0.001f || spotlightAlpha > 0.001f) && count > 0)
+        startTimerHz (60);
+    repaint();
+}
+
+void PedalCanvas::clearAdvancedHighlight()
+{
+    spotlightStrength = 0.0f;
+    if (spotlightAlpha > 0.001f)
+        startTimerHz (60);
+    else
+        repaint();
+}
+
+void PedalCanvas::timerCallback()
+{
+    constexpr float smoothing = 0.28f;
+    spotlightAlpha += (spotlightStrength - spotlightAlpha) * smoothing;
+    lassoHead += (lassoTarget - lassoHead) * smoothing;
+
+    if (std::abs (spotlightStrength - spotlightAlpha) < 0.004f
+        && lassoHead.getDistanceFrom (lassoTarget) < 0.3f)
+    {
+        spotlightAlpha = spotlightStrength;
+        lassoHead = lassoTarget;
+        stopTimer();
+    }
+
+    repaint();
 }
 
 } // namespace volante

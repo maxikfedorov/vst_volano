@@ -19,6 +19,7 @@ struct ParameterSnapshot
     float spring = 2.0f;
     float echoLevel = 0.0f;    // dB, -12 .. +6
     float mixPct = 50.0f;      // 0 = dry, 100 = wet
+    float outputDb = 0.0f;     // final master output trim, -24 .. +12 dB
     int syncDivision = 5;      // index into volante::tempo::divisionNames (1/4)
     float hostBpm = 120.0f;
     bool warpOn = false;

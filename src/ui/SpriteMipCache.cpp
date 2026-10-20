@@ -84,4 +84,40 @@ juce::Image SpriteMipCache::getKnobImageForSize (float targetPx)
     return levels.back();
 }
 
+void SpriteMipCache::ensureSwitchesBuilt()
+{
+    if (switchesBuilt)
+        return;
+
+    switchDownSource = juce::ImageCache::getFromMemory (BinaryData::switch_down_clean_png,
+                                                        BinaryData::switch_down_clean_pngSize);
+    switchMidSource = juce::ImageCache::getFromMemory (BinaryData::switch_mid_clean_png,
+                                                       BinaryData::switch_mid_clean_pngSize);
+
+    if (switchDownSource.isValid())
+        for (size_t i = 0; i < switchCachedSizes.size(); ++i)
+            switchDownLevels[i] = progressiveDownscale (switchDownSource, switchCachedSizes[i]);
+
+    if (switchMidSource.isValid())
+        for (size_t i = 0; i < switchCachedSizes.size(); ++i)
+            switchMidLevels[i] = progressiveDownscale (switchMidSource, switchCachedSizes[i]);
+
+    switchesBuilt = true;
+}
+
+juce::Image SpriteMipCache::getSwitchImageForSize (float targetPx, bool mid)
+{
+    ensureSwitchesBuilt();
+
+    const auto& levelsToUse = mid ? switchMidLevels : switchDownLevels;
+    if (! levelsToUse[0].isValid())
+        return mid ? switchMidSource : switchDownSource;
+
+    for (const auto& level : levelsToUse)
+        if ((float) level.getWidth() >= targetPx)
+            return level;
+
+    return levelsToUse.back();
+}
+
 } // namespace volante

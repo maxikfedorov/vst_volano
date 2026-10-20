@@ -48,6 +48,8 @@ juce_add_binary_data(VolanteAssets SOURCES
     assets/arrow_redo.png
     assets/save.png
     assets/time_warp.png
+    assets/pedal_icon.png
+    assets/pedal_icon_adv.png
     assets/layout.json
 )
 set_target_properties(VolanteAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -60,6 +62,10 @@ add_library(volante_ui STATIC
     src/processor/ParameterLayout.cpp
     src/ui/PedalLookAndFeel.cpp
     src/ui/SpriteMipCache.cpp
+    src/ui/ModernKnobComponent.cpp
+    src/ui/SegmentedControl.cpp
+    src/ui/AdvancedDrawerComponent.cpp
+    src/ui/PedalIconButton.cpp
     src/ui/LayoutManager.cpp
     src/ui/KnobComponent.cpp
     src/ui/ToggleComponent.cpp

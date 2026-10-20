@@ -68,6 +68,7 @@ private:
     juce::SmoothedValue<float> inputSend;
     juce::SmoothedValue<float> echoGain;
     juce::SmoothedValue<float> mixSmoothed;
+    juce::SmoothedValue<float> outputGainSmoothed;
     juce::SmoothedValue<float> repeatsGain;
     juce::SmoothedValue<float> holdRamp;
     juce::SmoothedValue<float> wetMakeupSmoothed;

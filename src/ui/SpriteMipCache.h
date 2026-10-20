@@ -21,17 +21,28 @@ public:
     /** Returns the smallest pre-reduced image that is at least targetPx. */
     juce::Image getKnobImageForSize (float targetPx);
 
+    /** Prepared switch sprites (down or mid) at the nearest cached size. */
+    juce::Image getSwitchImageForSize (float targetPx, bool mid);
+
     static constexpr std::array<int, 4> cachedSizes { 128, 160, 192, 256 };
+    static constexpr std::array<int, 4> switchCachedSizes { 64, 96, 128, 160 };
 
 private:
     SpriteMipCache() = default;
 
     void ensureBuilt();
+    void ensureSwitchesBuilt();
     static juce::Image progressiveDownscale (const juce::Image& source, int target);
 
     bool built = false;
     juce::Image source;
     std::array<juce::Image, 4> levels;
+
+    bool switchesBuilt = false;
+    juce::Image switchDownSource;
+    juce::Image switchMidSource;
+    std::array<juce::Image, 4> switchDownLevels;
+    std::array<juce::Image, 4> switchMidLevels;
 };
 
 } // namespace volante

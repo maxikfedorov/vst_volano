@@ -115,75 +115,31 @@ int main (int argc, char** argv)
         writeSnap (name);
     };
 
-    // --- 2E default state -------------------------------------------------
-    // Requirement: default snapshot shows the native lenses ignited.
+    // --- Iteration 5 release UI ------------------------------------------
     pumpMessages();
     pedalEditor->setLedDemoForTest (true);
     pedalEditor->setMeterDemoForTest (true);
-    pedalEditor->setTapeVisualizerForTest (false, false);
-    writeSnap ("ui_2e_default.png");
-    writeSnap ("ui_3_default.png");
-    writeSnap ("ui_4_default.png");
+    pedalEditor->setAdvancedForTest (0, false);
+    writeSnap ("ui_5_default.png");
 
-    // --- Iteration 4: tape visualiser ------------------------------------
-    pedalEditor->setTapeVisualizerForTest (true, true);
-    pumpMessages (100);
-    writeSnap ("ui_4_tape_visualizer.png");
-    pedalEditor->setTapeVisualizerForTest (false, false);
-    pumpMessages (40);
+    for (int tab = 0; tab < 4; ++tab)
+    {
+        pedalEditor->setAdvancedForTest (tab, true);
+        pumpMessages (300);
+        writeSnap ("ui_5_advanced_" + juce::String (tab + 1) + ".png");
+    }
 
-    // --- Iteration 3: knob contact shadow comparison --------------------
-    pedalEditor->setKnobShadowForTest (true);
-    pumpMessages (60);
-    writeSnap ("ui_3_shadow_on.png");
+    pedalEditor->setAdvancedForTest (0, false);
+    pumpMessages (120);
 
-    pedalEditor->setKnobShadowForTest (false);
-    pumpMessages (60);
-    writeSnap ("ui_3_shadow_off.png");
-
-    pedalEditor->setKnobShadowForTest (true);
-    pumpMessages (40);
-
-    // --- Iteration 3: Time Warp icon on the pedal ------------------------
-    pedalEditor->setTimeWarpForTest (false);
-    pumpMessages (80);
-    writeSnap ("ui_3_timewarp_off.png");
-
-    pedalEditor->setTimeWarpForTest (true);
-    pumpMessages (80);
-    writeSnap ("ui_3_timewarp_on.png");
-
-    // --- Iteration 3: head lenses on/off (square-halo regression) --------
-    pedalEditor->setHeadStatesForTest (2, 1);
-    pumpMessages (60);
-    writeSnap ("ui_3_heads_on.png");
-
-    pedalEditor->setHeadStatesForTest (0, 0);
-    pumpMessages (60);
-    writeSnap ("ui_3_heads_off.png");
-
-    pedalEditor->setHeadStatesForTest (2, 1);
-    pedalEditor->setTimeWarpForTest (false);
-    pumpMessages (60);
-
-    // --- Iteration 3: host-forced non-standard aspect --------------------
-    pedalEditor->setSize (1100, 637);
-    writeShot ("ui_3_letterbox.png");
-    pedalEditor->setSize (870, 637);
-    pumpMessages (40);
-
+    // Help Mode card: large 14.5/13/12 px typography and 8 px corners.
     pedalEditor->prepareSnapshotDemo (true);
-    writeShot ("ui_2e_help_tooltip.png");
+    pumpMessages (80);
+    writeSnap ("ui_5_help.png");
     pedalEditor->prepareSnapshotDemo (false);
-
-    pedalEditor->setLayoutDebugMode (true);
-    writeShot ("ui_2e_debug_mode.png");
-    pedalEditor->setLayoutDebugMode (false);
+    pumpMessages (40);
 
     // --- switches: 0 = down, 1 = mid, 2 = up ------------------------------
-    // Parameter choices must follow the printed artwork labels:
-    //   TYPE  Studio=down, Tape=mid, Drum=up
-    //   SPEED Double=down, Norm=mid, Half=up
     const auto setSwitchPosition = [&] (int position)
     {
         const int typeChoice  = position == 0 ? 0 : position == 1 ? 2 : 1;
@@ -191,43 +147,19 @@ int main (int argc, char** argv)
         pedalEditor->setSwitchStatesForTest (typeChoice, speedChoice);
     };
 
-    pedalEditor->setStatus ("Ready");
-
     setSwitchPosition (0);
-    writeShot ("ui_2e_switch_down.png");
-    writeShot ("ui_4_switch_down.png");
-
+    writeShot ("ui_5_switch_down.png");
     setSwitchPosition (1);
-    writeShot ("ui_2e_switch_mid.png");
-    writeShot ("ui_4_switch_mid.png");
-
+    writeShot ("ui_5_switch_mid.png");
     setSwitchPosition (2);
-    writeShot ("ui_2e_switch_up.png");
-    writeShot ("ui_4_switch_up.png");
-
+    writeShot ("ui_5_switch_up.png");
     setSwitchPosition (1);
-    pedalEditor->setStatus ("Ready");
 
-    // --- footswitch LEDs --------------------------------------------------
-    // The editor timer rewrites the LED states every 33 ms, so force the demo
-    // state *after* pumping the message loop and snapshot immediately.
-    pumpMessages();
-    pedalEditor->setLedDemoForTest (false);
-    writeSnap ("ui_2e_leds_off.png");
-
-    pumpMessages();
-    pedalEditor->setLedDemoForTest (true);
-    writeSnap ("ui_2e_leds_on.png");
-
-    // --- window scaling ---------------------------------------------------
-    pedalEditor->setSize (740, 541);
-    writeShot ("ui_2e_resized_85pct.png");
-
+    // --- HiDPI scale reference -------------------------------------------
     pedalEditor->setSize (1305, 956);
-    writeShot ("ui_2e_resized_150pct.png");
-
+    writeShot ("ui_5_scale_150.png");
     pedalEditor->setSize (870, 637);
-    pedalEditor->setStatus ("Ready");
+    pumpMessages (80);
 
     for (int i = 1; i + 1 < argc; ++i)
     {

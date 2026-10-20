@@ -52,13 +52,12 @@ void LevelMeterComponent::paintRow (juce::Graphics& g, juce::Rectangle<float> ro
 {
     g.setColour (juce::Colour (0xff79838a));
     g.setFont (juce::Font (7.5f, juce::Font::bold));
-    g.drawText (label, row.removeFromLeft (13.0f), juce::Justification::centredLeft, false);
+    g.drawText (label, row.removeFromLeft (21.0f), juce::Justification::centredLeft, false);
 
     const float diameter = 4.5f;
     const float step = 7.0f;
     const float y = row.getCentreY();
     float x = row.getX() + 1.0f;
-
     for (int i = 0; i < numLeds; ++i)
     {
         const bool on = levelDb >= thresholds[(size_t) i];

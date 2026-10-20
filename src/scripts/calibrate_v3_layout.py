@@ -36,7 +36,7 @@ LAYOUT_PATH = ASSETS / "layout.json"
 KNOB_RADIUS = 51.0
 SPACING_RADIUS = 47.0
 FOOTSWITCH_RADIUS = 52.0
-CROP_MARGIN = 28.0
+CROP_MARGIN = 56.0
 
 TOP_HINTS = {
     "P_REC_LVL": 166.0, "P_MECH": 344.0, "P_TIME": 624.0,
@@ -140,6 +140,89 @@ def detect_green (rgba: np.ndarray) -> list[dict]:
     return out
 
 
+def detect_spacing_dotted_center(rgba: np.ndarray, cx_hint: float, cy_hint: float) -> dict:
+    """Fit the small white dotted circle printed around SPACING.
+
+    Only tiny round specular dots (5..18 px area, 2..6 px bbox) inside a
+    55..95 px annulus are considered. A deterministic RANSAC rejects the
+    printed letters and the silver mount ring, then a least-squares fit gives
+    the optical centre used to nudge the knob into place.
+    """
+    alpha = rgba[:, :, 3].astype(float)
+    rgb = rgba[:, :, :3].astype(float)
+    gray = rgb.mean(2)
+    sat = rgb.max(2) - rgb.min(2)
+    bright = (alpha > 180) & (gray > 150) & (sat < 35)
+
+    roi = np.zeros_like(bright)
+    x0, x1 = int(cx_hint) - 90, int(cx_hint) + 90
+    y0, y1 = int(cy_hint) - 90, int(cy_hint) + 90
+    roi[y0:y1, x0:x1] = bright[y0:y1, x0:x1]
+    lab, n = ndimage.label(roi)
+    sizes = ndimage.sum(roi, lab, range(1, n + 1))
+
+    points = []
+    for i in range(n):
+        area = float(sizes[i])
+        if not (5.0 <= area <= 18.0):
+            continue
+        yy, xx = np.where(lab == i + 1)
+        w = int(xx.max() - xx.min() + 1)
+        h = int(yy.max() - yy.min() + 1)
+        if not (2 <= w <= 6 and 2 <= h <= 6 and 0.6 <= w / h <= 1.6):
+            continue
+        mx, my = float(xx.mean()), float(yy.mean())
+        r = math.hypot(mx - cx_hint, my - cy_hint)
+        if 55.0 < r < 95.0:
+            points.append((mx, my))
+
+    if len(points) < 8:
+        raise RuntimeError(f"Not enough dotted-ring points: {len(points)}")
+
+    rng = np.random.default_rng(0x5A17)
+    best = None
+    for _ in range(6000):
+        idx = rng.choice(len(points), 3, replace=False)
+        x = np.array([points[i][0] for i in idx])
+        y = np.array([points[i][1] for i in idx])
+        A = np.column_stack((2.0 * x, 2.0 * y, np.ones(3)))
+        b = x * x + y * y
+        try:
+            sol = np.linalg.solve(A, b)
+        except np.linalg.LinAlgError:
+            continue
+        cx, cy = float(sol[0]), float(sol[1])
+        radius = math.sqrt(sol[2] + cx * cx + cy * cy)
+        if not (60.0 < radius < 85.0):
+            continue
+        residuals = np.array([abs(math.hypot(px - cx, py - cy) - radius)
+                              for px, py in points])
+        inliers = int((residuals < 1.5).sum())
+        if best is None or inliers > best[0]:
+            best = (inliers, cx, cy, radius)
+
+    if best is None:
+        raise RuntimeError("Dotted-ring RANSAC failed")
+
+    _, cx, cy, radius = best
+    inlier_points = [p for p in points
+                     if abs(math.hypot(p[0] - cx, p[1] - cy) - radius) < 1.5]
+    x = np.array([p[0] for p in inlier_points])
+    y = np.array([p[1] for p in inlier_points])
+    A = np.column_stack((2.0 * x, 2.0 * y, np.ones(len(x))))
+    b = x * x + y * y
+    sol, *_ = np.linalg.lstsq(A, b, rcond=None)
+    cx, cy = float(sol[0]), float(sol[1])
+    radius = math.sqrt(sol[2] + cx * cx + cy * cy)
+    return {
+        "cx": cx,
+        "cy": cy,
+        "radius": radius,
+        "inliers": len(inlier_points),
+        "points": len(points),
+    }
+
+
 def detect_footswitches (rgba: np.ndarray) -> list[dict]:
     alpha = rgba[:, :, 3].astype(float)
     rgb = rgba[:, :, :3].astype(float)
@@ -223,7 +306,7 @@ def make_proof (image: Image.Image, layout: dict) -> None:
             bx[2] + CROP_MARGIN, bx[3] + CROP_MARGIN]
     draw.rectangle(crop, outline=(80, 220, 255), width=1)
     draw.text((crop[0] + 4, crop[1] + 4),
-              f"PedalCanvas crop {crop}  (28 px air)", font=small, fill=(80, 220, 255))
+              f"PedalCanvas crop {crop}  (56 px air)", font=small, fill=(80, 220, 255))
     draw.text((14, 10), "Iteration 2E - pedal_bg_v3 CV calibration",
               font=font(20), fill=(255, 255, 255))
     draw.text((14, 34), "magenta = 9 knobs, amber = 2 toggles, cyan = 8 head lenses + 3 LEDs, orange = 3 footswitches",
@@ -293,6 +376,23 @@ def main() -> int:
     for k in knobs:
         if k["id"] == "P_TIME":
             k["x"] = top["P_TIME"]["cx"]
+
+    # Iteration 5 optical alignment: the printed dotted circle around SPACING
+    # is a few pixels to the left of the silver mount. Nudge SPACING to its
+    # true optical centre and carry the same delta to the four left-column
+    # knobs so the whole left group keeps a coherent vertical rhythm.
+    dotted = detect_spacing_dotted_center(rgba, 908.15, 538.14)
+    spacing_knob = next(k for k in knobs if k["id"] == "P_SPACING")
+    dx = dotted["cx"] - spacing_knob["x"]
+    dy = dotted["cy"] - spacing_knob["y"]
+    for k in knobs:
+        if k["id"] in ("P_REC_LVL", "P_LOW_CUT", "P_MECH", "P_WEAR"):
+            k["x"] += dx
+        elif k["id"] == "P_SPACING":
+            k["x"] += dx
+            k["y"] += dy
+    column_x["P_REC_LVL"] += dx
+    column_x["P_MECH"] += dx
 
     labels = {
         "P_REC_LVL": "REC LEVEL", "P_MECH": "MECHANICS", "P_TIME": "TIME",
@@ -405,6 +505,8 @@ def main() -> int:
         },
         "notes": [
             "Iteration 2E: CV calibration directly on pedal_bg_v3.png.",
+            "Iteration 3: main knob radius 58 px, P_SPACING 58 px; 8.6..11.9 px clearance to printed white rings and dotted SPACING circle.",
+            "Iteration 5: SPACING nudged to the fitted dotted-circle centre; left four knobs share the same X delta; 56 px source air around the body.",
             "All coordinates are native 1254 px source coordinates; PedalCanvas uses the exact pedal_body_bbox crop.",
             "9 knob centres are snapped to strict top/bottom rows and paired columns.",
             "Head lenses use a strict 4x2 grid; LED centres come from the green HSV mask.",
@@ -427,6 +529,11 @@ def main() -> int:
         "head_columns_x": layout["grid"]["head_columns_x"],
         "head_rows_y": layout["grid"]["head_rows_y"],
         "toggle_control_radius": round(toggle_radius, 4),
+        "spacing_dotted_center": {k: round(v, 4) if isinstance(v, float) else v
+                                  for k, v in dotted.items()},
+        "spacing_shift_dx": round(dx, 4),
+        "spacing_shift_dy": round(dy, 4),
+        "crop_margin": CROP_MARGIN,
         "layout": str(LAYOUT_PATH.relative_to(ROOT)),
         "proof": "reports/iter_2E_plots/v3_calibration_proof.png",
         "pass": True,

@@ -52,6 +52,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         f (P_SPRING,   "Spring",     NR (0.0f, 10.0f, 0.01f), 2.0f),
         f (P_ECHO_LVL, "Echo Level", NR (-12.0f, 6.0f, 0.1f), 0.0f, "dB", " dB"),
         f (P_MIX,      "Mix",        NR (0.0f, 100.0f, 0.1f), 50.0f, "%", " %"),
+        f (P_OUTPUT,   "Output",     NR (-24.0f, 12.0f, 0.1f), 0.0f, "dB", " dB"),
         c (P_SYNC_DIV, "Sync Division", { "1/16", "1/8T", "1/8", "1/8D", "1/4T", "1/4",
                                           "1/4D", "1/2T", "1/2", "1/2D", "1/1" }, 5),
         b (P_WARP_ON,  "Time Warp", false),

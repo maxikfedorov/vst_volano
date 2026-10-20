@@ -39,6 +39,7 @@ __pycache__/
 /data/iteration_2c/validation/*.wav
 /data/iteration_3/validation/*.wav
 /data/iteration_4/validation/*.wav
+/data/iteration_5/validation/*.wav
 
 # --- Local dependencies: JUCE is a git submodule, never store build trees ---
 /external/JUCE/build/

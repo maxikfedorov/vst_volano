@@ -6,10 +6,10 @@
 #include "ui/PedalLookAndFeel.h"
 #include "ui/LayoutManager.h"
 #include "ui/PedalCanvas.h"
-#include "ui/AdvancedPanel.h"
 #include "ui/GlyphButton.h"
 #include "ui/LevelMeterComponent.h"
-#include "ui/TapeVisualizerComponent.h"
+#include "ui/AdvancedDrawerComponent.h"
+#include "ui/PedalIconButton.h"
 
 namespace volante
 {
@@ -52,6 +52,8 @@ public:
     void setKnobShadowForTest (bool shouldBeVisible);
     void setMeterDemoForTest (bool enabled);
     void setTapeVisualizerForTest (bool open, bool demo);
+    void setHelpModeForTest (bool enabled);
+    void setAdvancedForTest (int tab, bool open);
 
     /** Test hook: force P_TYPE / P_SPEED choices (0=down, 1=mid, 2=up). */
     void setSwitchStatesForTest (int typeValue, int speedValue);
@@ -76,6 +78,9 @@ private:
     void updateABButtons();
     void updateSyncUi();
     void toggleHelpMode();
+    void setHelpMode (bool shouldHelp);
+    void updateAdvancedSpotlight();
+    juce::StringArray advancedTargetsForTab (int tab) const;
     void showSettingsMenu();
     void rebuildPresetList();
     void selectPresetIndex (int index, bool notify);
@@ -104,6 +109,7 @@ private:
     juce::Label brandSubLabel;
     juce::Label statusLabel;
     juce::Label mixLabel;
+    juce::Label outputLabel;
 
     GlyphButton undoButton { GlyphButton::Glyph::Undo };
     GlyphButton redoButton { GlyphButton::Glyph::Redo };
@@ -115,16 +121,14 @@ private:
     juce::TextButton bButton { "B" };
     GlyphButton copyButton { GlyphButton::Glyph::CopyRight };
     juce::TextButton warpButton { "WARP" };
-    juce::TextButton advancedButton { "ADVANCED" };
-    juce::TextButton helpButton { "?" };
-    juce::TextButton tapeButton { "TAPE" };
+    PedalIconButton advancedIcon;
     GlyphButton settingsButton { GlyphButton::Glyph::SettingsDots };
 
     std::unique_ptr<KnobComponent> mixKnob;
+    std::unique_ptr<KnobComponent> outputKnob;
     std::unique_ptr<PedalCanvas> canvas;
-    std::unique_ptr<AdvancedPanel> advancedPanel;
+    std::unique_ptr<AdvancedDrawerComponent> advancedDrawer;
     std::unique_ptr<LevelMeterComponent> levelMeter;
-    std::unique_ptr<TapeVisualizerComponent> tapeVisualizer;
     std::unique_ptr<juce::TooltipWindow> tooltipWindow;
     std::unique_ptr<juce::ComponentBoundsConstrainer> resizeConstrainer;
     std::unique_ptr<juce::ResizableCornerComponent> resizeCorner;
@@ -141,7 +145,6 @@ private:
     bool debugMode = false;
     bool helpMode = false;
     bool advancedOpen = false;
-    bool tapeOpen = false;
     bool snapshotHelpDemo = false;
     double tapFlashUntilMs = 0.0;
     double lastTapMs = 0.0;

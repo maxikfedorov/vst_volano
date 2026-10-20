@@ -167,6 +167,7 @@ ParameterSnapshot VolanteAudioProcessor::readParameterSnapshot() const
     s.spring    = getParameterValue (P_SPRING);
     s.echoLevel = getParameterValue (P_ECHO_LVL);
     s.mixPct     = getParameterValue (P_MIX);
+    s.outputDb   = getParameterValue (P_OUTPUT);
     s.syncDivision = juce::roundToInt (getParameterValue (P_SYNC_DIV));
     s.warpOn     = getParameterValue (P_WARP_ON) > 0.5f;
     s.warpAmount = getParameterValue (P_WARP_AMOUNT);

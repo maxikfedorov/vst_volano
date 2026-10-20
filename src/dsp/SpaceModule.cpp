@@ -143,7 +143,6 @@ void SpaceModule::processWarmCloud (juce::dsp::AudioBlock<float>& wet,
                                     const juce::dsp::AudioBlock<const float>& dry,
                                     float amountTarget, float smearTarget, float duckingTarget)
 {
-    juce::ignoreUnused (smearTarget);
     const int numSamples = (int) wet.getNumSamples();
     const int wetChannels = (int) wet.getNumChannels();
     const double sr = ctx.sampleRate > 0.0 ? ctx.sampleRate : 48000.0;
@@ -159,9 +158,10 @@ void SpaceModule::processWarmCloud (juce::dsp::AudioBlock<float>& wet,
     {
         const float amount = amountSmoothed.getNextValue();
         const float ducking = duckingSmoothed.getNextValue();
+        const float smear = smearSmoothed.getNextValue();
 
-        const float g = 0.58f;
-        const float crossG = 0.82f;
+        const float g = 0.54f + 0.12f * smear;
+        const float crossG = 0.78f + 0.06f * smear;
 
         float xL = wet.getSample (0, (size_t) i);
         float xR = wetChannels > 1 ? wet.getSample (1, (size_t) i) : xL;
@@ -237,7 +237,7 @@ void SpaceModule::processSmear (juce::dsp::AudioBlock<float>& wet,
                                 const juce::dsp::AudioBlock<const float>& dry,
                                 float amountTarget, float smearTarget, float duckingTarget)
 {
-    juce::ignoreUnused (smearTarget, duckingTarget);
+    juce::ignoreUnused (duckingTarget);
     const int numSamples = (int) wet.getNumSamples();
     const int wetChannels = (int) wet.getNumChannels();
     const double sr = ctx.sampleRate > 0.0 ? ctx.sampleRate : 48000.0;
@@ -249,6 +249,7 @@ void SpaceModule::processSmear (juce::dsp::AudioBlock<float>& wet,
     {
         const float amount = amountSmoothed.getNextValue();
         const float ducking = duckingSmoothed.getNextValue();
+        const float smear = smearSmoothed.getNextValue();
         const float dryL = dry.getNumChannels() > 0 ? dry.getSample (0, (size_t) i) : 0.0f;
         const float dryR = dry.getNumChannels() > 1 ? dry.getSample (1, (size_t) i) : dryL;
         const float envTarget = juce::jmax (std::abs (dryL), std::abs (dryR));
@@ -277,7 +278,7 @@ void SpaceModule::processSmear (juce::dsp::AudioBlock<float>& wet,
             const float delayedL = allPasses[(size_t) ap].popSample (0, dL, true);
             const float delayedR = allPasses[(size_t) ap].popSample (1, dR, true);
 
-            const float g = smearG[ap];
+            const float g = smearG[ap] * (0.58f + 0.42f * smear);
             const float yL = delayedL - g * xL;
             const float yR = delayedR - g * xR;
 
@@ -290,8 +291,9 @@ void SpaceModule::processSmear (juce::dsp::AudioBlock<float>& wet,
 
         const float duckGain = 1.0f - ducking * 0.85f
                              * juce::jlimit (0.0f, 1.0f, envelope * 3.0f);
-        float outL = (inL + amount * (xL - inL)) * duckGain;
-        float outR = (inR + amount * (xR - inR)) * duckGain;
+        const float diffusion = amount * (0.35f + 0.65f * smear);
+        float outL = (inL + diffusion * (xL - inL)) * duckGain;
+        float outR = (inR + diffusion * (xR - inR)) * duckGain;
 
         wet.setSample (0, (size_t) i, outL);
         if (wetChannels > 1)

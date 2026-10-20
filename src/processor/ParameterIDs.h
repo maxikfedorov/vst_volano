@@ -16,6 +16,7 @@ inline constexpr const char* P_REPEATS   = "P_REPEATS";
 inline constexpr const char* P_SPRING    = "P_SPRING";
 inline constexpr const char* P_ECHO_LVL  = "P_ECHO_LVL";
 inline constexpr const char* P_MIX       = "P_MIX";
+inline constexpr const char* P_OUTPUT    = "P_OUTPUT";
 inline constexpr const char* P_SYNC_DIV  = "P_SYNC_DIV";
 inline constexpr const char* P_WARP_ON    = "P_WARP_ON";
 inline constexpr const char* P_WARP_AMOUNT= "P_WARP_AMOUNT";

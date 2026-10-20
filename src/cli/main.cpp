@@ -55,6 +55,7 @@ bool applyParameter (volante::ParameterSnapshot& s, const juce::String& id, floa
     if (id == P_SPRING)   { s.spring = clamp (v, 0.0f, 10.0f); return true; }
     if (id == P_ECHO_LVL) { s.echoLevel = clamp (v, -12.0f, 6.0f); return true; }
     if (id == P_MIX)      { s.mixPct = clamp (v, 0.0f, 100.0f); return true; }
+    if (id == P_OUTPUT)   { s.outputDb = clamp (v, -24.0f, 12.0f); return true; }
     if (id == P_SYNC_DIV) { s.syncDivision = juce::jlimit (0, volante::tempo::numDivisions - 1, juce::roundToInt (v)); return true; }
     if (id == P_WARP_ON)  { s.warpOn = v > 0.5f; return true; }
     if (id == P_WARP_AMOUNT) { s.warpAmount = clamp (v, 0.0f, 10.0f); return true; }

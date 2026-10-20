@@ -55,7 +55,8 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
 
     statusLabel.setJustificationType (juce::Justification::centredRight);
     statusLabel.setColour (juce::Label::textColourId, juce::Colour (0xff7f878d));
-    mainContent.addAndMakeVisible (statusLabel);
+    mainContent.addChildComponent (statusLabel);
+    statusLabel.setVisible (false);
 
     auto setupButton = [this] (juce::TextButton& button)
     {
@@ -70,15 +71,14 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
         mainContent.addAndMakeVisible (*b);
 
     for (auto* b : { &presetPrevButton, &presetNextButton,
-                     &aButton, &bButton,
-                     &warpButton, &advancedButton, &helpButton, &tapeButton })
+                     &aButton, &bButton, &warpButton })
         setupButton (*b);
 
-    helpButton.setClickingTogglesState (true);
     warpButton.setClickingTogglesState (true);
-    advancedButton.setClickingTogglesState (true);
-    tapeButton.setClickingTogglesState (true);
     warpButton.setVisible (false); // Time Warp now lives on the pedal, left of TIME.
+
+    mainContent.addAndMakeVisible (advancedIcon);
+    advancedIcon.setClickingTogglesState (false);
 
     presetBox.setColour (juce::ComboBox::backgroundColourId, juce::Colour (0xff181c21));
     presetBox.setColour (juce::ComboBox::outlineColourId, juce::Colour (0xff4b535a));
@@ -143,21 +143,14 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
         setParameterValue (params::P_WARP_ON, warpButton.getToggleState() ? 1.0f : 0.0f);
         setStatus (warpButton.getToggleState() ? "Time Warp enabled" : "Time Warp disabled");
     };
-    advancedButton.onClick = [this]
+    advancedIcon.onClick = [this]
     {
-        advancedOpen = advancedButton.getToggleState();
-        if (advancedPanel != nullptr)
-            advancedPanel->setVisible (advancedOpen && ! debugMode);
-        setStatus (advancedOpen ? "Advanced panel" : "Advanced panel hidden");
-        resized();
-    };
-    helpButton.onClick = [this] { toggleHelpMode(); };
-    tapeButton.onClick = [this]
-    {
-        tapeOpen = tapeButton.getToggleState();
-        if (tapeVisualizer != nullptr)
-            tapeVisualizer->setVisible (tapeOpen);
-        setStatus (tapeOpen ? "Tape visualiser open" : "Tape visualiser hidden");
+        advancedOpen = ! advancedOpen;
+        advancedIcon.setToggleState (advancedOpen, juce::dontSendNotification);
+        advancedIcon.setAdvanced (advancedOpen, true);
+        if (advancedDrawer != nullptr)
+            advancedDrawer->setOpen (advancedOpen, true);
+        updateAdvancedSpotlight();
     };
     settingsButton.onClick = [this] { showSettingsMenu(); };
 
@@ -173,27 +166,41 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
     mixLabel.setJustificationType (juce::Justification::centred);
     mainContent.addAndMakeVisible (mixLabel);
 
+    outputKnob = std::make_unique<KnobComponent> (processor.getApvts(), params::P_OUTPUT, "Output", " dB");
+    outputKnob->setStepSize (0.1);
+    outputKnob->setMinimalStyle (true);
+    outputKnob->setValueFormatter ([] (double v) { return juce::String (v, 1); });
+    outputKnob->setPopupDisplayEnabled (true, true, this);
+    mainContent.addAndMakeVisible (*outputKnob);
+
+    outputLabel.setText ("OUTPUT", juce::dontSendNotification);
+    outputLabel.setColour (juce::Label::textColourId, juce::Colours::white);
+    outputLabel.setJustificationType (juce::Justification::centred);
+    mainContent.addAndMakeVisible (outputLabel);
+
     levelMeter = std::make_unique<LevelMeterComponent>();
     mainContent.addAndMakeVisible (*levelMeter);
-
-    advancedPanel = std::make_unique<AdvancedPanel> (processor.getApvts());
-    mainContent.addChildComponent (*advancedPanel);
-    advancedButton.setVisible (false);
-    advancedPanel->setVisible (false);
 
     canvas = std::make_unique<PedalCanvas> (processor, layoutManager);
     mainContent.addAndMakeVisible (*canvas);
     canvas->setOnTap ([this] { handleTapTempo(); });
     canvas->setOnStatus ([this] (const juce::String& text) { setStatus (text); });
 
-    tapeVisualizer = std::make_unique<TapeVisualizerComponent> (processor);
-    mainContent.addAndMakeVisible (*tapeVisualizer);
-    tapeVisualizer->setVisible (false);
+    advancedDrawer = std::make_unique<AdvancedDrawerComponent> (processor.getApvts());
+    mainContent.addAndMakeVisible (*advancedDrawer);
+    advancedDrawer->setClosedTop (358);
+    advancedDrawer->setOpenImmediate (false, 0);
+    advancedDrawer->onStateChanged = [this] (int, float)
+    {
+        updateAdvancedSpotlight();
+    };
+    advancedDrawer->setVisible (false);
 
     tooltipWindow = std::make_unique<juce::TooltipWindow> (this, 520);
     tooltipWindow->setLookAndFeel (&lookAndFeel);
+    tooltipWindow->setOpaque (false);
 
-    // Default startup preset list: Init + the five factory voices.
+    // Default startup preset list: Init + six v1.0 factory voices.
     builtIns =
     {
         { "Init", {} },
@@ -201,28 +208,55 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
             { params::P_TYPE, 2 }, { params::P_REC_LVL, 5.5f }, { params::P_WEAR, 5.0f },
             { params::P_MECH, 4.0f }, { params::P_SPRING, 3.5f }, { params::P_SPACING, 2.0f },
             { params::P_TIME, 500.0f }, { params::P_REPEATS, 55.0f }, { params::P_ECHO_LVL, 0.0f },
-            { params::P_MIX, 50.0f }, { params::P_LOW_CUT, 3.0f }, { params::H_FB_4, 1.0f } } },
-        { "Fat Drum", {
+            { params::P_MIX, 50.0f }, { params::P_LOW_CUT, 3.0f }, { params::H_FB_4, 1.0f },
+            { params::ADV_SAT_TOPOLOGY, 0 }, { params::ADV_SAT_ASYM, 0.32f },
+            { params::ADV_PRE_TIGHT, 80.0f }, { params::ADV_POST_BUMP, 3.5f },
+            { params::ADV_FIZZ_TAME, 9000.0f }, { params::ADV_WOW_DEPTH, 2.4f },
+            { params::ADV_WOW_RATE, 0.55f }, { params::ADV_FLUTTER_DEPTH, 1.4f },
+            { params::ADV_CRINKLE, 0.8f }, { params::ADV_AZIMUTH, 1.5f },
+            { params::P_OUTPUT, 0.0f } } },
+        { "Moog Fat Drum", {
             { params::P_TYPE, 1 }, { params::P_REC_LVL, 7.5f }, { params::P_WEAR, 6.0f },
             { params::P_MECH, 3.0f }, { params::P_SPRING, 1.5f }, { params::P_SPACING, 0.0f },
             { params::P_TIME, 350.0f }, { params::P_REPEATS, 60.0f }, { params::P_ECHO_LVL, 0.0f },
-            { params::P_MIX, 50.0f }, { params::P_LOW_CUT, 4.0f }, { params::H_FB_4, 1.0f } } },
+            { params::P_MIX, 50.0f }, { params::P_LOW_CUT, 4.0f }, { params::H_FB_4, 1.0f },
+            { params::ADV_SAT_TOPOLOGY, 1 }, { params::ADV_SAT_ASYM, 0.65f },
+            { params::ADV_PRE_TIGHT, 70.0f }, { params::ADV_POST_BUMP, 5.5f },
+            { params::ADV_FIZZ_TAME, 8000.0f }, { params::ADV_CRINKLE, 0.2f },
+            { params::P_OUTPUT, -0.5f } } },
+        { "Thall Tight Studio", {
+            { params::P_TYPE, 0 }, { params::P_REC_LVL, 6.0f }, { params::P_WEAR, 2.5f },
+            { params::P_MECH, 2.0f }, { params::P_SPRING, 2.0f }, { params::P_SPACING, 1.0f },
+            { params::P_TIME, 420.0f }, { params::P_REPEATS, 48.0f }, { params::P_ECHO_LVL, 0.0f },
+            { params::P_MIX, 45.0f }, { params::P_LOW_CUT, 5.5f },
+            { params::ADV_SAT_TOPOLOGY, 2 }, { params::ADV_SAT_ASYM, 0.15f },
+            { params::ADV_PRE_TIGHT, 150.0f }, { params::ADV_POST_BUMP, 2.0f },
+            { params::ADV_FIZZ_TAME, 13000.0f }, { params::P_OUTPUT, 0.0f } } },
         { "Golden Cloud", {
             { params::P_TYPE, 2 }, { params::P_REC_LVL, 4.5f }, { params::P_WEAR, 4.5f },
             { params::P_MECH, 5.0f }, { params::P_SPRING, 6.0f }, { params::P_SPACING, 2.0f },
             { params::P_TIME, 600.0f }, { params::P_REPEATS, 70.0f }, { params::P_ECHO_LVL, -2.0f },
-            { params::P_MIX, 60.0f }, { params::H_FB_3, 1.0f }, { params::H_FB_4, 1.0f } } },
-        { "Silver Ambient", {
-            { params::P_TYPE, 0 }, { params::P_REC_LVL, 3.0f }, { params::P_WEAR, 4.0f },
-            { params::P_MECH, 5.0f }, { params::P_SPRING, 7.0f }, { params::P_SPACING, 3.0f },
-            { params::P_SPEED, 0.0f }, { params::P_TIME, 650.0f }, { params::P_REPEATS, 80.0f },
+            { params::P_MIX, 60.0f }, { params::H_FB_3, 1.0f }, { params::H_FB_4, 1.0f },
+            { params::ADV_SPACE_MODE, 0 }, { params::ADV_SMEAR, 3.0f },
+            { params::ADV_DUCKING, 2.0f }, { params::ADV_AZIMUTH, 2.0f },
+            { params::P_OUTPUT, 0.0f } } },
+        { "Dark Sub-Shimmer", {
+            { params::P_TYPE, 2 }, { params::P_REC_LVL, 4.0f }, { params::P_WEAR, 5.0f },
+            { params::P_MECH, 5.5f }, { params::P_SPRING, 7.5f }, { params::P_SPACING, 3.0f },
+            { params::P_SPEED, 0.0f }, { params::P_TIME, 700.0f }, { params::P_REPEATS, 72.0f },
             { params::P_ECHO_LVL, -3.0f }, { params::P_MIX, 65.0f },
-            { params::H_FB_3, 1.0f }, { params::H_FB_4, 1.0f } } },
-        { "Studio Clean", {
-            { params::P_TYPE, 0 }, { params::P_REC_LVL, 1.5f }, { params::P_WEAR, 2.0f },
-            { params::P_MECH, 1.5f }, { params::P_SPRING, 2.0f }, { params::P_SPACING, 0.0f },
-            { params::P_TIME, 400.0f }, { params::P_REPEATS, 35.0f }, { params::P_ECHO_LVL, 0.0f },
-            { params::P_MIX, 35.0f } } }
+            { params::H_FB_3, 1.0f }, { params::H_FB_4, 1.0f },
+            { params::ADV_SPACE_MODE, 2 }, { params::ADV_DUCKING, 3.0f },
+            { params::ADV_AZIMUTH, 3.5f }, { params::ADV_CRINKLE, 1.0f },
+            { params::P_OUTPUT, -1.0f } } },
+        { "Whammy Time Warp", {
+            { params::P_TYPE, 1 }, { params::P_REC_LVL, 5.0f }, { params::P_WEAR, 3.5f },
+            { params::P_MECH, 4.5f }, { params::P_SPRING, 3.0f }, { params::P_SPACING, 2.0f },
+            { params::P_TIME, 450.0f }, { params::P_REPEATS, 52.0f }, { params::P_ECHO_LVL, 0.0f },
+            { params::P_MIX, 50.0f }, { params::P_WARP_ON, 1.0f },
+            { params::P_WARP_AMOUNT, 7.0f }, { params::P_WARP_SPEED, 0.22f },
+            { params::ADV_SPACE_MODE, 1 }, { params::ADV_SMEAR, 5.0f },
+            { params::P_OUTPUT, -0.5f } } }
     };
 
     rebuildPresetList();
@@ -235,8 +269,7 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
     updateSyncUi();
 
     // Tooltips are only populated while Help Mode is active.
-    toggleHelpMode();
-    helpButton.setToggleState (false, juce::dontSendNotification);
+    setHelpMode (false);
 
     startTimerHz (30);
     setStatus ("Ready");
@@ -288,8 +321,9 @@ void VolanteAudioProcessorEditor::drawTopBar (juce::Graphics& g)
     g.setColour (juce::Colour (0xff2b3137));
     g.drawHorizontalLine (juce::roundToInt (topH - 1.0f), 0.0f, (float) getWidth());
     g.setColour (juce::Colour (0xffa9e36b).withAlpha (0.75f));
-    g.fillRect (offsetX + 14.0f * (float) scale, topH - 3.0f * (float) scale,
-                104.0f * (float) scale, 2.0f * (float) scale);
+    // The underscore is measured from the rendered VOLANTE word: 17..88 px.
+    g.fillRect (offsetX + 17.0f * (float) scale, topH - 3.0f * (float) scale,
+                71.0f * (float) scale, 2.0f * (float) scale);
 }
 
 void VolanteAudioProcessorEditor::drawSnapshotDemo (juce::Graphics& g)
@@ -297,34 +331,38 @@ void VolanteAudioProcessorEditor::drawSnapshotDemo (juce::Graphics& g)
     const float s = (float) getWidth() / (float) designWidth;
     const int topH = juce::roundToInt (designTopBar * s);
 
-    // Help card.
-    juce::Rectangle<float> card (160.0f * s, (float) topH + 64.0f * s,
-                                 430.0f * s, 144.0f * s);
-    g.setColour (juce::Colour (0xee15191e));
-    g.fillRoundedRectangle (card, 9.0f * s);
-    g.setColour (juce::Colour (0xffa9e36b).withAlpha (0.55f));
-    g.drawRoundedRectangle (card, 9.0f * s, 1.2f * s);
+    // Help card: same 8 px corners, large 14.5/13/12 px typography as the
+    // live TooltipWindow.
+    juce::Rectangle<float> card (150.0f * s, (float) topH + 72.0f * s,
+                                 490.0f * s, 178.0f * s);
+    g.setColour (juce::Colour (0xf0181c21));
+    g.fillRoundedRectangle (card, 8.0f * s);
+    g.setColour (juce::Colour (0xffa9e36b).withAlpha (0.62f));
+    g.drawRoundedRectangle (card, 8.0f * s, 1.2f * s);
 
     auto inner = card.reduced (14.0f * s, 10.0f * s);
-    auto titleRect = inner.removeFromTop (20.0f * s);
-    auto modifierRect = inner.removeFromBottom (18.0f * s);
+    auto titleRect = inner.removeFromTop (24.0f * s);
+    auto modifierRect = inner.removeFromBottom (22.0f * s);
 
     g.setColour (juce::Colour (0xffa9e36b));
-    g.setFont (juce::Font (juce::jmax (10.0f, 13.0f * s), juce::Font::bold));
-    g.drawText ("SPACING  -  Head Timing Geometry", titleRect,
+    g.setFont (juce::Font (juce::jmax (11.0f, 14.5f * s), juce::Font::bold));
+    g.drawText ("REC LEVEL  -  Magnetic Drive", titleRect,
                 juce::Justification::topLeft, false);
     g.setColour (juce::Colour (0xffe8e3d6));
-    g.setFont (juce::Font (juce::jmax (9.0f, 11.0f * s)));
-    g.drawFittedText ("Morphs playback heads 1-4 between Even, Triplet, Golden Ratio and Silver Ratio timing grids.",
-                      inner.toNearestInt(), juce::Justification::topLeft, 4);
-    g.setColour (juce::Colour (0xff8d968a));
-    g.setFont (juce::Font (juce::jmax (8.0f, 9.5f * s)));
-    g.drawText ("Double-click: Reset  |  Alt+Drag: Fine Tune", modifierRect,
-                juce::Justification::centredLeft, false);
+    g.setFont (juce::Font (juce::jmax (10.0f, 13.0f * s)));
+    g.drawFittedText ("0 is clean headroom. Turning up pushes the tape into soft "
+                      "compression, adds even harmonics around 200-800 Hz and makes "
+                      "the low-mid body denser. The feedback loop stays bounded by "
+                      "the internal EnergyGuard and never explodes.",
+                      inner.toNearestInt(), juce::Justification::topLeft, 6);
+    g.setColour (juce::Colour (0xffa7b0a4));
+    g.setFont (juce::Font (juce::jmax (9.0f, 12.0f * s), juce::Font::bold));
+    g.drawText ("Shift+Click: reset  |  Alt+Drag: fine tune  |  Double-click: default",
+                modifierRect, juce::Justification::centredLeft, false);
 
     // Settings menu preview.
     const float menuW = 246.0f * s;
-    const float menuH = 176.0f * s;
+    const float menuH = 198.0f * s;
     juce::Rectangle<float> menu ((float) getWidth() - menuW - 18.0f * s,
                                  (float) topH + 8.0f * s, menuW, menuH);
     g.setColour (juce::Colour (0xee1b2026));
@@ -337,7 +375,8 @@ void VolanteAudioProcessorEditor::drawSnapshotDemo (juce::Graphics& g)
     g.setFont (juce::Font (juce::jmax (8.0f, 10.0f * s)));
     g.setColour (juce::Colour (0xff8d968a));
     g.drawText ("SETTINGS", row.removeFromTop (18.0f * s), juce::Justification::centredLeft, false);
-    for (auto text : { "Oversampling      >", "Window Scale      >", "Kill Dry", "Edit Layout (F12)" })
+    for (auto text : { "Oversampling      >", "Window Scale      >", "Kill Dry",
+                       "Help Mode (Tooltips)", "Edit Layout (F12)" })
     {
         g.setColour (juce::Colour (0xffe8e3d6));
         g.drawText (text, row.removeFromTop (rowH), juce::Justification::centredLeft, false);
@@ -362,45 +401,39 @@ void VolanteAudioProcessorEditor::resized()
     brandSubLabel.setBounds (12, 27, 94, 14);
     brandSubLabel.setFont (juce::Font (8.5f, juce::Font::bold));
 
-    undoButton.setBounds (110, 10, 28, 28);
-    redoButton.setBounds (142, 10, 28, 28);
+    undoButton.setBounds (124, 10, 28, 28);
+    redoButton.setBounds (156, 10, 28, 28);
 
-    presetPrevButton.setBounds (178, 10, 20, 28);
-    presetBox.setBounds (200, 10, 116, 28);
-    presetNextButton.setBounds (318, 10, 20, 28);
-    saveButton.setBounds (380, 10, 28, 28);
+    aButton.setBounds (246, 10, 22, 28);
+    copyButton.setBounds (272, 10, 26, 28);
+    bButton.setBounds (302, 10, 22, 28);
 
-    aButton.setBounds (454, 10, 22, 28);
-    copyButton.setBounds (480, 10, 26, 28);
-    bButton.setBounds (510, 10, 22, 28);
-
-    warpButton.setBounds (540, 10, 44, 28);
-    helpButton.setBounds (540, 10, 26, 28);
+    presetPrevButton.setBounds (343, 10, 20, 28);
+    presetBox.setBounds (363, 10, 150, 28);
+    presetNextButton.setBounds (513, 10, 20, 28);
+    saveButton.setBounds (541, 10, 28, 28);
+    advancedIcon.setBounds (587, 8, 34, 32);
 
     if (mixKnob != nullptr)
-        mixKnob->setBounds (578, 10, 19, 19);
-    mixLabel.setBounds (572, 31, 32, 11);
-    mixLabel.setFont (juce::Font (9.5f, juce::Font::bold));
+        mixKnob->setBounds (662, 10, 20, 20);
+    mixLabel.setBounds (656, 30, 32, 11);
+    mixLabel.setFont (juce::Font (8.2f, juce::Font::bold));
+
+    if (outputKnob != nullptr)
+        outputKnob->setBounds (696, 10, 20, 20);
+    outputLabel.setBounds (688, 30, 38, 11);
+    outputLabel.setFont (juce::Font (8.2f, juce::Font::bold));
 
     if (levelMeter != nullptr)
-        levelMeter->setBounds (608, 8, 64, 32);
+        levelMeter->setBounds (730, 8, 70, 32);
 
-    tapeButton.setBounds (678, 10, 38, 28);
-    statusLabel.setBounds (722, 10, 78, 28);
-    statusLabel.setFont (juce::Font (9.5f));
-    settingsButton.setBounds (814, 10, 30, 28);
-
-    if (tapeVisualizer != nullptr)
-        tapeVisualizer->setBounds (160, designTopBar + 6, 550, 68);
+    settingsButton.setBounds (812, 10, 30, 28);
 
     if (canvas != nullptr)
         canvas->setBounds (0, designTopBar, designWidth, designHeight - designTopBar);
 
-    if (advancedPanel != nullptr)
-    {
-        advancedPanel->setBounds (160, designTopBar + 6, 520, 104);
-        advancedPanel->setVisible (false);
-    }
+    if (advancedDrawer != nullptr)
+        advancedDrawer->setClosedTop (358);
 
     if (resizeCorner != nullptr)
     {
@@ -437,8 +470,14 @@ void VolanteAudioProcessorEditor::setLayoutDebugMode (bool shouldBeDebug)
     debugMode = shouldBeDebug;
     if (canvas != nullptr)
         canvas->setDebugMode (debugMode);
-    if (advancedPanel != nullptr)
-        advancedPanel->setVisible (advancedOpen && ! debugMode);
+    if (advancedDrawer != nullptr && debugMode)
+    {
+        advancedOpen = false;
+        advancedIcon.setToggleState (false, juce::dontSendNotification);
+        advancedIcon.setAdvanced (false, false);
+        advancedDrawer->setOpen (false, false);
+        updateAdvancedSpotlight();
+    }
 
     setStatus (debugMode ? "LAYOUT DEBUG - drag, wheel radius, Ctrl+S save" : "Layout mode off");
     grabKeyboardFocus();
@@ -480,10 +519,7 @@ void VolanteAudioProcessorEditor::writeSnapshotToFile (const juce::File& file)
 void VolanteAudioProcessorEditor::prepareSnapshotDemo (bool showHelpAndMenu)
 {
     snapshotHelpDemo = showHelpAndMenu;
-    helpMode = showHelpAndMenu;
-    helpButton.setToggleState (showHelpAndMenu, juce::dontSendNotification);
-    if (canvas != nullptr) canvas->setHelpMode (showHelpAndMenu);
-    if (advancedPanel != nullptr) advancedPanel->setHelpMode (showHelpAndMenu);
+    setHelpMode (showHelpAndMenu);
     repaint();
 }
 
@@ -519,15 +555,26 @@ void VolanteAudioProcessorEditor::setMeterDemoForTest (bool enabled)
         levelMeter->setLevelsForTest (enabled);
 }
 
-void VolanteAudioProcessorEditor::setTapeVisualizerForTest (bool open, bool demo)
+void VolanteAudioProcessorEditor::setTapeVisualizerForTest (bool, bool)
 {
-    tapeOpen = open;
-    tapeButton.setToggleState (open, juce::dontSendNotification);
-    if (tapeVisualizer != nullptr)
-    {
-        tapeVisualizer->setVisible (open);
-        tapeVisualizer->setDemoMode (demo);
-    }
+    // Iteration 5: the tape visualiser is retired from the release Top-Bar.
+    // The class and its sources remain in the tree for the future docked drawer.
+}
+
+void VolanteAudioProcessorEditor::setHelpModeForTest (bool enabled)
+{
+    setHelpMode (enabled);
+}
+
+void VolanteAudioProcessorEditor::setAdvancedForTest (int tab, bool open)
+{
+    advancedOpen = open;
+    advancedIcon.setToggleState (open, juce::dontSendNotification);
+    advancedIcon.setAdvanced (open, false);
+    if (advancedDrawer != nullptr)
+        advancedDrawer->setOpenImmediate (open, tab);
+    updateAdvancedSpotlight();
+    resized();
 }
 
 void VolanteAudioProcessorEditor::setSwitchStatesForTest (int typeValue, int speedValue)
@@ -606,6 +653,7 @@ void VolanteAudioProcessorEditor::showSettingsMenu()
 
     menu.addSeparator();
     menu.addItem (20, "Kill Dry", true, value (params::SYS_KILL_DRY) > 0.5f);
+    menu.addItem (22, "Help Mode (Tooltips)", true, helpMode);
     menu.addItem (21, "Edit Layout (F12)", true, debugMode);
 
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&settingsButton),
@@ -627,6 +675,10 @@ void VolanteAudioProcessorEditor::showSettingsMenu()
             setParameterValue (params::SYS_KILL_DRY,
                                processor.getParameterValue (params::SYS_KILL_DRY) > 0.5f ? 0.0f : 1.0f);
         }
+        else if (result == 22)
+        {
+            setHelpMode (! helpMode);
+        }
         else if (result == 21)
         {
             setLayoutDebugMode (! debugMode);
@@ -636,7 +688,12 @@ void VolanteAudioProcessorEditor::showSettingsMenu()
 
 void VolanteAudioProcessorEditor::toggleHelpMode()
 {
-    helpMode = helpButton.getToggleState();
+    setHelpMode (! helpMode);
+}
+
+void VolanteAudioProcessorEditor::setHelpMode (bool shouldHelp)
+{
+    helpMode = shouldHelp;
 
     auto tip = [this] (juce::Component& component, const juce::String& text)
     {
@@ -649,25 +706,57 @@ void VolanteAudioProcessorEditor::toggleHelpMode()
     tip (presetPrevButton, "PREVIOUS PRESET\nSteps backward through the factory and user preset list.");
     tip (presetNextButton, "NEXT PRESET\nSteps forward through the factory and user preset list.");
     tip (presetBox, "PRESET\nSelect a factory voice or a user preset XML.");
-    tip (saveButton, "SAVE - Floppy\nClick: overwrite the current user preset (or Save As for a factory voice). Shift-click: Save As...");
+    tip (saveButton, "SAVE - Floppy\nClick: overwrite the current user preset (or Save As for a factory voice).\nShift+Click: Save As...");
     tip (aButton, "A SLOT\nInstant recall of the first A/B comparison state.");
     tip (bButton, "B SLOT\nInstant recall of the second A/B comparison state.");
     tip (copyButton, slotA ? "Copy A to B\nCopies the active A slot into B."
                            : "Copy B to A\nCopies the active B slot into A.");
-    tip (warpButton, "WARP - Time Warp / Whammy\nEnables the slow pitch-dive time modulator.");
-    tip (advancedButton, "ADVANCED\nOpens quick access to Time Warp and saturation controls.");
-    tip (helpButton, "HELP MODE\nHover any control to see a short English description.");
-    tip (tapeButton, "TAPE VISUALISER\nShows the four head positions, their live levels, Wow/Flutter and the splice marker.");
-    tip (settingsButton, "SETTINGS\nOversampling, window scale, Kill Dry and F12 layout editor.");
-    tip (*mixKnob, "MIX - Dry/Wet Balance\n0% is pure dry, 100% is pure wet.");
+    tip (advancedIcon, "ADVANCED MODE\nOpens the four-tab deep editing drawer. The icon morphs from the pedal to the circuit view.");
+    tip (settingsButton, "SETTINGS\nOversampling, Window Scale, Kill Dry, Help Mode and the F12 layout editor.");
+    if (mixKnob != nullptr)
+        tip (*mixKnob, "MIX - Dry/Wet Balance\n0% is pure dry pedal, 100% is pure wet echo.\n"
+                       "Shift+Click: snap to 50% | Alt+Drag: fine adjust | Double-click: reset.");
+    if (outputKnob != nullptr)
+        tip (*outputKnob, "OUTPUT - Final Master Trim\n-24 dB to +12 dB after MIX. A -0.1 dBFS safety limiter "
+                          "always protects the DAW master bus.\nAlt+Drag: fine adjust | Double-click: reset.");
 
     if (canvas != nullptr)
         canvas->setHelpMode (helpMode);
-    if (advancedPanel != nullptr)
-        advancedPanel->setHelpMode (helpMode);
+    if (advancedDrawer != nullptr)
+        advancedDrawer->setHelpMode (helpMode);
 
     setStatus (helpMode ? "Help Mode ON - hover a control" : "Help Mode OFF");
     repaint();
+}
+
+juce::StringArray VolanteAudioProcessorEditor::advancedTargetsForTab (int tab) const
+{
+    switch (tab)
+    {
+        case 0: return { params::P_REC_LVL, params::P_TYPE };
+        case 1: return { params::P_MECH, params::P_LOW_CUT, params::P_WEAR, params::P_SPEED };
+        case 2: return { params::H_PB_1, params::H_PB_2, params::H_PB_3, params::H_PB_4,
+                         params::H_FB_1, params::H_FB_2, params::H_FB_3, params::H_FB_4,
+                         params::P_SPACING };
+        case 3: return { params::P_SPRING, params::P_REPEATS, params::P_TIME, params::P_WARP_ON };
+        default: return {};
+    }
+}
+
+void VolanteAudioProcessorEditor::updateAdvancedSpotlight()
+{
+    if (canvas == nullptr || advancedDrawer == nullptr)
+        return;
+
+    if (! advancedOpen || advancedDrawer->getProgress() <= 0.001f || debugMode)
+    {
+        canvas->clearAdvancedHighlight();
+        return;
+    }
+
+    const auto ids = advancedTargetsForTab (advancedDrawer->getSelectedTab());
+    const auto origin = canvas->getLassoOriginForDrawerTop (advancedDrawer->getY());
+    canvas->setAdvancedHighlight (ids, advancedDrawer->getProgress(), origin);
 }
 
 void VolanteAudioProcessorEditor::updateUndoRedoButtons()

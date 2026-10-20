@@ -42,7 +42,9 @@
       "output_center": [
         384.0,
         384.0
-      ]
+      ],
+      "gaussian_blur_radius": 0.85,
+      "highlight_clip": 225
     },
     "mid": {
       "center": [
@@ -74,7 +76,9 @@
       "output_center": [
         384.0,
         384.0
-      ]
+      ],
+      "gaussian_blur_radius": 0.85,
+      "highlight_clip": 225
     },
     "down": {
       "center": [
@@ -106,7 +110,9 @@
       "output_center": [
         384.0,
         384.0
-      ]
+      ],
+      "gaussian_blur_radius": 0.85,
+      "highlight_clip": 225
     }
   },
   "pass": true

@@ -84,6 +84,7 @@ void VolanteEngine::prepare (double sampleRate, int maxBlockSize, int numChannel
     inputSend.reset (context.sampleRate, 0.02);
     echoGain.reset (context.sampleRate, 0.02);
     mixSmoothed.reset (context.sampleRate, 0.02);
+    outputGainSmoothed.reset (context.sampleRate, 0.03);
     repeatsGain.reset (context.sampleRate, 0.02);
     holdRamp.reset (context.sampleRate, 0.40);
     wetMakeupSmoothed.reset (context.sampleRate, 0.03);
@@ -91,6 +92,7 @@ void VolanteEngine::prepare (double sampleRate, int maxBlockSize, int numChannel
     inputSend.setCurrentAndTargetValue (parameters.fsOn ? 1.0f : 0.0f);
     echoGain.setCurrentAndTargetValue (echoLevelToGain (parameters.echoLevel));
     mixSmoothed.setCurrentAndTargetValue (juce::jlimit (0.0f, 1.0f, parameters.mixPct / 100.0f));
+    outputGainSmoothed.setCurrentAndTargetValue (juce::Decibels::decibelsToGain (parameters.outputDb));
     repeatsGain.setCurrentAndTargetValue (juce::jlimit (0.0f, 1.2f, parameters.repeatsPct / 100.0f));
     holdRamp.setCurrentAndTargetValue (parameters.fsFav ? 1.0f : 0.0f);
     wetMakeupSmoothed.setCurrentAndTargetValue (1.0f);
@@ -118,6 +120,7 @@ void VolanteEngine::reset()
     inputSend.setCurrentAndTargetValue (inputSend.getTargetValue());
     echoGain.setCurrentAndTargetValue (echoGain.getTargetValue());
     mixSmoothed.setCurrentAndTargetValue (mixSmoothed.getTargetValue());
+    outputGainSmoothed.setCurrentAndTargetValue (outputGainSmoothed.getTargetValue());
     repeatsGain.setCurrentAndTargetValue (repeatsGain.getTargetValue());
     holdRamp.setCurrentAndTargetValue (holdRamp.getTargetValue());
     wetMakeupSmoothed.setCurrentAndTargetValue (1.0f);
@@ -136,6 +139,7 @@ void VolanteEngine::setParameters (const ParameterSnapshot& snapshot)
     inputSend.setTargetValue (parameters.fsOn ? 1.0f : 0.0f);
     echoGain.setTargetValue (echoLevelToGain (parameters.echoLevel));
     mixSmoothed.setTargetValue (juce::jlimit (0.0f, 1.0f, parameters.mixPct / 100.0f));
+    outputGainSmoothed.setTargetValue (juce::Decibels::decibelsToGain (parameters.outputDb));
     repeatsGain.setTargetValue (juce::jlimit (0.0f, 1.2f, parameters.repeatsPct / 100.0f));
     holdRamp.setTargetValue (parameters.fsFav ? 1.0f : 0.0f);
 
@@ -303,6 +307,7 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
         {
             const float mix = mixSmoothed.getNextValue();
             const float makeup = wetMakeupSmoothed.getNextValue();
+            const float master = outputGainSmoothed.getNextValue();
             const float dryGain = parameters.killDry ? 0.0f
                                                       : std::cos (mix * juce::MathConstants<float>::halfPi);
             const float wetGain = std::sin (mix * juce::MathConstants<float>::halfPi)
@@ -312,12 +317,20 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
             {
                 const float dry = buffer.getSample (ch, start + i);
                 const float wet = delayBuffer.getSample (ch, i);
-                float out = dry * dryGain + wet * wetGain;
+                float out = (dry * dryGain + wet * wetGain) * master;
 
-                // Final emergency ceiling. Normal musical peaks stay untouched;
-                // only a runaway wet-makeup event hits the +6 dBFS soft knee.
-                if (std::abs (out) > 1.0f)
-                    out = 1.9952623f * std::tanh (out / 1.9952623f);
+                // Final -0.1 dBFS safety limiter. The knee is linear up to
+                // 0.80 and then bends smoothly to 0.988553, so the plug-in can
+                // never clip a DAW master bus even at Output +12 dB.
+                constexpr float ceiling = 0.9885531f; // -0.1 dBFS
+                constexpr float knee = 0.80f;
+                const float magnitude = std::abs (out);
+                if (magnitude > knee)
+                {
+                    const float shaped = knee + (ceiling - knee)
+                        * std::tanh ((magnitude - knee) / (ceiling - knee));
+                    out = (out < 0.0f ? -1.0f : 1.0f) * shaped;
+                }
 
                 buffer.setSample (ch, start + i, out);
             }

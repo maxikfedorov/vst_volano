@@ -1,6 +1,6 @@
 #include "ui/ToggleComponent.h"
+#include "ui/SpriteMipCache.h"
 #include "processor/ParameterIDs.h"
-#include "BinaryData.h"
 
 namespace volante
 {
@@ -81,13 +81,12 @@ void ToggleComponent::paint (juce::Graphics& g)
 
     // Two prepared sprites only: down and mid. The Up position is the down
     // sprite mirrored around the hex-nut centre (384, 384 in sprite space).
+    // Both are drawn from the progressive switch mip cache, never from the
+    // full 768x768 source inside paint().
     const bool flipped = position >= 2;
-    const auto* data = position == 1 ? BinaryData::switch_mid_clean_png
-                                     : BinaryData::switch_down_clean_png;
-    const auto size = position == 1 ? BinaryData::switch_mid_clean_pngSize
-                                     : BinaryData::switch_down_clean_pngSize;
-
-    auto image = juce::ImageCache::getFromMemory (data, size);
+    auto image = SpriteMipCache::getInstance().getSwitchImageForSize (
+        bounds.getWidth() * juce::jmax (1.0f, getApproximateScaleFactorForComponent (this)),
+        position == 1);
     if (image.isValid())
     {
         g.setOpacity (pressed ? 0.94f : 1.0f);

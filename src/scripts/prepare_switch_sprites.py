@@ -16,7 +16,7 @@ import math
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -101,6 +101,17 @@ def main() -> int:
         )
         clean = image.transform((CANVAS, CANVAS), Image.AFFINE, transform,
                                 resample=Image.BICUBIC, fillcolor=(0, 0, 0, 0))
+        # Iteration 5: match the softer knob optics. A tiny gaussian removes
+        # the high-frequency photographic crunch, while the specular peak is
+        # compressed from 255 to a matte 225 so the metal no longer sparkles
+        # harder than the knobs.
+        clean = clean.filter(ImageFilter.GaussianBlur(radius=0.85))
+        arr = np.asarray(clean).astype(np.float32)
+        rgb = arr[:, :, :3]
+        hot = rgb.max(axis=2) > 240.0
+        rgb[hot] = np.minimum(rgb[hot], 225.0)
+        arr[:, :, :3] = np.clip(rgb, 0.0, 255.0)
+        clean = Image.fromarray(arr.astype(np.uint8), mode="RGBA")
         target = ASSETS / f"switch_{key}_clean.png"
         clean.save(target)
         metrics[key] = {
@@ -111,6 +122,8 @@ def main() -> int:
             "normalised_base_diameter": TARGET_BASE_DIAMETER,
             "normalised_object_extent": round(ex, 3),
             "output_center": [CENTER, CENTER],
+            "gaussian_blur_radius": 0.85,
+            "highlight_clip": 225,
         }
 
     # Common canvas must contain every lever at the common scale.

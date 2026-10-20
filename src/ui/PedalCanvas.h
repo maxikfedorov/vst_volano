@@ -25,7 +25,8 @@ class VolanteAudioProcessor;
     events, draws the grid/outlines, drags controls and resizes their radius
     with the mouse wheel.
 */
-class PedalCanvas final : public juce::Component
+class PedalCanvas final : public juce::Component,
+                          private juce::Timer
 {
 public:
     PedalCanvas (VolanteAudioProcessor&, LayoutManager&);
@@ -50,6 +51,15 @@ public:
     void setTapLed (bool shouldBeOn);
     void setAllLedsForTest (bool shouldBeOn);
     void setKnobShadowForTest (bool shouldBeVisible);
+
+    /** Iteration 5 Advanced Drawer spotlight + lasso overlay. */
+    void setAdvancedHighlight (const juce::StringArray& controlIds,
+                               float strength,
+                               juce::Point<float> lassoOriginCanvasCoords);
+    void clearAdvancedHighlight();
+    juce::Rectangle<float> getControlRectInCanvas (const juce::String& id) const;
+    juce::Point<float> getControlCentreInCanvas (const juce::String& id) const;
+    juce::Point<float> getLassoOriginForDrawerTop (int drawerTopInMainContent) const;
 
     std::function<void()> onTap;
     std::function<void (const juce::String&)> onStatus;
@@ -103,6 +113,15 @@ private:
     ControlLayout* hitTest (juce::Point<float> screenPoint);
     void rebuildTransform();
     void setChildClicksEnabled (bool enabled);
+    void timerCallback() override;
+
+    juce::StringArray spotlightIds;
+    float spotlightStrength = 0.0f;
+    float spotlightAlpha = 0.0f;
+    juce::Point<float> lassoOrigin;
+    juce::Point<float> lassoHead;
+    juce::Point<float> lassoTarget;
+    bool lassoInitialised = false;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PedalCanvas)
 };
