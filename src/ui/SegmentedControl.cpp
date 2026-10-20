@@ -34,7 +34,7 @@ void SegmentedControl::mouseDown (const juce::MouseEvent& e)
         return;
 
     auto area = getLocalBounds().toFloat();
-    area.removeFromTop (14.0f);
+    area.removeFromTop (16.0f);
     const float segmentWidth = area.getWidth() / (float) labels.size();
     const int index = juce::jlimit (0, labels.size() - 1,
                                     (int) std::floor ((e.position.x - area.getX()) / segmentWidth));
@@ -57,9 +57,9 @@ void SegmentedControl::mouseExit (const juce::MouseEvent&)
 void SegmentedControl::paint (juce::Graphics& g)
 {
     auto bounds = getLocalBounds().toFloat();
-    auto labelArea = bounds.removeFromTop (14.0f);
+    auto labelArea = bounds.removeFromTop (16.0f);
     g.setColour (juce::Colour (0xffaeb7b0));
-    g.setFont (juce::Font (8.2f, juce::Font::bold));
+    g.setFont (juce::Font (9.5f, juce::Font::bold));
     g.drawText (displayName.toUpperCase(), labelArea.toNearestInt(),
                 juce::Justification::centredLeft, false);
 
@@ -76,7 +76,7 @@ void SegmentedControl::paint (juce::Graphics& g)
         g.setColour (active ? juce::Colour (0xffd7ff9c) : juce::Colour (0xff3a4249));
         g.drawRoundedRectangle (segment.reduced (0.5f), 4.0f, 1.0f);
         g.setColour (active ? juce::Colour (0xff12160f) : juce::Colour (0xffcdd4ca));
-        g.setFont (juce::Font (8.0f, juce::Font::bold));
+        g.setFont (juce::Font (9.2f, juce::Font::bold));
         g.drawText (labels[i], segment.toNearestInt(), juce::Justification::centred, false);
     }
 }

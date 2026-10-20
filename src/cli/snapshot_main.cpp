@@ -161,6 +161,26 @@ int main (int argc, char** argv)
     pedalEditor->setSize (870, 637);
     pumpMessages (80);
 
+    // --- v1.0 showroom renders on designer background colours -------------
+    struct BgChoice { const char* hex; const char* name; };
+    static const BgChoice backgrounds[] = {
+        { "6595B8", "6595b8" }, { "B86765", "b86765" }, { "EFF6EC", "eff6ec" },
+        { "E3DAC9", "e3dac9" }, { "F7F1DE", "f7f1de" }, { "8BA7A1", "8ba7a1" },
+        { "6593A4", "6593a4" }
+    };
+    pedalEditor->setAdvancedForTest (0, false);
+    pedalEditor->setSize (1740, 1274);
+    for (const auto& bg : backgrounds)
+    {
+        pedalEditor->setShowcaseBackgroundForTest (juce::Colour::fromString (
+            juce::String ("ff") + bg.hex));
+        pumpMessages (80);
+        writeSnap (juce::String ("ui_5_bg_") + bg.name + ".png");
+    }
+    pedalEditor->setShowcaseBackgroundForTest (juce::Colour (0xffe3dac9));
+    pedalEditor->setSize (870, 637);
+    pumpMessages (80);
+
     for (int i = 1; i + 1 < argc; ++i)
     {
         if (juce::String (argv[i]) == "--save-layout")

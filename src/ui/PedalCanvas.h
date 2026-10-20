@@ -51,6 +51,7 @@ public:
     void setTapLed (bool shouldBeOn);
     void setAllLedsForTest (bool shouldBeOn);
     void setKnobShadowForTest (bool shouldBeVisible);
+    void setShowcaseBackground (juce::Colour colour);
 
     /** Iteration 5 Advanced Drawer spotlight + lasso overlay. */
     void setAdvancedHighlight (const juce::StringArray& controlIds,
@@ -93,6 +94,7 @@ private:
 
     juce::Image pedalImage;
     juce::Image pedalShadow;
+    juce::Colour showcaseBackground { 0xffe3dac9 };
 
     juce::OwnedArray<KnobComponent> knobs;
     juce::OwnedArray<ToggleComponent> toggles;

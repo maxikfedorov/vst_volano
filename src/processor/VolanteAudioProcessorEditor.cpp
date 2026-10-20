@@ -83,6 +83,7 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
     presetBox.setColour (juce::ComboBox::backgroundColourId, juce::Colour (0xff181c21));
     presetBox.setColour (juce::ComboBox::outlineColourId, juce::Colour (0xff4b535a));
     presetBox.setColour (juce::ComboBox::textColourId, juce::Colour (0xffe8e3d6));
+    presetBox.setJustificationType (juce::Justification::centred);
     mainContent.addAndMakeVisible (presetBox);
 
     presetBox.onChange = [this]
@@ -173,7 +174,7 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
     outputKnob->setPopupDisplayEnabled (true, true, this);
     mainContent.addAndMakeVisible (*outputKnob);
 
-    outputLabel.setText ("OUTPUT", juce::dontSendNotification);
+    outputLabel.setText ("OUT", juce::dontSendNotification);
     outputLabel.setColour (juce::Label::textColourId, juce::Colours::white);
     outputLabel.setJustificationType (juce::Justification::centred);
     mainContent.addAndMakeVisible (outputLabel);
@@ -288,8 +289,8 @@ VolanteAudioProcessorEditor::~VolanteAudioProcessorEditor()
 void VolanteAudioProcessorEditor::paint (juce::Graphics& g)
 {
     // Even if a host forces a non-standard aspect, the letterbox fields use
-    // the dark studio colour instead of an blinding white rectangle.
-    g.fillAll (juce::Colour (0xff181a1d));
+    // the selected warm parchment surround (#E3DAC9).
+    g.fillAll (juce::Colour (0xffe3dac9));
 
     drawTopBar (g);
 
@@ -412,7 +413,7 @@ void VolanteAudioProcessorEditor::resized()
     presetBox.setBounds (363, 10, 150, 28);
     presetNextButton.setBounds (513, 10, 20, 28);
     saveButton.setBounds (541, 10, 28, 28);
-    advancedIcon.setBounds (587, 8, 34, 32);
+    advancedIcon.setBounds (583, 8, 40, 32);
 
     if (mixKnob != nullptr)
         mixKnob->setBounds (662, 10, 20, 20);
@@ -421,7 +422,7 @@ void VolanteAudioProcessorEditor::resized()
 
     if (outputKnob != nullptr)
         outputKnob->setBounds (696, 10, 20, 20);
-    outputLabel.setBounds (688, 30, 38, 11);
+    outputLabel.setBounds (690, 30, 32, 11);
     outputLabel.setFont (juce::Font (8.2f, juce::Font::bold));
 
     if (levelMeter != nullptr)
@@ -564,6 +565,12 @@ void VolanteAudioProcessorEditor::setTapeVisualizerForTest (bool, bool)
 void VolanteAudioProcessorEditor::setHelpModeForTest (bool enabled)
 {
     setHelpMode (enabled);
+}
+
+void VolanteAudioProcessorEditor::setShowcaseBackgroundForTest (juce::Colour colour)
+{
+    if (canvas != nullptr)
+        canvas->setShowcaseBackground (colour);
 }
 
 void VolanteAudioProcessorEditor::setAdvancedForTest (int tab, bool open)

@@ -54,6 +54,7 @@ public:
     void setTapeVisualizerForTest (bool open, bool demo);
     void setHelpModeForTest (bool enabled);
     void setAdvancedForTest (int tab, bool open);
+    void setShowcaseBackgroundForTest (juce::Colour colour);
 
     /** Test hook: force P_TYPE / P_SPEED choices (0=down, 1=mid, 2=up). */
     void setSwitchStatesForTest (int typeValue, int speedValue);

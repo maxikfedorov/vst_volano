@@ -20,6 +20,8 @@ public:
 private:
     void timerCallback() override;
 
+    juce::Image normalIcon;
+    juce::Image advancedIcon;
     bool advanced = false;
     float morph = 0.0f;
     float morphStart = 0.0f;

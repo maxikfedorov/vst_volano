@@ -41,13 +41,13 @@ void ModernKnobComponent::mouseExit (const juce::MouseEvent& e)
 void ModernKnobComponent::paint (juce::Graphics& g)
 {
     auto bounds = getLocalBounds().toFloat();
-    const float labelH = compact ? 11.0f : 15.0f;
-    const float valueH = compact ? 13.0f : 17.0f;
+    const float labelH = compact ? 12.0f : 16.0f;
+    const float valueH = compact ? 14.0f : 18.0f;
     auto labelArea = bounds.removeFromTop (labelH);
     auto valueArea = bounds.removeFromBottom (valueH);
 
     g.setColour (hovered ? juce::Colour (0xffd7e6cc) : juce::Colour (0xffaeb7b0));
-    g.setFont (juce::Font (compact ? 7.6f : 9.0f, juce::Font::bold));
+    g.setFont (juce::Font (compact ? 9.0f : 10.5f, juce::Font::bold));
     g.drawText (displayName.toUpperCase(), labelArea.toNearestInt(),
                 juce::Justification::centred, false);
 
@@ -110,7 +110,7 @@ void ModernKnobComponent::paint (juce::Graphics& g)
         ? textFromValueFunction (getValue())
         : getTextFromValue (getValue());
     g.setColour (juce::Colour (0xffe8e3d6));
-    g.setFont (juce::Font (compact ? 8.2f : 9.6f, juce::Font::bold));
+    g.setFont (juce::Font (compact ? 9.5f : 11.0f, juce::Font::bold));
     g.drawText (valueText + (suffix.isNotEmpty() && ! valueText.endsWith (suffix) ? suffix : ""),
                 valueArea.toNearestInt(), juce::Justification::centred, false);
 }

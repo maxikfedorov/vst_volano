@@ -138,13 +138,37 @@ check("master_limiter_minus_0_1_dbfs",
 kk = {k["id"]: k for k in LAYOUT["knobs"]}
 dotted = CALIB["spacing_dotted_center"]
 spacing = kk["P_SPACING"]
-spacing_err = math.hypot(spacing["x"] - dotted["cx"], spacing["y"] - dotted["cy"])
-check("spacing_optical_center",
-      spacing_err < 0.2 and abs(CALIB["spacing_shift_dx"] + 4.37) < 0.3,
+spacing_x_err = abs(spacing["x"] - dotted["cx"])
+check("spacing_optical_center_x",
+      spacing_x_err < 0.2 and abs(CALIB["spacing_shift_dx"] + 4.37) < 0.3,
       {"spacing_xy": [spacing["x"], spacing["y"]],
        "dotted_xy": [dotted["cx"], dotted["cy"]],
-       "error_px": round(spacing_err, 4),
+       "x_error_px": round(spacing_x_err, 4),
        "shift_dx": CALIB["spacing_shift_dx"]})
+
+# Right quartet must be exactly congruent to the left quartet: same column
+# pitch, same row height, REPEATS directly above SPACING and ECHO/SPRING on
+# the second vertical.
+left_dx = kk["P_MECH"]["x"] - kk["P_REC_LVL"]["x"]
+left_dy = kk["P_LOW_CUT"]["y"] - kk["P_REC_LVL"]["y"]
+right_top_dx = kk["P_ECHO_LVL"]["x"] - kk["P_REPEATS"]["x"]
+right_bottom_dx = kk["P_SPRING"]["x"] - kk["P_SPACING"]["x"]
+right_left_dy = kk["P_SPACING"]["y"] - kk["P_REPEATS"]["y"]
+right_right_dy = kk["P_SPRING"]["y"] - kk["P_ECHO_LVL"]["y"]
+rect_err = max(abs(left_dx - right_top_dx), abs(left_dx - right_bottom_dx),
+               abs(left_dy - right_left_dy), abs(left_dy - right_right_dy),
+               abs(kk["P_REPEATS"]["x"] - kk["P_SPACING"]["x"]),
+               abs(kk["P_ECHO_LVL"]["x"] - kk["P_SPRING"]["x"]),
+               abs(kk["P_REPEATS"]["y"] - kk["P_ECHO_LVL"]["y"]),
+               abs(kk["P_SPACING"]["y"] - kk["P_SPRING"]["y"]))
+check("right_quartet_congruent_rectangle", rect_err < 0.02,
+      {"left_dx": round(left_dx, 4), "left_dy": round(left_dy, 4),
+       "right_top_dx": round(right_top_dx, 4), "right_bottom_dx": round(right_bottom_dx, 4),
+       "right_left_dy": round(right_left_dy, 4), "right_right_dy": round(right_right_dy, 4),
+       "max_error_px": round(rect_err, 5)})
+
+knob_radii = sorted({round(k["radius"], 3) for k in LAYOUT["knobs"]})
+check("knob_radius_60", knob_radii == [60.0], {"radii": knob_radii})
 
 left_ids = ["P_REC_LVL", "P_LOW_CUT", "P_MECH", "P_WEAR"]
 # The original paired columns before the optical nudge.
@@ -202,6 +226,13 @@ static_checks = {
         "SegmentedControl.cpp", "PedalIconButton.cpp")),
     "icon_assets_embedded": "pedal_icon.png" in cmake and "pedal_icon_adv.png" in cmake,
     "tooltip_typography": "14.5f" in laf_cpp and "13.0f" in laf_cpp and "12.0f" in laf_cpp,
+    "preset_centered": "presetBox.setJustificationType (juce::Justification::centred)" in editor_cpp,
+    "output_label_out": 'outputLabel.setText ("OUT"' in editor_cpp,
+    "lasso_connector_parked": "drawAdvancedLasso = false" in (ROOT / "src/ui/PedalCanvas.cpp").read_text(),
+    "icon_cropped_cache": "makeCachedIcon" in (ROOT / "src/ui/PedalIconButton.cpp").read_text(),
+    "advanced_fonts_larger": "10.5f" in (ROOT / "src/ui/ModernKnobComponent.cpp").read_text()
+                              and "11.0f" in (ROOT / "src/ui/ModernKnobComponent.cpp").read_text()
+                              and "9.5f" in (ROOT / "src/ui/SegmentedControl.cpp").read_text(),
     "six_factory_presets": all(name in editor_cpp for name in (
         "Warm Tape", "Moog Fat Drum", "Thall Tight Studio",
         "Golden Cloud", "Dark Sub-Shimmer", "Whammy Time Warp")),
@@ -277,6 +308,44 @@ check("help_card_rounded_corners",
 check("hidpi_scale_reference", scale150.shape == (956, 1305, 3),
       {"shape": list(scale150.shape)})
 
+# Animated signal miniatures must be present and visibly tab-specific.
+preview_region = [img[214:260, 165:855] for img in adv]
+preview_std = [round(float(p.std()), 2) for p in preview_region]
+preview_green = [int(((p[..., 1] > p[..., 0] + 20) & (p[..., 1] > p[..., 2] + 20)).sum())
+                 for p in preview_region]
+preview_diffs = []
+for i in range(4):
+    for j in range(i + 1, 4):
+        preview_diffs.append(float(np.abs(preview_region[i] - preview_region[j]).mean()))
+check("advanced_signal_preview",
+      min(preview_std) > 8.0 and min(preview_green) > 80 and min(preview_diffs) > 0.8,
+      {"std": preview_std, "green_px": preview_green,
+       "min_pair_diff": round(min(preview_diffs), 3)})
+
+# 2x showroom renders on the seven requested colours.
+BG_FILES = {
+    "6595B8": np.array([101, 149, 184]),
+    "B86765": np.array([184, 103, 101]),
+    "EFF6EC": np.array([239, 246, 236]),
+    "E3DAC9": np.array([227, 218, 201]),
+    "F7F1DE": np.array([247, 241, 222]),
+    "8BA7A1": np.array([139, 167, 161]),
+    "6593A4": np.array([101, 147, 164]),
+}
+bg_errors = {}
+for hex_name, expected in BG_FILES.items():
+    path = PLOTS / f"ui_5_bg_{hex_name.lower()}.png"
+    if not path.exists():
+        bg_errors[hex_name] = 999.0
+        continue
+    arr = np.asarray(Image.open(path).convert("RGB"))
+    sample = arr[120:124, 20:24].reshape(-1, 3).mean(axis=0)
+    bg_errors[hex_name] = round(float(np.max(np.abs(sample - expected))), 2)
+check("showroom_backgrounds_7_colors",
+      all(err < 3.0 for err in bg_errors.values()),
+      {"max_channel_error": bg_errors,
+       "shape": list(np.asarray(Image.open(PLOTS / "ui_5_bg_6595b8.png").convert("RGB")).shape)})
+
 # Switch sprite smoothing: no pixel above 240 after the matte highlight pass.
 for name in ("switch_down_clean.png", "switch_mid_clean.png"):
     arr = np.asarray(Image.open(ROOT / "assets" / name).convert("RGBA"))[..., :3]
@@ -317,7 +386,7 @@ summary = {
     "layout": {
         "spacing_xy": [spacing["x"], spacing["y"]],
         "dotted_xy": [dotted["cx"], dotted["cy"]],
-        "spacing_error_px": round(spacing_err, 4),
+        "spacing_x_error_px": round(spacing_x_err, 4),
         "crop_margin": LAYOUT["crop_margin"],
         "design_air_px": {k: round(v, 2) for k, v in air.items()},
     },

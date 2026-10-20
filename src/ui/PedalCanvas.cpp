@@ -218,8 +218,9 @@ void PedalCanvas::updateControlBounds()
 
 void PedalCanvas::paint (juce::Graphics& g)
 {
-    // v3 pedal artwork is transparent; the studio surface is pure white.
-    g.fillAll (juce::Colours::white);
+    // v3 pedal artwork is transparent; the studio surface defaults to white
+    // and can be tinted for high-resolution showroom renders.
+    g.fillAll (showcaseBackground);
 
     if (! pedalImage.isValid())
         return;
@@ -280,7 +281,11 @@ void PedalCanvas::paintOverChildren (juce::Graphics& g)
                 g.drawRoundedRectangle (hole, 10.0f, 1.6f);
             }
 
-            if (lassoInitialised)
+            // Iteration 5b: the lasso connector is intentionally parked. The
+            // spotlight windows and rings remain, but the line from the drawer
+            // to the controls is disabled until the interaction is revisited.
+            constexpr bool drawAdvancedLasso = false;
+            if (drawAdvancedLasso && lassoInitialised)
             {
                 const float midY = (lassoOrigin.y + lassoHead.y) * 0.5f;
                 juce::Path lasso;
@@ -605,6 +610,12 @@ void PedalCanvas::setKnobShadowForTest (bool shouldBeVisible)
 {
     for (auto* knob : knobs)
         knob->setContactShadowVisible (shouldBeVisible);
+}
+
+void PedalCanvas::setShowcaseBackground (juce::Colour colour)
+{
+    showcaseBackground = colour;
+    repaint();
 }
 
 juce::Rectangle<float> PedalCanvas::getControlRectInCanvas (const juce::String& id) const

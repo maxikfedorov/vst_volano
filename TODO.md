@@ -143,11 +143,11 @@
 
 ---
 
-## Итерация 5: VolanteClone v1.0 — Advanced Drawer, Spotlight/Lasso и финальная полировка (ЗАВЕРШЕНА)
+## Итерация 5: VolanteClone v1.0 — Advanced Drawer, Spotlight и финальная полировка (ЗАВЕРШЕНА)
 
 - [x] **5A/5B (единый релизный проход):**
   - [x] `AdvancedDrawerComponent`: выдвижной нижний док, 4 вкладки, анимация 180 ms / 60 Hz cubic ease, верх `y=358` под чёрной накладкой.
-  - [x] **Contextual Spotlight + Lasso:** затемнение `rgba(10,12,14,0.52)`, окна вокруг целевых контролов, светящаяся S-кривая `#88F050`, плавный перелёт между вкладками.
+  - [x] **Contextual Spotlight:** затемнение `rgba(10,12,14,0.52)`, окна и кольца вокруг целевых контролов. Линия-лассо отключена и оставлена в коде как запаркованная идея.
   - [x] Neural DSP-контроллеры `ModernKnobComponent` + `SegmentedControl`; все `ADV_*`, `H_PAN_*`, `P_WARP_*`, `P_OUTPUT` подключены.
   - [x] Новый Top-Bar: 3 кластера, Undo/Redo, A/B, пресеты 150 px, Save, морф-иконка Advanced, MIX + OUTPUT + IN/OUT LED + `⋮`; Help Mode перенесён в Settings; статус и TAPE убраны.
   - [x] `P_OUTPUT` (`-24…+12 dB`) и финальный лимитер `-0.1 dBFS`; внутренний `EnergyGuard` петли оставлен на `+6 dBFS`.
@@ -155,7 +155,7 @@
   - [x] Геометрия: `SPACING` в центре пунктирного круга (ΔX `-4.3668 px`), левые 4 крутилки сдвинуты; воздух 56 px.
   - [x] Help-карточки: 14.5/13/12 px, radius 8, подробные описания диапазонов и модификаторов.
   - [x] 6 заводских пресетов v1.0 + Init.
-  - [x] Валидация `validate_iter_5.py` — **56/56 PASS**; отчёт `reports/iter_5_report.md`; коллаж; Linux/Windows сборка и deploy.
+  - [x] Валидация `validate_iter_5.py` — **65/65 PASS**; отчёт `reports/iter_5_report.md`; коллаж; Linux/Windows сборка и deploy.
   - [x] Финальный git-коммит v1.0.
 
 ---

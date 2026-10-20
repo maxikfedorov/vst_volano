@@ -67,11 +67,11 @@ def main() -> None:
          load("ui_5_default.png")),
         ("02", "Advanced Drawer · DRIVE & FAT", "Topology selector, asymmetry, pre-tight, sub weight, ladder cutoff · spotlight on Rec Level + Type",
          load("ui_5_advanced_1.png")),
-        ("03", "Advanced Drawer · TAPE & WOW", "Wow, rate, flutter, crinkle and stereo azimuth · lasso highlights four transport knobs",
+        ("03", "Advanced Drawer · TAPE & WOW", "Wow, rate, flutter, crinkle and stereo azimuth · spotlight highlights four transport knobs · animated signal preview",
          load("ui_5_advanced_2.png")),
         ("04", "Advanced Drawer · HEAD MATRIX", "Four heads × Gain / Pan / Offset · spotlight covers all 8 head buttons and SPACING",
          load("ui_5_advanced_3.png")),
-        ("05", "Advanced Drawer · SPACE & TIME", "Space algorithm, smear, ducking, warp depth and speed · lasso highlights Spring, Repeats, Time and Warp",
+        ("05", "Advanced Drawer · SPACE & TIME", "Space algorithm, smear, ducking, warp depth and speed · spotlight highlights Spring, Repeats, Time and Warp · signal preview",
          load("ui_5_advanced_4.png")),
         ("06", "Help Mode card", "14.5 px bold title · 13 px body · 12 px hotkeys · 8 px rounded corners",
          load("ui_5_help.png")),
@@ -89,7 +89,7 @@ def main() -> None:
 
     draw.text((MARGIN, MARGIN), "VOLANTE CLONE  ·  v1.0", fill=TEXT, font=F_HEADER)
     draw.text((MARGIN, MARGIN + 44),
-              "Final release · Advanced Drawer · Spotlight/Lasso · smoothed switches · master limiter",
+              "Final release · Advanced Drawer · Spotlight · signal preview · smoothed switches · master limiter",
               fill=ACCENT, font=F_SUB)
     draw.line([(MARGIN, MARGIN + 74), (WIDTH - MARGIN, MARGIN + 74)],
               fill=CARD_EDGE, width=1)
@@ -105,7 +105,7 @@ def main() -> None:
               f"28/28 advanced parameters live · master ceiling {REPORT['limiter']['peak_dbfs']:.1f} dBFS",
               fill=TEXT, font=F_MONO)
     draw.text((MARGIN, footer_y + 42),
-              f"SPACING optical error {REPORT['layout']['spacing_error_px']:.2f} px · "
+              f"SPACING optical error {REPORT['layout']['spacing_x_error_px']:.2f} px · "
               f"source air {REPORT['layout']['crop_margin']:.0f} px · all image metrics verified numerically",
               fill=MUTED, font=F_SMALL)
 

@@ -33,8 +33,8 @@ PLOTS = ROOT / "reports" / "iter_2E_plots"
 IMAGE_PATH = ASSETS / "pedal_bg_v3.png"
 LAYOUT_PATH = ASSETS / "layout.json"
 
-KNOB_RADIUS = 51.0
-SPACING_RADIUS = 47.0
+KNOB_RADIUS = 60.0
+SPACING_RADIUS = 60.0
 FOOTSWITCH_RADIUS = 52.0
 CROP_MARGIN = 56.0
 
@@ -394,6 +394,22 @@ def main() -> int:
     column_x["P_REC_LVL"] += dx
     column_x["P_MECH"] += dx
 
+    # Iteration 5b: make the right quartet exactly congruent to the left one.
+    # SPACING keeps its fitted optical X, but the whole right group adopts the
+    # left group's column pitch and row height. REPEATS sits directly above
+    # SPACING; ECHO LEVEL and SPRING share the second vertical.
+    left_pitch = float(column_x["P_MECH"] - column_x["P_REC_LVL"])
+    right_x = next(k for k in knobs if k["id"] == "P_SPACING")["x"]
+    for k in knobs:
+        if k["id"] in ("P_REPEATS", "P_SPACING"):
+            k["x"] = right_x
+            k["y"] = y_top if k["id"] == "P_REPEATS" else y_bottom
+        elif k["id"] in ("P_ECHO_LVL", "P_SPRING"):
+            k["x"] = right_x + left_pitch
+            k["y"] = y_top if k["id"] == "P_ECHO_LVL" else y_bottom
+    column_x["P_REPEATS"] = right_x
+    column_x["P_ECHO_LVL"] = right_x + left_pitch
+
     labels = {
         "P_REC_LVL": "REC LEVEL", "P_MECH": "MECHANICS", "P_TIME": "TIME",
         "P_REPEATS": "REPEATS", "P_ECHO_LVL": "ECHO LEVEL", "P_LOW_CUT": "LOW CUT",
@@ -507,6 +523,7 @@ def main() -> int:
             "Iteration 2E: CV calibration directly on pedal_bg_v3.png.",
             "Iteration 3: main knob radius 58 px, P_SPACING 58 px; 8.6..11.9 px clearance to printed white rings and dotted SPACING circle.",
             "Iteration 5: SPACING nudged to the fitted dotted-circle centre; left four knobs share the same X delta; 56 px source air around the body.",
+            "Iteration 5b: right quartet is exactly congruent to the left quartet; REPEATS/SPACING share one vertical, ECHO/SPRING the other; knobs R=60.",
             "All coordinates are native 1254 px source coordinates; PedalCanvas uses the exact pedal_body_bbox crop.",
             "9 knob centres are snapped to strict top/bottom rows and paired columns.",
             "Head lenses use a strict 4x2 grid; LED centres come from the green HSV mask.",

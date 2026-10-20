@@ -1,22 +1,24 @@
 # Iteration 5 — VolanteClone v1.0 Release Report
 
-**Status:** COMPLETE — Advanced Drawer, Spotlight/Lasso, Neural DSP Top-Bar, smoothed switch sprites, 56 px pedal air, optical SPACING alignment, `P_OUTPUT` with `-0.1 dBFS` master ceiling, six factory presets, Linux/Windows release builds and Windows deploy.
+**Status:** COMPLETE — Advanced Drawer, Spotlight, Neural DSP Top-Bar, smoothed switch sprites, 56 px pedal air, optical SPACING alignment, `P_OUTPUT` with `-0.1 dBFS` master ceiling, six factory presets, Linux/Windows release builds and Windows deploy.
 
-**Validation:** `validate_iter_5.py` — **56/56 PASS**. 28/28 Advanced Drawer parameters demonstrably change the audio. 0 NaN / 0 Inf / 0 clipped samples.
+**Validation:** `validate_iter_5.py` — **65/65 PASS**. 28/28 Advanced Drawer parameters demonstrably change the audio. 0 NaN / 0 Inf / 0 clipped samples.
 
 ---
 
 ## 1. Executive Summary
 
 1. **Advanced Drawer v1.0** added: four tabs (`DRIVE & FAT`, `TAPE & WOW`, `HEAD MATRIX`, `SPACE & TIME`), 180 ms cubic-eased slide at 60 Hz, top edge exactly at `y = 358` under the black pedal plate.
-2. **Contextual Spotlight + Lasso** added: the pedal is dimmed with a `rgba(10,12,14,0.52)` mask, light windows cut around the active controls, and a glowing `#88F050` S-curve lasso connects the drawer to the target group. It glides between tabs.
+2. **Contextual Spotlight** added: the pedal is dimmed with a `rgba(10,12,14,0.52)` mask and light windows/rings highlight the active controls. The connector lasso from the drawer to the controls is disabled (`drawAdvancedLasso = false`) and left in the code as a parked idea.
 3. **Top-Bar redesigned** in three airy clusters: logo + Undo/Redo; A/B + 150 px preset browser + Save + morphing pedal/circuit icon; MIX + OUTPUT + Distressor IN/OUT + `⋮`.
 4. **`P_OUTPUT` added** (`-24…+12 dB`) after MIX, followed by a smooth `-0.1 dBFS` master ceiling. The internal loop `EnergyGuard` keeps its `+6 dBFS` emergency ceiling.
-5. **Geometry fixed:** `SPACING` moved to the fitted dotted-circle centre (`903.7877, 536.0117`, ΔX `-4.3668 px`), the four left knobs moved by the same ΔX, and the pedal air increased from 28 to **56 source px**.
+5. **Geometry fixed:** `SPACING` moved to the fitted dotted-circle X (`903.7877`, ΔX `-4.3668 px`), the four left knobs moved by the same ΔX, the right quartet was made an exact rectangle congruent to the left quartet, and the pedal air increased from 28 to **56 source px**. Knobs are `R=60`.
 6. **Switch sprites polished:** `GaussianBlur(0.85)`, highlights above 240 compressed toward 225, and `SpriteMipCache` levels `64/96/128/160 px` for TYPE/SPEED.
-7. **Help Mode moved to `⋮`**, with 14.5 px bold / 13 px body / 12 px hotkey cards, 8 px rounded corners and transparent outside corners. The old `?`, `TAPE` and status text are gone.
-8. **Six factory presets** rebuilt around the v1.0 feature set.
-9. **Release builds:** Linux VST3/Standalone and Windows VST3/Standalone, `moduleinfo.json`, per-user Windows deploy.
+7. **Help Mode moved to `⋮`**, with 14.5 px bold / 13 px body / 12 px hotkey cards, 8 px rounded corners and transparent outside corners. The old `?`, `TAPE` and status text are gone. Advanced category typography was enlarged and checked for collisions.
+8. **Six factory presets** rebuilt around the v1.0 feature set. Preset names are centred in the browser.
+9. **Signal preview** added to every Advanced tab: a 30 Hz mini oscilloscope shows the synthetic response of the visible knobs.
+10. **Showroom background:** default surround is `#E3DAC9`; seven candidate backgrounds were rendered at 2× for selection.
+11. **Release builds:** Linux VST3/Standalone and Windows VST3/Standalone, `moduleinfo.json`, per-user Windows deploy.
 
 ---
 
@@ -47,20 +49,31 @@ Tab contents:
 | HEAD MATRIX | 4 × (GAIN, PAN, OFFSET) |
 | SPACE & TIME | SPACE ALGORITHM, SMEAR DIFFUSION, DUCKING, WARP DEPTH, WARP SPEED |
 
-### 2.2 Spotlight and lasso
+### 2.2 Spotlight
 
 `PedalCanvas` owns the overlay:
 
 - `setAdvancedHighlight(ids, strength, origin)` computes the target rectangles from `layout.json` and the current crop transform;
-- draw order: dark even-odd mask with rounded holes, green glow rings, cubic lasso path, glowing head;
-- a 60 Hz internal timer interpolates `spotlightAlpha` and `lassoHead` toward the selected tab target;
+- draw order: dark even-odd mask with rounded holes and green glow rings; the connector line is guarded by `constexpr bool drawAdvancedLasso = false`;
+- a 60 Hz internal timer interpolates `spotlightAlpha` toward the selected tab target;
 - tab groups match the specification exactly:
   - Drive & Fat → Rec Level + Type;
   - Tape & Wow → Mechanics, Low Cut, Wear, Speed;
   - Head Matrix → 8 head buttons + Spacing;
   - Space & Time → Spring, Repeats, Time + Warp icon.
 
-### 2.3 Top-Bar
+### 2.3 Signal preview
+
+`WaveformPreviewComponent` sits at the bottom of every Advanced page (`690×46`, 30 Hz). It reads only APVTS raw values and draws an input reference plus green L/R output traces:
+
+- **Drive & Fat:** saturation drive, asymmetry bias, pre-tight bass trim, sub bump and ladder low-pass;
+- **Tape & Wow:** wow/flutter phase modulation, crinkle noise and azimuth L/R offset;
+- **Head Matrix:** four delayed sines with per-head gain, pan and offset;
+- **Space & Time:** Warm Cloud / Smear / Sub-Shimmer structure plus ducking and warp modulation.
+
+No audio-thread work, no allocation and no mutexes are involved.
+
+### 2.4 Top-Bar
 
 Three fixed clusters inside 870 px:
 
@@ -72,7 +85,7 @@ The green underline is drawn at the measured `VOLANTE` glyph box: **71 px**, exa
 
 The Advanced button morphs `pedal_icon.png → pedal_icon_adv.png` over 180 ms with a scale crossfade and lime glow.
 
-### 2.4 Output stage
+### 2.5 Output stage
 
 Signal order:
 
@@ -90,7 +103,7 @@ y = knee + (ceiling-knee) * tanh((|x|-knee)/(ceiling-knee))
 
 The knee is derivative-continuous at `0.80`, so normal audio is untouched and only peaks above `0.80` are bent. Peak output is exactly `-0.100 dBFS`.
 
-### 2.5 Geometry and sprites
+### 2.6 Geometry and sprites
 
 `calibrate_v3_layout.py` now:
 
@@ -101,7 +114,7 @@ The knee is derivative-continuous at `0.80`, so normal audio is untouched and on
 
 `prepare_switch_sprites.py` now applies a 0.85 px Gaussian blur and matte highlight compression. `SpriteMipCache` maintains switch levels at 64/96/128/160 px, so `ToggleComponent::paint` never samples the 768 px source.
 
-### 2.6 Help Mode
+### 2.7 Help Mode
 
 - Removed from the Top-Bar; `⋮ → Help Mode (Tooltips)` toggles it.
 - Tooltip bounds are custom-sized, with wrapping calculated from the actual 14.5/13/12 px fonts.
@@ -138,9 +151,10 @@ The knee is derivative-continuous at `0.80`, so normal audio is untouched and on
 | Metric | Result |
 |---|---|
 | Dotted-circle fit centre | `(903.7877, 536.0117)` |
-| SPACING position error | **`0.00 px`** |
+| SPACING optical X error | **`0.00 px`** |
 | SPACING ΔX | `-4.3668 px` |
-| Left four knobs ΔX | `-4.3668 px` (max error `<0.01 px`) |
+| Right quartet | exact rectangle congruent to left quartet (`177.6394 × 175.5535 px`) |
+| Knob radius | `60.0 px` uniform |
 | Source air around body | `56 px` |
 | Design air (870×589 canvas) | left/right `47.34 px`, top/bottom `38.22 px` |
 | Fixed window | `870×637`, no `setResizeLimits` |
@@ -150,12 +164,14 @@ The knee is derivative-continuous at `0.80`, so normal audio is untouched and on
 | Metric | Result |
 |---|---|
 | Green VOLANTE underline | `71 px`; rendered text `71 px`; right edges match |
-| Drawer green pixels | tab 1 `10175`, tab 2 `6067`, tab 3 `9560`, tab 4 `9785` |
-| Lasso green pixels above drawer | `6269 / 8969 / 8818 / 8041` |
+| Drawer green pixels | tab 1 `12014`, tab 2 `8472`, tab 3 `10604`, tab 4 `12810` |
+| Highlight-ring green pixels above drawer | `5342 / 8895 / 8826 / 8062` |
 | Drawer content std | `25.6…31.4` |
 | Tab images pairwise difference | min `>1.5` mean abs |
 | 150 % snapshot | `1305×956` |
 | Help card corner | outside card colour; empty card interior equals `#181c21` |
+| Advanced signal preview | std `25.6 / 28.4 / 29.8 / 30.5`, green px `174 / 1212 / 1514 / 2002`, all tabs distinct |
+| Showroom backgrounds | 7 × `1740×1274`; max channel error `0.0`; default `#E3DAC9` |
 | Switch max RGB | `≤240` after matte pass |
 | Mip cache levels | knob `128/160/192/256`; switch `64/96/128/160` |
 
@@ -173,6 +189,8 @@ Each uses the new space modes, saturation parameters, tape physics, warp and out
 - `reports/iter_5_plots/ui_5_default.png`;
 - `reports/iter_5_plots/ui_5_advanced_1…4.png`;
 - `reports/iter_5_plots/ui_5_help.png`;
+- `reports/iter_5_plots/background_options_collage.png`;
+- `reports/iter_5_plots/ui_5_bg_*.png` (7 × 2× showroom renders);
 - `reports/iter_5_plots/ui_5_validation.json`;
 - `data/iteration_5/validation/` renders.
 
@@ -180,16 +198,16 @@ Each uses the new space modes, saturation parameters, tape physics, warp and out
 
 | Artifact | Result |
 |---|---|
-| Linux VST3 | 17 MB, md5 `076949483fc2bce980fdf8f472f3ad80` |
+| Linux VST3 | 17 MB, md5 `f3a7190e18d847ed9aca531f9fb4447e` |
 | Linux Standalone | 17 MB |
-| Windows VST3 | 21 MB, md5 `6f076deb6d3b6e4524ddd9834c19e3f5` |
+| Windows VST3 | 21 MB, md5 `64df5d0584836685652e78913113cc0f` |
 | Windows Standalone | 21 MB |
 | moduleinfo | VST 3.7 manifest generated |
 | Deploy | `C:\Users\maxik\AppData\Local\Programs\Common\VST3\VolanteClone.vst3` |
 
 ### 3.8 Windows checksum
 
-Windows VST3 md5: **`6f076deb6d3b6e4524ddd9834c19e3f5`**
+Windows VST3 md5: **`64df5d0584836685652e78913113cc0f`**
 
 Deployed file checksum matched the build output. `moduleinfo.json` was regenerated and deployed.
 
@@ -198,14 +216,15 @@ Deployed file checksum matched the build output. `moduleinfo.json` was regenerat
 ## 4. Problems & Edge Cases
 
 1. **Drawer top edge.** The original 362 px guess was 4 px above the true black-plate bottom. The transform was recomputed from `crop_margin = 56`; the final `y = 358` lands directly below the plate.
-2. **Lasso clipping.** The overlay cannot be a child of the drawer because it must paint over the pedal. It lives in `PedalCanvas::paintOverChildren`; the drawer is a later sibling and covers the lower half, so the lasso only occupies the open pedal area.
+2. **Lasso parked.** The connector line was visually interesting but the request was to disable it for now. It remains behind `drawAdvancedLasso = false`; the spotlight windows and rings stay active. The overlay still lives in `PedalCanvas::paintOverChildren`, above the pedal and below the drawer.
 3. **Spotlight holes.** Overlapping rounded holes in a non-zero-winding path would create filled islands. The mask uses `setUsingNonZeroWinding(false)` (even-odd), so every control window remains transparent.
 4. **Tooltip corners.** `TooltipWindow` is opaque by default, which painted a rectangular background behind the rounded card. It is now non-opaque and its background colour is transparent; the custom 8 px path is the only visible surface.
 5. **Control legend.** The old 13 px meter label truncated `OUT` to `OU`; the label width is now 21 px and the component is 70 px wide (21 + 6×7 + 1).
-6. **Optical SPACING.** The silver mounting ring and the printed dotted circle differ by 4.37 px in X and 2.13 px in Y. The new layout follows the dotted circle, while the left four knobs inherit only ΔX to preserve the row.
-7. **Switch sharpness.** The 768 px photographic sprites were visibly harsher than the mip-cached knobs. Blur 0.85 + highlight compression + 64…160 px cached levels solved the mismatch without changing the lever geometry.
-8. **Old regression suite.** `validate_iter_3.py` still passes all DSP checks; its two failures are obsolete pre-v1.0 knob-radius/placement assertions tied to the old 28 px crop (`knob_radius_uniform_58`, `uniform_knob_radius`). They are superseded by `validate_iter_5.py` layout checks.
-9. **Tape visualiser.** Removed from the Top-Bar as requested; the class remains compiled for a future docked drawer and is recorded in the TODO backlog.
+6. **Optical SPACING vs rectangle.** The silver mount and the dotted circle differ by 4.37 px in X and 2.13 px in Y. SPACING follows the dotted X and is placed on the shared bottom row; the right quartet is then made exactly congruent to the left quartet (`177.6394 × 175.5535 px`) so REPEATS sits directly above SPACING and ECHO/SPRING share the second vertical.
+7. **Advanced icon.** The source artwork is 1254×1254 with huge transparent margins. It is now alpha-cropped, fitted into a 64 px cache and only then drawn into the 40×32 button, eliminating the “half-eaten pixels” result.
+8. **Switch sharpness.** The 768 px photographic sprites were visibly harsher than the mip-cached knobs. Blur 0.85 + highlight compression + 64…160 px cached levels solved the mismatch without changing the lever geometry.
+9. **Old regression suite.** `validate_iter_3.py` still passes all DSP checks; its two failures are obsolete pre-v1.0 knob-radius/placement assertions tied to the old 28 px crop (`knob_radius_uniform_58`, `uniform_knob_radius`). They are superseded by `validate_iter_5.py` layout checks.
+10. **Tape visualiser.** Removed from the Top-Bar as requested; the class remains compiled for a future docked drawer and is recorded in the TODO backlog.
 
 ---
 

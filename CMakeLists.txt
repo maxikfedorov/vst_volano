@@ -65,6 +65,7 @@ add_library(volante_ui STATIC
     src/ui/ModernKnobComponent.cpp
     src/ui/SegmentedControl.cpp
     src/ui/AdvancedDrawerComponent.cpp
+    src/ui/WaveformPreviewComponent.cpp
     src/ui/PedalIconButton.cpp
     src/ui/LayoutManager.cpp
     src/ui/KnobComponent.cpp

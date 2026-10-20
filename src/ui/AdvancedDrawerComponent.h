@@ -6,6 +6,8 @@
 #include <functional>
 #include <vector>
 
+#include "ui/WaveformPreviewComponent.h"
+
 namespace volante
 {
 
@@ -54,6 +56,7 @@ private:
     juce::AudioProcessorValueTreeState& state;
     std::array<juce::TextButton, numTabs> tabs;
     juce::OwnedArray<juce::Component> pages;
+    std::unique_ptr<WaveformPreviewComponent> preview;
     std::vector<std::pair<juce::Component*, juce::String>> helpEntries;
 
     int selectedTab = 0;
