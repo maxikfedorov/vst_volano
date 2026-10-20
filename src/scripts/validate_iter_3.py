@@ -459,6 +459,9 @@ static_checks = {
     "warp_topbar_hidden": "warpButton.setVisible (false)" in editor,
     "undo_redo_lucide_geometry": "addCentredArc" in glyph and "lineTo (3.0f, 13.0f)" in glyph
                                  and "1.8f" in glyph,
+    "prepared_arrow_assets": "assets/arrow_undo.png" in cmake
+                             and "assets/arrow_redo.png" in cmake
+                             and "arrow_undo_png" in glyph and "arrow_redo_png" in glyph,
     "time_warp_asset": "assets/time_warp.png" in cmake and "time_warp_png" in
                        (ROOT / "src" / "ui" / "TimeWarpComponent.cpp").read_text(encoding="utf-8"),
     "jiles_atherton": "langevin" in sat and "jaMagnetisation" in sat,

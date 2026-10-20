@@ -1,7 +1,7 @@
 # VolanteClone — Iteration 3 report
 
 **Date:** 2026-10-20  
-**Status:** COMPLETE — Zero-Fizz Fat Saturation engine, UI/UX hotfix, 39/39 numeric checks, Linux + Windows artifacts built and deployed.  
+**Status:** COMPLETE — Zero-Fizz Fat Saturation engine, UI/UX hotfix, 40/40 numeric checks, Linux + Windows artifacts built and deployed.  
 **Baseline commit:** `2E` (CV-calibrated v3 pedal, committed at the start of this session)  
 **Previous report:** `reports/iter_2E_report.md`
 
@@ -15,11 +15,12 @@ Iteration 3 объединила 3A (математика/калибровка) 
 2. **`Tape`** использует Jiles-Atherton / Langevin модель магнитного домена с bias и реальной петлёй гистерезиса; **`Drum`** — двухкаскадный асимметричный tube/diode waveshaper с усиленными `2f/4f`; **`Studio`** — Thall-кроссовер 160 Hz, компрессия низа + октавная плотность и плотный верх.
 3. **Zero-Fizz доказан цифрами:** отношение `Low+Even / Fizz >7 kHz` выросло против наивного hard-clipper на **74.8…80.7 dB** на 100 Hz и на **13.5…24.8 dB** на 1 kHz.
 4. **Auto-gain:** при `P_REC_LVL 3 → 10` субъективная плотность выросла на **+2.29 dB** без клиппинга и без NaN.
-5. **UI/UX:** убраны зелёные квадраты вокруг линз, увеличены bounds до `3·r_lens`; крутилки `56/50 px`; `MIX` уменьшен до радиуса `8.75 px`; Undo/Redo переведены на Lucide-пути; `WARP` убран из Top-Bar, `time_warp.png` стоит слева от `TIME`; нативный ресайз отключён, поля леттербокса тёмные, Top-Bar на всю ширину.
+5. **UI/UX:** убраны зелёные квадраты вокруг линз, увеличены bounds до `3·r_lens`; крутилки `56/50 px`; `MIX` уменьшен до радиуса `8.75 px`; Undo/Redo используют подготовленные PNG-стрелки из `assets/`; `WARP` убран из Top-Bar, `time_warp.png` стоит слева от `TIME`; нативный ресайз отключён, поля леттербокса тёмные, Top-Bar на всю ширину.
 6. **Mechanics / Time Warp усилены:** Wow до `±6.3 ms`, Flutter до `±0.85 ms`, Crinkle с амплитудной модуляцией; `P_WARP_AMOUNT` default `6.5`, глубина `×1.5`, envelope отзывчивее.
-7. **Валидатор:** `src/scripts/validate_iter_3.py` — **39/39 PASS** (`reports/iter_3_plots/ui_3_validation.json`).
+7. **Валидатор:** `src/scripts/validate_iter_3.py` — **40/40 PASS** (`reports/iter_3_plots/ui_3_validation.json`).
 8. **Сборка/деплой:** Linux VST3 + Standalone + CLI + snapshot; Windows VST3 + Standalone (21 MB), `moduleinfo.json`, per-user deploy.
-9. **Отчётность:** обновлены `README.md`, `TODO.md`, `assets/layout.json`, сделан git-коммит.
+9. **Post-report micro-fixes:** подготовленные PNG-стрелки Undo/Redo подключены из `assets/`, Jiles-Atherton инициализируется по первому сэмплу (устранён холодный НЧ-транзиент), собран вертикальный коллаж `reports/iter_3_plots/visual_summary_collage.png`.
+10. **Отчётность:** обновлены `README.md`, `TODO.md`, `assets/layout.json`, сделан git-коммит.
 
 Визуальных просмотров PNG за сессию: **0**. Все проверки графики, геометрии, альфы и свечения выполнены Python/Pillow/numpy по пикселям.
 
@@ -68,7 +69,7 @@ Pre-Tight HPF 12 dB/oct, 85..130 Hz
 - Halo: `addColour(0.75, …)`, `addColour(0.95, transparentBlack)`, диаметр `4.4·r_lens`; `Graphics` unclipped.
 - `PedalCanvas` выставляет `lensRadiusFraction = 1/3`, поэтому lens radius вычисляется из bounds корректно.
 - Окно: `setResizable(false, false)`; размеры только через `Window Scale`; `paint()` заливает `#181A1D`, `drawTopBar()` работает в физических координатах и растягивается на `getWidth()`.
-- `GlyphButton`: Undo/Redo строятся в системе `24×24` (`M3 7v6h6` + `addCentredArc`), inset 6 px, stroke 1.8 px.
+- `GlyphButton`: Undo/Redo используют подготовленные белые PNG-стрелки из `assets/arrow_undo.png` и `assets/arrow_redo.png` (256×256, white-on-transparent); предусмотрен векторный Lucide-fallback. Иконки вписываются в кнопку с сохранением пропорций; disabled-состояние — opacity 0.45.
 - `TimeWarpComponent`: PNG из `BinaryData::time_warp_png`, opacity `1.0 / 0.28`, клик пишет `P_WARP_ON`, таймер 12 Hz синхронизирует состояние с пресетами.
 - `TapeModulation`: Wow `6.3 ms`, Flutter `0.85 ms`, Crinkle `0.55 ms` + amplitude modulation; `MultiHeadDelayLine` применяет амплитудную модуляцию к wet и feedback.
 
@@ -141,9 +142,11 @@ Studio намеренно оставлен более «tight low-dist»: чёт
 | Воздух до white ring / dots | `8.59…11.86 px` |
 | Воздух до надписей | ≥ `11 px` |
 | Letterbox `1100×637` | левая/правая полосы mean `25.8`, Top-Bar на всю ширину |
+| Undo/Redo assets | `arrow_undo.png` / `arrow_redo.png`, 256×256 RGBA, белые, alpha bbox `176×125` |
 | Размеры снапшотов | `870×637`, letterbox `1100×637` |
 
-Снапшоты: `reports/iter_3_plots/ui_3_default.png`, `ui_3_timewarp_on/off.png`, `ui_3_heads_on/off.png`, `ui_3_letterbox.png`.
+Снапшоты: `reports/iter_3_plots/ui_3_default.png`, `ui_3_timewarp_on/off.png`, `ui_3_heads_on/off.png`, `ui_3_letterbox.png`.  
+Сводный вертикальный коллаж всех визуальных изменений: **`reports/iter_3_plots/visual_summary_collage.png`** (генерируется `src/scripts/compose_iter3_collage.py`).
 
 ### 3.5. Музыкальные рендеры
 
@@ -192,10 +195,40 @@ Studio намеренно оставлен более «tight low-dist»: чёт
 - [x] `TapeModulation` усилен, Crinkle и amplitude modulation добавлены.
 - [x] Time Warp усилен, default `6.5`, иконка на педали.
 - [x] UI hotfix: линзы, окно, крутилки, MIX, Undo/Redo, Time Warp.
-- [x] `validate_iter_3.py` — 39/39 pass.
+- [x] `validate_iter_3.py` — 40/40 pass.
 - [x] Linux + Windows сборки, `moduleinfo.json`, per-user deploy.
 - [x] `README.md`, `TODO.md`, `reports/iter_3_report.md`.
 - [x] Git-коммит.
+
+---
+
+## 6. Post-report micro-fixes (перед Итерацией 4)
+
+Эти правки сделаны после первого финального отчёта по замечаниям живого прослушивания и подготовки ассетов.
+
+### 6.1. Подготовленные PNG-стрелки Undo/Redo
+
+- `assets/arrow_undo.png` и `assets/arrow_redo.png` — 256×256 RGBA, чисто белые (`RGB = 255,255,255`) с прозрачным фоном; alpha bbox `176×125`.
+- Оба файла добавлены в `VolanteAssets` и подключены в `GlyphButton::paintButton`. Рисуются с сохранением пропорций, белым цветом; disabled-состояние — opacity `0.45`.
+- Векторный Lucide-путь оставлен как fallback на случай отсутствия BinaryData.
+- Валидатор получил отдельную проверку `prepared_arrow_assets`; итог — **40/40 PASS**.
+
+### 6.2. Низкочастотный стартовый «кик»
+
+- Причина холодного старта Tape: состояние Jiles-Atherton начиналось с `M = 0`, а первый сэмпл сразу попадал на смещённую кривую, создавая переходный процесс в низкой середине.
+- Исправление: при первом сэмпле состояние инициализируется на ангистерезисной кривой (`M = Man`, `H_prev = H`), поэтому холодный старт не даёт переключательного щелчка.
+- Проверка musical-рендеров: низкополосная огибающая `25…120 Hz` в первые 1.5 s повторяет атаки рифа и эхо-повторы, а не периодический синтетический «бочку»; `non_finite = 0`, `clipped = 0`, DC/NaN отсутствуют. Все 4 файла перегенерированы после фикса.
+
+### 6.3. Сводный коллаж
+
+- Новый скрипт: `src/scripts/compose_iter3_collage.py` (Pillow, запуск через `.venv/bin/python`, без vision).
+- Склеивает 5 панелей в один вертикальный лист:
+  1. общий вид окна `870×637`;
+  2. увеличенный кроп головок 1–4 (доказательство отсутствия квадратов);
+  3. `TIME` в состояниях ON/OFF — `time_warp` слева, нота справа, увеличенные крутилки;
+  4. Top-Bar с PNG-стрелками Undo/Redo и уменьшенным MIX;
+  5. график петли гистерезиса Tape.
+- Результат: **`reports/iter_3_plots/visual_summary_collage.png`** (`1300×3123`).
 
 **Вопросы к Архитектору:**
 

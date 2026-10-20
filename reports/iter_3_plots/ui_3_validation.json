@@ -27,7 +27,7 @@
         "block_size": 512,
         "bits": 32,
         "bypass": false,
-        "render_ms": 339.444,
+        "render_ms": 339.164,
         "realtime_factor": 0.1131,
         "latency_samples": 61,
         "host_bpm": 120.0,
@@ -60,8 +60,8 @@
         "block_size": 512,
         "bits": 32,
         "bypass": false,
-        "render_ms": 267.395,
-        "realtime_factor": 0.0891,
+        "render_ms": 270.915,
+        "realtime_factor": 0.0903,
         "latency_samples": 61,
         "host_bpm": 120.0,
         "effective_time_ms": 100.0,
@@ -93,8 +93,8 @@
         "block_size": 512,
         "bits": 32,
         "bypass": false,
-        "render_ms": 252.062,
-        "realtime_factor": 0.084,
+        "render_ms": 248.136,
+        "realtime_factor": 0.0827,
         "latency_samples": 61,
         "host_bpm": 120.0,
         "effective_time_ms": 100.0,
@@ -126,8 +126,8 @@
         "block_size": 512,
         "bits": 32,
         "bypass": false,
-        "render_ms": 311.446,
-        "realtime_factor": 0.1038,
+        "render_ms": 325.672,
+        "realtime_factor": 0.1086,
         "latency_samples": 61,
         "host_bpm": 120.0,
         "effective_time_ms": 100.0,
@@ -159,7 +159,7 @@
         "block_size": 512,
         "bits": 32,
         "bypass": false,
-        "render_ms": 283.155,
+        "render_ms": 283.107,
         "realtime_factor": 0.0944,
         "latency_samples": 61,
         "host_bpm": 120.0,
@@ -192,8 +192,8 @@
         "block_size": 512,
         "bits": 32,
         "bypass": false,
-        "render_ms": 255.353,
-        "realtime_factor": 0.0851,
+        "render_ms": 246.96,
+        "realtime_factor": 0.0823,
         "latency_samples": 61,
         "host_bpm": 120.0,
         "effective_time_ms": 100.0,
@@ -643,7 +643,7 @@
       "detail": {
         "left_mean": 26.33,
         "right_mean": 26.33,
-        "top_bar_mean": 33.88
+        "top_bar_mean": 33.89
       }
     },
     {
@@ -669,6 +669,13 @@
     },
     {
       "check": "undo_redo_lucide_geometry",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "prepared_arrow_assets",
       "pass": true,
       "detail": {
         "source": "static"

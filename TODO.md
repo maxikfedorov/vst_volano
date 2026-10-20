@@ -120,8 +120,9 @@
 - [x] **Auto-gain:** `drive^-0.78` + density lift, рост субъективной плотности `Rec 3→10 = +2.29 dB`, пики без клиппинга.
 - [x] **Spectral Zero-Fizz:** улучшение отношения `Low+Even / Fizz >7 kHz` против наивного hard-clipper на `74.8…80.7 dB` (100 Hz) и `13.5…24.8 dB` (1 kHz).
 - [x] **Mechanics:** Wow `±6.3 ms`, Flutter `±0.85 ms`, Crinkle с амплитудной модуляцией; **Time Warp** default amount `6.5`, глубина `×1.5`, отзывчивый envelope.
-- [x] **UI:** линзы в компонентах `3·r_lens` без квадратного клиппинга; крутилки `56/50`; `MIX` радиус `8.75 px`; Lucide Undo/Redo; `time_warp.png` слева от `TIME`; `WARP` убран из Top-Bar; нативный ресайз отключён, леттербокс тёмный, Top-Bar на всю ширину.
-- [x] **Валидация:** `src/scripts/validate_iter_3.py` — **39/39 pass**, `reports/iter_3_plots/ui_3_validation.json`; графики `hysteresis_loops.png`, `zero_fizz_spectrum.png`, `fat_drive_loudness.png`.
+- [x] **UI:** линзы в компонентах `3·r_lens` без квадратного клиппинга; крутилки `56/50`; `MIX` радиус `8.75 px`; PNG Undo/Redo из `assets/arrow_undo.png` / `arrow_redo.png`; `time_warp.png` слева от `TIME`; `WARP` убран из Top-Bar; нативный ресайз отключён, леттербокс тёмный, Top-Bar на всю ширину.
+- [x] **Валидация:** `src/scripts/validate_iter_3.py` — **40/40 pass**, `reports/iter_3_plots/ui_3_validation.json`; графики `hysteresis_loops.png`, `zero_fizz_spectrum.png`, `fat_drive_loudness.png`; коллаж `visual_summary_collage.png`.
+- [x] **Post-fix:** Jiles-Atherton инициализируется по первому сэмплу (без холодного НЧ-транзиента); PNG-стрелки подключены; музыкальные рендеры перегенерированы.
 - [x] **Рендеры:** 4 гитарных файла в `data/iteration_3/` (`tape_hysteresis`, `moog_fat_drum`, `thall_tight_studio`, `time_warp_enhanced`), 0 клипов/NaN.
 - [x] **Сборка/деплой/отчет:** Linux VST3 + Standalone + CLI + snapshot, Windows VST3/Standalone 21 MB, `moduleinfo.json`, per-user deploy, `reports/iter_3_report.md`, git-коммит.
 

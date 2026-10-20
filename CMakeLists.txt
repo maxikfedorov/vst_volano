@@ -43,6 +43,8 @@ juce_add_binary_data(VolanteAssets SOURCES
     assets/switch_up_clean.png
     assets/switch_mid_clean.png
     assets/switch_down_clean.png
+    assets/arrow_undo.png
+    assets/arrow_redo.png
     assets/time_warp.png
     assets/layout.json
 )

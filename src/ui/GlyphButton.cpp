@@ -1,4 +1,5 @@
 #include "ui/GlyphButton.h"
+#include "BinaryData.h"
 #include <cmath>
 
 namespace volante
@@ -33,9 +34,27 @@ void GlyphButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
 
     if (glyph == Glyph::Undo || glyph == Glyph::Redo)
     {
-        // Standard 24 x 24 Lucide / Feather geometry (M3 7v6h6 + big arc),
-        // rendered at 1.8 px stroke with a 6 px inset.
         const bool undo = glyph == Glyph::Undo;
+
+        // Prepared white-on-transparent arrow artwork from assets/.
+        const auto* data = undo ? BinaryData::arrow_undo_png : BinaryData::arrow_redo_png;
+        const auto dataSize = undo ? BinaryData::arrow_undo_pngSize
+                                   : BinaryData::arrow_redo_pngSize;
+        auto arrow = juce::ImageCache::getFromMemory (data, dataSize);
+
+        if (arrow.isValid())
+        {
+            const auto iconRect = getLocalBounds().toFloat().reduced (3.0f);
+            g.setOpacity (isEnabled() ? 1.0f : 0.45f);
+            g.drawImage (arrow, iconRect,
+                         juce::RectanglePlacement::centred
+                             | juce::RectanglePlacement::onlyReduceInSize);
+            g.setOpacity (1.0f);
+            return;
+        }
+
+        // Vector fallback: standard 24 x 24 Lucide / Feather geometry
+        // (M3 7v6h6 + big arc), rendered at 1.8 px stroke with a 6 px inset.
         juce::Path icon;
 
         if (undo)
