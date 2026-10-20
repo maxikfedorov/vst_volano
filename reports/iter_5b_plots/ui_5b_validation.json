@@ -1,0 +1,385 @@
+{
+  "iteration": "5b",
+  "version": "1.1.0",
+  "silence_sweeps": {
+    "up": {
+      "peak_linear": 0.0,
+      "peak_dbfs": -240.0,
+      "rms_dbfs": -240.0,
+      "non_finite": 0,
+      "clipped": 0
+    },
+    "down": {
+      "peak_linear": 0.0,
+      "peak_dbfs": -240.0,
+      "rms_dbfs": -240.0,
+      "non_finite": 0,
+      "clipped": 0
+    }
+  },
+  "topology_silence": {
+    "tape_ja": {
+      "peak_linear": 0.0,
+      "peak_dbfs": -240.0
+    },
+    "moog_fat": {
+      "peak_linear": 0.0,
+      "peak_dbfs": -240.0
+    },
+    "thall_tight": {
+      "peak_linear": 0.0,
+      "peak_dbfs": -240.0
+    }
+  },
+  "engineering_plots": [
+    {
+      "tab": 1,
+      "std": 27.0,
+      "grid_px": 523,
+      "green_px": 1593
+    },
+    {
+      "tab": 2,
+      "std": 31.43,
+      "grid_px": 659,
+      "green_px": 1698
+    },
+    {
+      "tab": 3,
+      "std": 20.9,
+      "grid_px": 678,
+      "green_px": 389
+    },
+    {
+      "tab": 4,
+      "std": 26.36,
+      "grid_px": 531,
+      "green_px": 1553
+    }
+  ],
+  "plot_pair_diff": {
+    "min": 8.171,
+    "max": 12.023
+  },
+  "spotlight_labels": {
+    "P_LOW_CUT": {
+      "tab": 2,
+      "centre": [
+        117.4,
+        293.8
+      ],
+      "ring_radius_px": 43.0,
+      "ring_pixels": 923,
+      "label_band_green_px": 0
+    },
+    "P_WEAR": {
+      "tab": 2,
+      "centre": [
+        238.6,
+        293.8
+      ],
+      "ring_radius_px": 43.0,
+      "ring_pixels": 909,
+      "label_band_green_px": 0
+    },
+    "P_REPEATS": {
+      "tab": 4,
+      "centre": [
+        623.9,
+        174.0
+      ],
+      "ring_radius_px": 43.0,
+      "ring_pixels": 947,
+      "label_band_green_px": 0
+    },
+    "P_SPRING": {
+      "tab": 4,
+      "centre": [
+        745.1,
+        293.8
+      ],
+      "ring_radius_px": 43.0,
+      "ring_pixels": 894,
+      "label_band_green_px": 0
+    }
+  },
+  "about": {
+    "opened": true,
+    "closed": true,
+    "card": [
+      115,
+      112.5,
+      640,
+      412
+    ],
+    "pass": true
+  },
+  "checks": [
+    {
+      "check": "silence_sweep_up_below_minus_120_dbfs",
+      "pass": true,
+      "detail": {
+        "peak_linear": 0.0,
+        "peak_dbfs": -240.0,
+        "rms_dbfs": -240.0,
+        "non_finite": 0,
+        "clipped": 0
+      }
+    },
+    {
+      "check": "silence_sweep_down_below_minus_120_dbfs",
+      "pass": true,
+      "detail": {
+        "peak_linear": 0.0,
+        "peak_dbfs": -240.0,
+        "rms_dbfs": -240.0,
+        "non_finite": 0,
+        "clipped": 0
+      }
+    },
+    {
+      "check": "silence_topology_tape_ja_exact_zero",
+      "pass": true,
+      "detail": {
+        "peak_linear": 0.0,
+        "peak_dbfs": -240.0
+      }
+    },
+    {
+      "check": "silence_topology_moog_fat_exact_zero",
+      "pass": true,
+      "detail": {
+        "peak_linear": 0.0,
+        "peak_dbfs": -240.0
+      }
+    },
+    {
+      "check": "silence_topology_thall_tight_exact_zero",
+      "pass": true,
+      "detail": {
+        "peak_linear": 0.0,
+        "peak_dbfs": -240.0
+      }
+    },
+    {
+      "check": "engineering_plot_1_has_grid",
+      "pass": true,
+      "detail": {
+        "tab": 1,
+        "std": 27.0,
+        "grid_px": 523,
+        "green_px": 1593
+      }
+    },
+    {
+      "check": "engineering_plot_2_has_grid",
+      "pass": true,
+      "detail": {
+        "tab": 2,
+        "std": 31.43,
+        "grid_px": 659,
+        "green_px": 1698
+      }
+    },
+    {
+      "check": "engineering_plot_3_has_grid",
+      "pass": true,
+      "detail": {
+        "tab": 3,
+        "std": 20.9,
+        "grid_px": 678,
+        "green_px": 389
+      }
+    },
+    {
+      "check": "engineering_plot_4_has_grid",
+      "pass": true,
+      "detail": {
+        "tab": 4,
+        "std": 26.36,
+        "grid_px": 531,
+        "green_px": 1553
+      }
+    },
+    {
+      "check": "four_engineering_plots_distinct",
+      "pass": true,
+      "detail": {
+        "min_pair_diff": 8.171,
+        "max_pair_diff": 12.023
+      }
+    },
+    {
+      "check": "spotlight_P_LOW_CUT_circular_and_clear_of_text",
+      "pass": true,
+      "detail": {
+        "tab": 2,
+        "centre": [
+          117.4,
+          293.8
+        ],
+        "ring_radius_px": 43.0,
+        "ring_pixels": 923,
+        "label_band_green_px": 0
+      }
+    },
+    {
+      "check": "spotlight_P_WEAR_circular_and_clear_of_text",
+      "pass": true,
+      "detail": {
+        "tab": 2,
+        "centre": [
+          238.6,
+          293.8
+        ],
+        "ring_radius_px": 43.0,
+        "ring_pixels": 909,
+        "label_band_green_px": 0
+      }
+    },
+    {
+      "check": "spotlight_P_REPEATS_circular_and_clear_of_text",
+      "pass": true,
+      "detail": {
+        "tab": 4,
+        "centre": [
+          623.9,
+          174.0
+        ],
+        "ring_radius_px": 43.0,
+        "ring_pixels": 947,
+        "label_band_green_px": 0
+      }
+    },
+    {
+      "check": "spotlight_P_SPRING_circular_and_clear_of_text",
+      "pass": true,
+      "detail": {
+        "tab": 4,
+        "centre": [
+          745.1,
+          293.8
+        ],
+        "ring_radius_px": 43.0,
+        "ring_pixels": 894,
+        "label_band_green_px": 0
+      }
+    },
+    {
+      "check": "head_matrix_unified_spotlight_block",
+      "pass": true,
+      "detail": {
+        "green_px": 14909
+      }
+    },
+    {
+      "check": "about_overlay_open_close",
+      "pass": true,
+      "detail": {
+        "opened": true,
+        "closed": true,
+        "card": [
+          115,
+          112.5,
+          640,
+          412
+        ],
+        "pass": true
+      }
+    },
+    {
+      "check": "about_card_visible_over_dimmed_ui",
+      "pass": true,
+      "detail": {
+        "card_mean_rgb": 45.37,
+        "dim_corner_rgb": 15.08,
+        "default_corner_rgb": 37.29,
+        "card": [
+          115,
+          112.5,
+          640,
+          412
+        ]
+      }
+    },
+    {
+      "check": "f12_editor_removed",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "about_component_wired",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "logo_is_clickable",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "spotlight_uses_ellipse",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "preview_height_68",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "blueprint_axis_labels",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "double_click_reset",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "hover_cursors",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "head_state_controls",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "exact_zero_compensation",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "version_1_1",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    }
+  ],
+  "failures": [],
+  "pass": true
+}

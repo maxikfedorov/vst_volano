@@ -109,7 +109,6 @@ bool applyParameter (volante::ParameterSnapshot& s, const juce::String& id, floa
     if (id == SYS_OVERSAMPLE) { s.oversample = juce::jlimit (0, 3, juce::roundToInt (v)); return true; }
     if (id == SYS_KILL_DRY)   { s.killDry = v > 0.5f; return true; }
     if (id == SYS_TEMPO_SYNC) { s.tempoSync = v > 0.5f; return true; }
-    if (id == SYS_UI_DEBUG)   { s.uiDebug = v > 0.5f; return true; }
 
     return false;
 }

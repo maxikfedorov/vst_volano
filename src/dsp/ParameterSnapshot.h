@@ -63,7 +63,6 @@ struct ParameterSnapshot
     int oversample = 2;        // 0 1x, 1 2x, 2 4x, 3 8x
     bool killDry = false;
     bool tempoSync = false;
-    bool uiDebug = false;
 };
 
 } // namespace volante

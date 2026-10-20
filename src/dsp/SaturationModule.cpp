@@ -275,7 +275,7 @@ void SaturationModule::updateFilters (TopologySlot& slot, const SatParams& param
     slot.cachedType = (float) effectiveType;
 }
 
-float SaturationModule::shapeTape (float x, float drive, float bias, ChannelState& state) noexcept
+float SaturationModule::shapeTapeRaw (float x, float drive, float bias, ChannelState& state) noexcept
 {
     constexpr float a = 0.55f;
     constexpr float alpha = 0.42f;
@@ -316,7 +316,18 @@ float SaturationModule::shapeTape (float x, float drive, float bias, ChannelStat
     return (magnetic - anhystereticBias) * 1.55f;
 }
 
-float SaturationModule::shapeDrum (float x, float drive, float bias, float asym) noexcept
+float SaturationModule::shapeTape (float x, float drive, float bias, ChannelState& state) noexcept
+{
+    // Iteration 5b: exact zero-point compensation. The Jiles-Atherton path is
+    // stateful, so the f(0, G, b) value is evaluated on a copy of the channel
+    // state. For x == 0 both calls are bit-identical and the result is exactly
+    // zero, even while REC LEVEL and bias are changing at audio rate.
+    ChannelState zeroState = state;
+    const float zero = shapeTapeRaw (0.0f, drive, bias, zeroState);
+    return shapeTapeRaw (x, drive, bias, state) - zero;
+}
+
+float SaturationModule::shapeDrumRaw (float x, float drive, float bias, float asym) noexcept
 {
     const float gain1 = drive * 0.80f;
     const float t1 = std::tanh (bias);
@@ -330,6 +341,22 @@ float SaturationModule::shapeDrum (float x, float drive, float bias, float asym)
     const float y2 = (std::tanh (gain2 * y1 + bias2) - t2) / norm2;
 
     return y2 * 0.82f;
+}
+
+float SaturationModule::shapeDrum (float x, float drive, float bias, float asym) noexcept
+{
+    return shapeDrumRaw (x, drive, bias, asym) - shapeDrumRaw (0.0f, drive, bias, asym);
+}
+
+float SaturationModule::biasGateFor (float inputEnvelope) noexcept
+{
+    // -75 dBFS == 0.0001778, -60 dBFS == 0.001. The bias is fully removed for
+    // true silence and fades in over this 15 dB window, so normal quiet playing
+    // keeps its full magnetic character.
+    constexpr float low = 0.000177828f;
+    constexpr float high = 0.001f;
+    float t = juce::jlimit (0.0f, 1.0f, (inputEnvelope - low) / (high - low));
+    return t * t * (3.0f - 2.0f * t);
 }
 
 float SaturationModule::processLadder (float x, TopologySlot& slot, ChannelState& state) noexcept
@@ -363,36 +390,17 @@ void SaturationModule::startTransition (int newType, double oversampledRate, con
 
 void SaturationModule::primeSlotDc (TopologySlot& slot, const SatParams& params)
 {
-    const float rec = juce::jlimit (0.0f, 10.0f, params.recLevel);
-    const float asym = juce::jlimit (0.0f, 1.0f, params.asym);
-    const float drive = driveFor (rec, slot.type);
-    const float bias = biasFor (rec, asym, slot.type);
+    // All waveshaper topologies now subtract their own exact zero-point value
+    // f(0, G, bias). Consequently the DC blocker must start at zero, not at a
+    // static bias offset (which was the source of the REC LEVEL silence thump).
+    juce::ignoreUnused (params);
 
     for (int ch = 0; ch < maxChannels; ++ch)
     {
         auto& state = slot.channels[(size_t) ch];
-        ChannelState temp = state;
-        float dc = 0.0f;
-
-        if (slot.type == 2)
-        {
-            dc = shapeTape (0.0f, drive, bias, temp);
-        }
-        else if (slot.type == 1)
-        {
-            dc = shapeDrum (0.0f, drive, bias, asym);
-        }
-        else
-        {
-            const float t = std::tanh (bias);
-            const float norm = juce::jmax (0.40f, 1.0f - t * t);
-            const float highSat = (std::tanh (0.70f * bias * drive * 0.90f + bias) - t) / norm;
-            const float tight = std::tanh (1.55f * highSat + 0.12f);
-            dc = tight * 0.90f;
-        }
-
-        state.dcX1 = dc;
+        state.dcX1 = 0.0f;
         state.dcY1 = 0.0f;
+        state.inputEnvelope = 0.0f;
     }
 
     slot.primed = true;
@@ -491,6 +499,8 @@ void SaturationModule::processShaper (juce::dsp::AudioBlock<float>& block,
     const float incBiasEnd = inc != nullptr ? biasFor (recTarget, asym, inc->type) : 0.0f;
 
     const float invN = 1.0f / (float) numSamples;
+    const float envAttack = (float) (1.0 - std::exp (-1.0 / (0.001 * juce::jmax (1.0, oversampledRate))));
+    const float envRelease = (float) (1.0 - std::exp (-1.0 / (0.040 * juce::jmax (1.0, oversampledRate))));
 
     for (int i = 0; i < numSamples; ++i)
     {
@@ -508,17 +518,27 @@ void SaturationModule::processShaper (juce::dsp::AudioBlock<float>& block,
             auto processOne = [&] (TopologySlot& slot, float driveIn, float biasIn) -> float
             {
                 auto& state = slot.channels[(size_t) ch];
+
+                // Iteration 5b zero-signal bias gate: track the pre-shaper
+                // level and fade the static magnetic/diode bias out below
+                // -75 dBFS. At true silence there is no DC to modulate when
+                // REC LEVEL moves.
+                const float absX = std::abs (x);
+                const float envCoeff = absX > state.inputEnvelope ? envAttack : envRelease;
+                state.inputEnvelope += envCoeff * (absX - state.inputEnvelope);
+                const float effectiveBias = biasIn * biasGateFor (state.inputEnvelope);
+
                 float v = slot.preHighPass[(size_t) ch].processSample (x);
                 v = slot.preMidPush[(size_t) ch].processSample (v);
 
                 float y = 0.0f;
                 if (slot.type == 2)
                 {
-                    y = shapeTape (v, driveIn, biasIn, state);
+                    y = shapeTape (v, driveIn, effectiveBias, state);
                 }
                 else if (slot.type == 1)
                 {
-                    y = shapeDrum (v, driveIn, biasIn, asym);
+                    y = shapeDrum (v, driveIn, effectiveBias, asym);
                 }
                 else
                 {
@@ -541,12 +561,18 @@ void SaturationModule::processShaper (juce::dsp::AudioBlock<float>& block,
                     const float lowOut = low * compGain;
                     const float octave = std::tanh (lowOut * 2.4f) * (0.28f + 0.16f * asym);
 
-                    const float th = std::tanh (biasIn);
+                    const float th = std::tanh (effectiveBias);
                     const float norm = juce::jmax (0.40f, 1.0f - th * th);
-                    const float highSat = (std::tanh (high * driveIn * 0.90f
-                                                      + 0.70f * biasIn * driveIn * 0.90f
-                                                      + biasIn) - th) / norm;
-                    const float tight = std::tanh (1.55f * highSat + 0.12f);
+                    const auto highPath = [&] (float in)
+                    {
+                        const float highSat = (std::tanh (in * driveIn * 0.90f
+                                                          + 0.70f * effectiveBias * driveIn * 0.90f
+                                                          + effectiveBias) - th) / norm;
+                        return std::tanh (1.55f * highSat + 0.12f);
+                    };
+                    // Exact zero-point subtraction for the studio high-band:
+                    // remaining lowOut/octave are already zero at x == 0.
+                    const float tight = highPath (high) - highPath (0.0f);
 
                     y = lowOut + octave + tight * 0.90f;
                 }

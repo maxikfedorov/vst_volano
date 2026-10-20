@@ -10,6 +10,7 @@
 #include "ui/LevelMeterComponent.h"
 #include "ui/AdvancedDrawerComponent.h"
 #include "ui/PedalIconButton.h"
+#include "ui/AboutOverlayComponent.h"
 
 namespace volante
 {
@@ -28,13 +29,6 @@ public:
     void resized() override;
     void parentHierarchyChanged() override;
     bool keyPressed (const juce::KeyPress&) override;
-
-    void setLayoutDebugMode (bool shouldBeDebug);
-    bool isLayoutDebugMode() const noexcept { return debugMode; }
-
-    void saveLayoutToDisk();
-    void saveLayoutToFile (const juce::File& file);
-    void copyLayoutToClipboard();
 
     /** Used by volante_ui_snapshot to render the whole editor offscreen. */
     void writeSnapshotToFile (const juce::File& file);
@@ -55,6 +49,13 @@ public:
     void setHelpModeForTest (bool enabled);
     void setAdvancedForTest (int tab, bool open);
     void setShowcaseBackgroundForTest (juce::Colour colour);
+
+    /** Iteration 5b About overlay hooks. */
+    void clickLogoForTest();
+    void openAboutForTest();
+    void closeAboutForTest();
+    bool isAboutOpenForTest() const;
+    juce::Rectangle<float> getAboutCardBoundsForTest() const;
 
     /** Test hook: force P_TYPE / P_SPEED choices (0=down, 1=mid, 2=up). */
     void setSwitchStatesForTest (int typeValue, int speedValue);
@@ -129,6 +130,8 @@ private:
     std::unique_ptr<KnobComponent> outputKnob;
     std::unique_ptr<PedalCanvas> canvas;
     std::unique_ptr<AdvancedDrawerComponent> advancedDrawer;
+    std::unique_ptr<AboutOverlayComponent> aboutOverlay;
+    BrandLogoButton brandLogoButton;
     std::unique_ptr<LevelMeterComponent> levelMeter;
     std::unique_ptr<juce::TooltipWindow> tooltipWindow;
     std::unique_ptr<juce::ComponentBoundsConstrainer> resizeConstrainer;
@@ -143,7 +146,6 @@ private:
     juce::ValueTree stateB;
     bool slotA = true;
 
-    bool debugMode = false;
     bool helpMode = false;
     bool advancedOpen = false;
     bool snapshotHelpDemo = false;

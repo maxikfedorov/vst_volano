@@ -21,9 +21,8 @@ class VolanteAudioProcessor;
 /**
     Draws the cropped pedal photograph and hosts all interactive controls.
 
-    Debug Layout Mode (F12) is implemented here: the canvas intercepts mouse
-    events, draws the grid/outlines, drags controls and resizes their radius
-    with the mouse wheel.
+    The canvas paints the pedal artwork and hosts the live controls. Layout
+    coordinates are locked for v1.1; the F12 editor has been removed.
 */
 class PedalCanvas final : public juce::Component,
                           private juce::Timer
@@ -36,13 +35,6 @@ public:
     void paintOverChildren (juce::Graphics&) override;
     void resized() override;
 
-    void mouseDown (const juce::MouseEvent&) override;
-    void mouseDrag (const juce::MouseEvent&) override;
-    void mouseUp (const juce::MouseEvent&) override;
-    void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
-
-    void setDebugMode (bool shouldBeDebug);
-    bool isDebugMode() const noexcept { return debugMode; }
     void setHelpMode (bool shouldHelp);
     void setTempoSync (bool sync);
     KnobComponent* getKnob (const juce::String& id) const;
@@ -68,8 +60,6 @@ public:
     void setOnTap (std::function<void()> cb) { onTap = std::move (cb); }
     void setOnStatus (std::function<void (const juce::String&)> cb) { onStatus = std::move (cb); }
 
-    juce::String getSelectedId() const { return selectedId; }
-
 private:
     struct Transform
     {
@@ -88,7 +78,6 @@ private:
     VolanteAudioProcessor& processor;
     LayoutManager& layout;
     Transform transform;
-    bool debugMode = false;
     bool helpMode = false;
     int tempoSyncState = -1;
 
@@ -104,17 +93,10 @@ private:
     std::unique_ptr<MusicNoteComponent> noteIcon;
     std::unique_ptr<TimeWarpComponent> timeWarpIcon;
 
-    juce::String selectedId;
-    juce::Point<float> dragStart;
-    juce::Point<float> controlStart;
-    float radiusStart = 0.0f;
-
     void createControls();
     void buildPedalShadow();
     void updateControlBounds();
-    ControlLayout* hitTest (juce::Point<float> screenPoint);
     void rebuildTransform();
-    void setChildClicksEnabled (bool enabled);
     void timerCallback() override;
 
     juce::StringArray spotlightIds;

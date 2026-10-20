@@ -118,8 +118,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         "SYS_SETTINGS", "System Settings", " | ",
         c (SYS_OVERSAMPLE, "Oversampling", { "1x (Off)", "2x", "4x", "8x (Ultra)" }, 2),
         b (SYS_KILL_DRY,   "Kill Dry", false),
-        b (SYS_TEMPO_SYNC, "Tempo Sync", true),
-        b (SYS_UI_DEBUG,   "UI Debug Overlay", false)
+        b (SYS_TEMPO_SYNC, "Tempo Sync", true)
     );
 
     return { std::move (core), std::move (drive), std::move (tape),

@@ -230,7 +230,6 @@ ParameterSnapshot VolanteAudioProcessor::readParameterSnapshot() const
     s.oversample = juce::roundToInt (getParameterValue (SYS_OVERSAMPLE));
     s.killDry    = getParameterValue (SYS_KILL_DRY) > 0.5f;
     s.tempoSync  = getParameterValue (SYS_TEMPO_SYNC) > 0.5f;
-    s.uiDebug    = getParameterValue (SYS_UI_DEBUG) > 0.5f;
 
     return s;
 }

@@ -160,6 +160,22 @@
 
 ---
 
+## Итерация 5B: VolanteClone v1.1 — Golden Master (ЗАВЕРШЕНА)
+
+- [x] **Critical DSP fix:** точная zero-point компенсация `f(0, G, bias)` для Tape JA / Moog Fat / Thall Tight + zero-signal bias gate (`-75 dBFS`).
+- [x] **Silence sweep test:** `REC LEVEL 0→10→0`, `Repeats 90%`, `Mix 100%`, `Output +12 dB` → пик **< -120 dBFS** на всех трёх топологиях.
+- [x] **WaveformPreviewComponent:** высота 68 px, blueprint grid, подписи `X/Y`; 4 разных графика на 40 FPS.
+- [x] **Spotlight halos:** `addEllipse` R=63 source px; прямоугольник только для блока 8 кнопок головок; подписи не перечёркнуты.
+- [x] **AboutOverlayComponent:** кликабельный логотип, карточка Credits, закрытие `[ × ]` / вне карточки / `Esc`.
+- [x] **F12 Debug Layout удалён:** клавиша, меню, отрисовка, drag/wheel, layout save helpers и `SYS_UI_DEBUG`.
+- [x] **UX polish:** hover-курсоры, `OFF/HALF/FULL + FB` в HEAD MATRIX, double-click reset всех крутилок.
+- [x] **Валидация/коллаж:** `validate_iter_5b.py` — **28/28 PASS**, `reports/iter_5b_plots/visual_summary_collage.png`.
+- [x] **Versions:** git tag `v1.0.0`, `backups/v1.0.0/`, `changelog.md`; v1.1.0 в CMake/About/deploy.
+- [x] **Сборка/деплой:** Linux CLI + snapshot, Windows VST3/Standalone; per-user deploy (system заблокирован, Ableton запущен).
+- [x] **Отчёт:** `reports/iter_5b_report.md`.
+
+---
+
 ## Бэклог / Идеи и Фиксы
 
 - [ ] Вернуть `TapeVisualizerComponent` как опциональный нижний док в следующем релизе (класс и исходники сохранены; из Top-Bar v1.0 удалён).

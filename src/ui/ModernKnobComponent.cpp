@@ -22,6 +22,11 @@ ModernKnobComponent::ModernKnobComponent (juce::AudioProcessorValueTreeState& ap
 
     attachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (
         apvts, parameterID, *this);
+
+    if (auto* p = apvts.getParameter (parameterID))
+        if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (p))
+            setDoubleClickReturnValue (true, ranged->getNormalisableRange().convertFrom0to1 (
+                                                ranged->getDefaultValue()));
 }
 
 void ModernKnobComponent::mouseEnter (const juce::MouseEvent& e)

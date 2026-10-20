@@ -252,199 +252,90 @@ void PedalCanvas::paint (juce::Graphics& g)
 
 void PedalCanvas::paintOverChildren (juce::Graphics& g)
 {
-    if (spotlightAlpha > 0.002f && ! spotlightIds.isEmpty())
+    if (spotlightAlpha <= 0.002f || spotlightIds.isEmpty())
+        return;
+
+    std::vector<juce::Rectangle<float>> circles;
+    circles.reserve ((size_t) spotlightIds.size());
+    juce::Rectangle<float> headBlock;
+    bool hasHeadBlock = false;
+
+    for (const auto& id : spotlightIds)
     {
-        std::vector<juce::Rectangle<float>> holes;
-        holes.reserve ((size_t) spotlightIds.size());
-        for (const auto& id : spotlightIds)
+        if (id.startsWith ("H_PB") || id.startsWith ("H_FB"))
         {
             const auto r = getControlRectInCanvas (id);
             if (! r.isEmpty())
-                holes.push_back (r.expanded (5.0f));
-        }
-
-        if (! holes.empty())
-        {
-            juce::Path mask;
-            mask.addRectangle (getLocalBounds().toFloat());
-            for (const auto& hole : holes)
-                mask.addRoundedRectangle (hole, juce::jmin (12.0f, hole.getHeight() * 0.5f));
-            mask.setUsingNonZeroWinding (false);
-            g.setColour (juce::Colour (10, 12, 14).withAlpha (0.52f * spotlightAlpha));
-            g.fillPath (mask);
-
-            for (const auto& hole : holes)
             {
-                g.setColour (juce::Colour (0xff88f050).withAlpha (0.25f * spotlightAlpha));
-                g.drawRoundedRectangle (hole, 10.0f, 5.0f);
-                g.setColour (juce::Colour (0xff88f050).withAlpha (0.78f * spotlightAlpha));
-                g.drawRoundedRectangle (hole, 10.0f, 1.6f);
+                headBlock = hasHeadBlock ? headBlock.getUnion (r) : r;
+                hasHeadBlock = true;
             }
-
-            // Iteration 5b: the lasso connector is intentionally parked. The
-            // spotlight windows and rings remain, but the line from the drawer
-            // to the controls is disabled until the interaction is revisited.
-            constexpr bool drawAdvancedLasso = false;
-            if (drawAdvancedLasso && lassoInitialised)
-            {
-                const float midY = (lassoOrigin.y + lassoHead.y) * 0.5f;
-                juce::Path lasso;
-                lasso.startNewSubPath (lassoOrigin);
-                lasso.cubicTo (lassoOrigin.x, midY, lassoHead.x, midY,
-                               lassoHead.x, lassoHead.y);
-                g.setColour (juce::Colour (0xff88f050).withAlpha (0.25f * spotlightAlpha));
-                g.strokePath (lasso, juce::PathStrokeType (5.0f,
-                              juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-                g.setColour (juce::Colour (0xff88f050).withAlpha (0.92f * spotlightAlpha));
-                g.strokePath (lasso, juce::PathStrokeType (2.0f,
-                              juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-                g.setColour (juce::Colour (0xffb8ff9a).withAlpha (0.9f * spotlightAlpha));
-                g.fillEllipse (juce::Rectangle<float> (5.0f, 5.0f).withCentre (lassoHead));
-            }
+            continue;
         }
-    }
 
-    if (! debugMode)
-        return;
-
-    g.saveState();
-
-    // 50 px design grid.
-    g.setColour (juce::Colour (0xff39d9ff).withAlpha (0.20f));
-    for (float x = 0.0f; x <= layout.getDesignWidth(); x += 50.0f)
-    {
-        const auto p0 = transform.toScreen ({ x, 0.0f });
-        const auto p1 = transform.toScreen ({ x, layout.getDesignHeight() });
-        g.drawLine ({ p0, p1 }, (int) x % 100 == 0 ? 1.0f : 0.5f);
-    }
-    for (float y = 0.0f; y <= layout.getDesignHeight(); y += 50.0f)
-    {
-        const auto p0 = transform.toScreen ({ 0.0f, y });
-        const auto p1 = transform.toScreen ({ layout.getDesignWidth(), y });
-        g.drawLine ({ p0, p1 }, (int) y % 100 == 0 ? 1.0f : 0.5f);
-    }
-
-    g.setFont (11.0f);
-    for (const auto& c : layout.getControls())
-    {
-        const auto centre = transform.toScreen ({ c.x, c.y });
-        const float r = c.radius * transform.scale;
-        const bool selected = c.id == selectedId;
-
-        g.setColour (selected ? juce::Colour (0xffffd54a) : juce::Colour (0xffff4fc8));
-        g.drawEllipse (juce::Rectangle<float> (r * 2.0f, r * 2.0f).withCentre (centre),
-                       selected ? 2.5f : 1.2f);
-        g.drawLine (centre.x - 6.0f, centre.y, centre.x + 6.0f, centre.y, 1.0f);
-        g.drawLine (centre.x, centre.y - 6.0f, centre.x, centre.y + 6.0f, 1.0f);
-
-        const auto text = c.id + "  (" + juce::String (juce::roundToInt (c.x)) + ","
-                        + juce::String (juce::roundToInt (c.y)) + ")  R="
-                        + juce::String (juce::roundToInt (c.radius));
-        const float textWidth = juce::Font (11.0f).getStringWidthFloat (text) + 10.0f;
-        float labelX = centre.x + r + 4.0f;
-        if (labelX + textWidth > (float) getWidth() - 4.0f)
-            labelX = centre.x - r - textWidth - 4.0f;
-        const juce::Rectangle<float> labelRect (labelX, centre.y - 9.0f, textWidth, 17.0f);
-        g.setColour (juce::Colour (0xff141619).withAlpha (0.82f));
-        g.fillRoundedRectangle (labelRect, 3.0f);
-        g.setColour (selected ? juce::Colour (0xffffe082) : juce::Colour (0xffd8f7ff));
-        g.drawText (text, labelRect.reduced (5.0f, 0.0f),
-                    juce::Justification::centredLeft, false);
-    }
-
-    g.setColour (juce::Colour (0xff141619).withAlpha (0.78f));
-    g.fillRoundedRectangle (8.0f, 8.0f, 360.0f, 24.0f, 5.0f);
-    g.setColour (juce::Colour (0xffb8f06a));
-    g.setFont (juce::Font (12.0f, juce::Font::bold));
-    g.drawText ("LAYOUT DEBUG  |  drag = move  |  wheel = radius  |  Ctrl+S = save",
-                juce::Rectangle<int> (14, 10, 350, 20), juce::Justification::centredLeft, true);
-
-    g.restoreState();
-}
-
-ControlLayout* PedalCanvas::hitTest (juce::Point<float> screenPoint)
-{
-    ControlLayout* best = nullptr;
-    float bestDist = 1.0e9f;
-
-    for (auto& c : layout.getControls())
-    {
-        const auto centre = transform.toScreen ({ c.x, c.y });
-        const float r = juce::jmax (10.0f, c.radius * transform.scale) + 7.0f;
-        const float d = centre.getDistanceFrom (screenPoint);
-        if (d <= r && d < bestDist)
+        if (id == params::P_WARP_ON && timeWarpIcon != nullptr)
         {
-            bestDist = d;
-            best = &c;
+            circles.push_back (timeWarpIcon->getBounds().toFloat().expanded (3.0f));
+            continue;
+        }
+
+        if (auto* c = layout.find (id))
+        {
+            // The layout radius is 60 source px for every pedal knob. A +3 px
+            // halo therefore draws a circle at R = 63 source px, exactly on the
+            // knob contour, instead of a rectangle that cut through the printed
+            // labels underneath.
+            const auto centre = transform.toScreen ({ c->x, c->y });
+            const float radius = (c->radius + 3.0f) * transform.scale;
+            circles.push_back (juce::Rectangle<float> (radius * 2.0f, radius * 2.0f)
+                                   .withCentre (centre));
         }
     }
-    return best;
-}
 
-void PedalCanvas::mouseDown (const juce::MouseEvent& e)
-{
-    if (auto* top = getTopLevelComponent())
-        top->grabKeyboardFocus();
+    if (hasHeadBlock)
+        headBlock = headBlock.expanded (7.0f);
 
-    if (! debugMode)
+    if (circles.empty() && ! hasHeadBlock)
         return;
 
-    if (auto* c = hitTest (e.position))
+    juce::Path mask;
+    mask.addRectangle (getLocalBounds().toFloat());
+    for (const auto& circle : circles)
+        mask.addEllipse (circle);
+    if (hasHeadBlock)
+        mask.addRoundedRectangle (headBlock, 10.0f);
+    mask.setUsingNonZeroWinding (false);
+
+    g.setColour (juce::Colour (10, 12, 14).withAlpha (0.52f * spotlightAlpha));
+    g.fillPath (mask);
+
+    // Soft halos: no hard rectangle, just a luminous ring around the control.
+    for (const auto& circle : circles)
     {
-        selectedId = c->id;
-        dragStart = e.position;
-        controlStart = { c->x, c->y };
-        radiusStart = c->radius;
-        if (onStatus)
-            onStatus ("Selected " + c->id + " - drag to move, wheel to resize");
+        g.setColour (juce::Colour (0xff88f050).withAlpha (0.055f * spotlightAlpha));
+        g.fillEllipse (circle.expanded (5.0f));
+
+        g.setColour (juce::Colour (0xff88f050).withAlpha (0.22f * spotlightAlpha));
+        g.drawEllipse (circle, 5.0f);
+        g.setColour (juce::Colour (0xffa9e36b).withAlpha (0.86f * spotlightAlpha));
+        g.drawEllipse (circle, 1.7f);
+        g.setColour (juce::Colour (0xffd7ffb0).withAlpha (0.55f * spotlightAlpha));
+        g.drawEllipse (circle.reduced (0.8f), 0.8f);
     }
-    else
+
+    if (hasHeadBlock)
     {
-        selectedId.clear();
-        if (onStatus)
-            onStatus ("No control selected");
-    }
-    repaint();
-}
-
-void PedalCanvas::mouseDrag (const juce::MouseEvent& e)
-{
-    if (! debugMode || selectedId.isEmpty())
-        return;
-
-    if (auto* c = layout.find (selectedId))
-    {
-        const auto delta = (e.position - dragStart) / juce::jmax (0.0001f, transform.scale);
-        c->x = juce::jlimit (0.0f, layout.getDesignWidth(), controlStart.x + delta.x);
-        c->y = juce::jlimit (0.0f, layout.getDesignHeight(), controlStart.y + delta.y);
-        updateControlBounds();
-        if (onStatus)
-            onStatus (c->id + "  x=" + juce::String (juce::roundToInt (c->x))
-                      + "  y=" + juce::String (juce::roundToInt (c->y))
-                      + "  R=" + juce::String (juce::roundToInt (c->radius)));
-        repaint();
-    }
-}
-
-void PedalCanvas::mouseUp (const juce::MouseEvent&)
-{
-}
-
-void PedalCanvas::mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails& wheel)
-{
-    if (! debugMode || selectedId.isEmpty())
-        return;
-
-    if (auto* c = layout.find (selectedId))
-    {
-        c->radius = juce::jlimit (6.0f, 120.0f, radiusStart + wheel.deltaY * 30.0f);
-        radiusStart = c->radius;
-        updateControlBounds();
-        if (onStatus)
-            onStatus (c->id + "  R=" + juce::String (juce::roundToInt (c->radius)));
-        repaint();
+        // The only rectangular spotlight is the unified 4x2 head-button block
+        // on the HEAD MATRIX tab.
+        g.setColour (juce::Colour (0xff88f050).withAlpha (0.055f * spotlightAlpha));
+        g.fillRoundedRectangle (headBlock.expanded (5.0f), 12.0f);
+        g.setColour (juce::Colour (0xff88f050).withAlpha (0.22f * spotlightAlpha));
+        g.drawRoundedRectangle (headBlock, 10.0f, 5.0f);
+        g.setColour (juce::Colour (0xffa9e36b).withAlpha (0.86f * spotlightAlpha));
+        g.drawRoundedRectangle (headBlock, 10.0f, 1.7f);
     }
 }
+
 
 KnobComponent* PedalCanvas::getKnob (const juce::String& id) const
 {
@@ -544,28 +435,6 @@ void PedalCanvas::setHelpMode (bool shouldHelp)
         timeWarpIcon->setTooltip (helpMode
             ? "TIME WARP - Whammy Modulator\nBright: the tape time is slowly compressed and stretched. Dim: bypassed. Click to toggle."
             : juce::String());
-}
-
-void PedalCanvas::setDebugMode (bool shouldBeDebug)
-{
-    if (debugMode == shouldBeDebug)
-        return;
-
-    debugMode = shouldBeDebug;
-    setChildClicksEnabled (! debugMode);
-    selectedId.clear();
-    repaint();
-}
-
-void PedalCanvas::setChildClicksEnabled (bool enabled)
-{
-    for (auto* k : knobs)        k->setInterceptsMouseClicks (enabled, enabled);
-    for (auto* t : toggles)      t->setInterceptsMouseClicks (enabled, enabled);
-    for (auto* h : headButtons)  h->setInterceptsMouseClicks (enabled, enabled);
-    for (auto* f : footswitches) f->setInterceptsMouseClicks (enabled, enabled);
-    for (auto* l : leds)         l->setInterceptsMouseClicks (false, false);
-    if (noteIcon != nullptr)     noteIcon->setInterceptsMouseClicks (enabled, enabled);
-    if (timeWarpIcon != nullptr) timeWarpIcon->setInterceptsMouseClicks (enabled, enabled);
 }
 
 void PedalCanvas::refreshLayout()

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(VolanteClone VERSION 0.1.0 LANGUAGES C CXX)
+project(VolanteClone VERSION 1.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -66,6 +66,7 @@ add_library(volante_ui STATIC
     src/ui/SegmentedControl.cpp
     src/ui/AdvancedDrawerComponent.cpp
     src/ui/WaveformPreviewComponent.cpp
+    src/ui/AboutOverlayComponent.cpp
     src/ui/PedalIconButton.cpp
     src/ui/LayoutManager.cpp
     src/ui/KnobComponent.cpp
@@ -127,7 +128,7 @@ target_compile_definitions(VolanteClone PRIVATE
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_APPLICATION_NAME_STRING="VolanteClone"
-    JUCE_APPLICATION_VERSION_STRING="0.1.0"
+    JUCE_APPLICATION_VERSION_STRING="1.1.0"
     JUCE_DISPLAY_SPLASH_SCREEN=0
     JUCE_VST3_CAN_REPLACE_VST2=0
 )

@@ -69,6 +69,5 @@ inline constexpr const char* ADV_DUCKING      = "ADV_DUCKING";
 inline constexpr const char* SYS_OVERSAMPLE   = "SYS_OVERSAMPLE";
 inline constexpr const char* SYS_KILL_DRY     = "SYS_KILL_DRY";
 inline constexpr const char* SYS_TEMPO_SYNC   = "SYS_TEMPO_SYNC";
-inline constexpr const char* SYS_UI_DEBUG     = "SYS_UI_DEBUG";
 
 } // namespace volante::params

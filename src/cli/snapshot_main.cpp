@@ -23,6 +23,7 @@ int main (int argc, char** argv)
     const bool listParams = argc > 1 && juce::String (argv[1]) == "--list-params";
     const bool tapTest = argc > 1 && juce::String (argv[1]) == "--tap-test";
     const bool uiTest = argc > 1 && juce::String (argv[1]) == "--ui-test";
+    const bool aboutTest = argc > 1 && juce::String (argv[1]) == "--about-test";
 
     auto outDir = juce::File::getCurrentWorkingDirectory().getChildFile ("reports/iter_2E_plots");
     if (argc > 1 && ! juce::String (argv[1]).startsWith ("--"))
@@ -57,6 +58,23 @@ int main (int argc, char** argv)
 
     pedalEditor->setSize (870, 637);
     pedalEditor->setVisible (true);
+
+    if (aboutTest)
+    {
+        pedalEditor->clickLogoForTest();
+        const bool opened = pedalEditor->isAboutOpenForTest();
+        const auto card = pedalEditor->getAboutCardBoundsForTest();
+        pedalEditor->closeAboutForTest();
+        const bool closed = ! pedalEditor->isAboutOpenForTest();
+        std::cout << "{\n"
+                  << "  \"opened\": " << (opened ? "true" : "false") << ",\n"
+                  << "  \"closed\": " << (closed ? "true" : "false") << ",\n"
+                  << "  \"card\": [" << card.getX() << ", " << card.getY() << ", "
+                  << card.getWidth() << ", " << card.getHeight() << "],\n"
+                  << "  \"pass\": " << ((opened && closed && card.getWidth() > 500.0f) ? "true" : "false")
+                  << "\n}\n";
+        return 0;
+    }
 
     if (uiTest)
     {
@@ -132,6 +150,12 @@ int main (int argc, char** argv)
     pedalEditor->setAdvancedForTest (0, false);
     pumpMessages (120);
 
+    pedalEditor->clickLogoForTest();
+    pumpMessages (90);
+    writeSnap ("ui_5b_about.png");
+    pedalEditor->closeAboutForTest();
+    pumpMessages (60);
+
     // Help Mode card: large 14.5/13/12 px typography and 8 px corners.
     pedalEditor->prepareSnapshotDemo (true);
     pumpMessages (80);
@@ -181,14 +205,5 @@ int main (int argc, char** argv)
     pedalEditor->setSize (870, 637);
     pumpMessages (80);
 
-    for (int i = 1; i + 1 < argc; ++i)
-    {
-        if (juce::String (argv[i]) == "--save-layout")
-        {
-            auto target = juce::File::getCurrentWorkingDirectory().getChildFile (juce::String (argv[i + 1]));
-            pedalEditor->saveLayoutToFile (target);
-            std::cout << "saved layout " << target.getFullPathName() << "\n";
-        }
-    }
     return 0;
 }

@@ -32,6 +32,7 @@ __pycache__/
 
 # --- Drafts and temporary files ---
 /.temp/
+/backups/
 *.log
 
 # --- Regenerated validation renders (only musical presets are committed) ---

@@ -64,6 +64,9 @@ private:
 
         std::array<float, 4> ladder {};
         float compEnvelope = 0.0f;
+
+        /** Fast input envelope used by the zero-signal bias gate. */
+        float inputEnvelope = 0.0f;
     };
 
     struct TopologySlot
@@ -108,6 +111,9 @@ private:
                         double oversampledRate);
     float shapeTape (float x, float drive, float bias, ChannelState& state) noexcept;
     float shapeDrum (float x, float drive, float bias, float asym) noexcept;
+    static float shapeTapeRaw (float x, float drive, float bias, ChannelState& state) noexcept;
+    static float shapeDrumRaw (float x, float drive, float bias, float asym) noexcept;
+    static float biasGateFor (float inputEnvelope) noexcept;
     float processLadder (float x, TopologySlot& slot, ChannelState& state) noexcept;
     static float langevin (float x) noexcept;
 

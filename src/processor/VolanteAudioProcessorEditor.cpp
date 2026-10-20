@@ -46,12 +46,21 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
     brandLabel.setText ("FEDOROV", juce::dontSendNotification);
     brandLabel.setColour (juce::Label::textColourId, juce::Colour (0xfff1e8cc));
     brandLabel.setJustificationType (juce::Justification::centredLeft);
+    brandLabel.setInterceptsMouseClicks (false, false);
     mainContent.addAndMakeVisible (brandLabel);
 
     brandSubLabel.setText ("V O L A N T E", juce::dontSendNotification);
     brandSubLabel.setColour (juce::Label::textColourId, juce::Colour (0xffa9e36b));
     brandSubLabel.setJustificationType (juce::Justification::centredLeft);
+    brandSubLabel.setInterceptsMouseClicks (false, false);
     mainContent.addAndMakeVisible (brandSubLabel);
+
+    mainContent.addAndMakeVisible (brandLogoButton);
+    brandLogoButton.onClick = [this]
+    {
+        if (aboutOverlay != nullptr)
+            aboutOverlay->open();
+    };
 
     statusLabel.setJustificationType (juce::Justification::centredRight);
     statusLabel.setColour (juce::Label::textColourId, juce::Colour (0xff7f878d));
@@ -60,6 +69,7 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
 
     auto setupButton = [this] (juce::TextButton& button)
     {
+        button.setMouseCursor (juce::MouseCursor::PointingHandCursor);
         button.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff242a31));
         button.setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xffa9e36b));
         button.setColour (juce::TextButton::textColourOffId, juce::Colour (0xffd8d2c2));
@@ -196,6 +206,12 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
         updateAdvancedSpotlight();
     };
     advancedDrawer->setVisible (false);
+
+    aboutOverlay = std::make_unique<AboutOverlayComponent>();
+    mainContent.addAndMakeVisible (*aboutOverlay);
+    aboutOverlay->setBounds (0, 0, designWidth, designHeight);
+    aboutOverlay->onClose = [this] { setStatus ("About closed"); };
+    aboutOverlay->setVisible (false);
 
     tooltipWindow = std::make_unique<juce::TooltipWindow> (this, 520);
     tooltipWindow->setLookAndFeel (&lookAndFeel);
@@ -377,7 +393,7 @@ void VolanteAudioProcessorEditor::drawSnapshotDemo (juce::Graphics& g)
     g.setColour (juce::Colour (0xff8d968a));
     g.drawText ("SETTINGS", row.removeFromTop (18.0f * s), juce::Justification::centredLeft, false);
     for (auto text : { "Oversampling      >", "Window Scale      >", "Kill Dry",
-                       "Help Mode (Tooltips)", "Edit Layout (F12)" })
+                       "Help Mode (Tooltips)" })
     {
         g.setColour (juce::Colour (0xffe8e3d6));
         g.drawText (text, row.removeFromTop (rowH), juce::Justification::centredLeft, false);
@@ -401,6 +417,10 @@ void VolanteAudioProcessorEditor::resized()
     brandLabel.setFont (juce::Font (15.0f, juce::Font::bold));
     brandSubLabel.setBounds (12, 27, 94, 14);
     brandSubLabel.setFont (juce::Font (8.5f, juce::Font::bold));
+    brandLogoButton.setBounds (8, 2, 102, 42);
+    brandLogoButton.toFront (false);
+    brandLabel.toFront (false);
+    brandSubLabel.toFront (false);
 
     undoButton.setBounds (124, 10, 28, 28);
     redoButton.setBounds (156, 10, 28, 28);
@@ -436,6 +456,12 @@ void VolanteAudioProcessorEditor::resized()
     if (advancedDrawer != nullptr)
         advancedDrawer->setClosedTop (358);
 
+    if (aboutOverlay != nullptr)
+    {
+        aboutOverlay->setBounds (0, 0, designWidth, designHeight);
+        aboutOverlay->toFront (false);
+    }
+
     if (resizeCorner != nullptr)
     {
         resizeCorner->setBounds (getWidth() - 16, getHeight() - 16, 16, 16);
@@ -451,61 +477,12 @@ void VolanteAudioProcessorEditor::parentHierarchyChanged()
 
 bool VolanteAudioProcessorEditor::keyPressed (const juce::KeyPress& key)
 {
-    if (key.getKeyCode() == juce::KeyPress::F12Key)
+    if (key == juce::KeyPress::escapeKey && aboutOverlay != nullptr && aboutOverlay->isOpen())
     {
-        setLayoutDebugMode (! debugMode);
-        return true;
-    }
-
-    const auto lower = juce::CharacterFunctions::toLowerCase ((juce::juce_wchar) key.getKeyCode());
-    if (debugMode && key.getModifiers().isCommandDown() && lower == 's')
-    {
-        saveLayoutToDisk();
+        aboutOverlay->close();
         return true;
     }
     return false;
-}
-
-void VolanteAudioProcessorEditor::setLayoutDebugMode (bool shouldBeDebug)
-{
-    debugMode = shouldBeDebug;
-    if (canvas != nullptr)
-        canvas->setDebugMode (debugMode);
-    if (advancedDrawer != nullptr && debugMode)
-    {
-        advancedOpen = false;
-        advancedIcon.setToggleState (false, juce::dontSendNotification);
-        advancedIcon.setAdvanced (false, false);
-        advancedDrawer->setOpen (false, false);
-        updateAdvancedSpotlight();
-    }
-
-    setStatus (debugMode ? "LAYOUT DEBUG - drag, wheel radius, Ctrl+S save" : "Layout mode off");
-    grabKeyboardFocus();
-    resized();
-    repaint();
-}
-
-void VolanteAudioProcessorEditor::saveLayoutToDisk()
-{
-    auto file = LayoutManager::getDefaultSaveFile();
-    saveLayoutToFile (file);
-    copyLayoutToClipboard();
-    setStatus ("Saved + copied: " + file.getFullPathName());
-}
-
-void VolanteAudioProcessorEditor::saveLayoutToFile (const juce::File& file)
-{
-    juce::String error;
-    if (layoutManager.saveToFile (file, error))
-        setStatus ("Saved layout: " + file.getFullPathName());
-    else
-        setStatus ("Layout save failed: " + error);
-}
-
-void VolanteAudioProcessorEditor::copyLayoutToClipboard()
-{
-    juce::SystemClipboard::copyTextToClipboard (layoutManager.toJson());
 }
 
 void VolanteAudioProcessorEditor::writeSnapshotToFile (const juce::File& file)
@@ -571,6 +548,36 @@ void VolanteAudioProcessorEditor::setShowcaseBackgroundForTest (juce::Colour col
 {
     if (canvas != nullptr)
         canvas->setShowcaseBackground (colour);
+}
+
+void VolanteAudioProcessorEditor::clickLogoForTest()
+{
+    if (brandLogoButton.onClick)
+        brandLogoButton.onClick();
+}
+
+void VolanteAudioProcessorEditor::openAboutForTest()
+{
+    if (aboutOverlay != nullptr)
+        aboutOverlay->open();
+    setStatus ("About / Credits open");
+}
+
+void VolanteAudioProcessorEditor::closeAboutForTest()
+{
+    if (aboutOverlay != nullptr)
+        aboutOverlay->close();
+}
+
+bool VolanteAudioProcessorEditor::isAboutOpenForTest() const
+{
+    return aboutOverlay != nullptr && aboutOverlay->isOpen();
+}
+
+juce::Rectangle<float> VolanteAudioProcessorEditor::getAboutCardBoundsForTest() const
+{
+    return aboutOverlay != nullptr ? aboutOverlay->getCardBounds()
+                                   : juce::Rectangle<float>();
 }
 
 void VolanteAudioProcessorEditor::setAdvancedForTest (int tab, bool open)
@@ -661,7 +668,6 @@ void VolanteAudioProcessorEditor::showSettingsMenu()
     menu.addSeparator();
     menu.addItem (20, "Kill Dry", true, value (params::SYS_KILL_DRY) > 0.5f);
     menu.addItem (22, "Help Mode (Tooltips)", true, helpMode);
-    menu.addItem (21, "Edit Layout (F12)", true, debugMode);
 
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&settingsButton),
                         [this] (int result)
@@ -685,10 +691,6 @@ void VolanteAudioProcessorEditor::showSettingsMenu()
         else if (result == 22)
         {
             setHelpMode (! helpMode);
-        }
-        else if (result == 21)
-        {
-            setLayoutDebugMode (! debugMode);
         }
     });
 }
@@ -719,7 +721,8 @@ void VolanteAudioProcessorEditor::setHelpMode (bool shouldHelp)
     tip (copyButton, slotA ? "Copy A to B\nCopies the active A slot into B."
                            : "Copy B to A\nCopies the active B slot into A.");
     tip (advancedIcon, "ADVANCED MODE\nOpens the four-tab deep editing drawer. The icon morphs from the pedal to the circuit view.");
-    tip (settingsButton, "SETTINGS\nOversampling, Window Scale, Kill Dry, Help Mode and the F12 layout editor.");
+    tip (settingsButton, "SETTINGS\nOversampling, Window Scale, Kill Dry and Help Mode.");
+    tip (brandLogoButton, "ABOUT / CREDITS\nClick the FEDOROV logo for the v1.1 Golden Master credits card.");
     if (mixKnob != nullptr)
         tip (*mixKnob, "MIX - Dry/Wet Balance\n0% is pure dry pedal, 100% is pure wet echo.\n"
                        "Shift+Click: snap to 50% | Alt+Drag: fine adjust | Double-click: reset.");
@@ -755,7 +758,7 @@ void VolanteAudioProcessorEditor::updateAdvancedSpotlight()
     if (canvas == nullptr || advancedDrawer == nullptr)
         return;
 
-    if (! advancedOpen || advancedDrawer->getProgress() <= 0.001f || debugMode)
+    if (! advancedOpen || advancedDrawer->getProgress() <= 0.001f)
     {
         canvas->clearAdvancedHighlight();
         return;

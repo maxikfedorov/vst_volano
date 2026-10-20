@@ -16,12 +16,18 @@ KnobComponent::KnobComponent (juce::AudioProcessorValueTreeState& apvts,
     setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
     setPopupDisplayEnabled (true, true, nullptr);
     setMouseDragSensitivity (180);
+    setMouseCursor (juce::MouseCursor::PointingHandCursor);
 
     if (suffix.isNotEmpty())
         setTextValueSuffix (suffix);
 
     attachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (
         apvts, parameterID, *this);
+
+    if (auto* p = apvts.getParameter (parameterID))
+        if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (p))
+            setDoubleClickReturnValue (true, ranged->getNormalisableRange().convertFrom0to1 (
+                                                ranged->getDefaultValue()));
 }
 
 void KnobComponent::rebindTo (const juce::String& parameterID, bool snapIntegers)
@@ -29,6 +35,10 @@ void KnobComponent::rebindTo (const juce::String& parameterID, bool snapIntegers
     attachment.reset();
     attachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (
         state, parameterID, *this);
+    if (auto* p = state.getParameter (parameterID))
+        if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (p))
+            setDoubleClickReturnValue (true, ranged->getNormalisableRange().convertFrom0to1 (
+                                                ranged->getDefaultValue()));
     snapEnabled = snapIntegers;
     snapTolerance = 0.05;
     repaint();

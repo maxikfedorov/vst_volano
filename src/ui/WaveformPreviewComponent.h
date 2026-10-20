@@ -2,16 +2,23 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_gui_basics/juce_gui_basics.h>
+#include <array>
 
 namespace volante
 {
 
 /**
-    Compact signal-response miniature for the Advanced Drawer.
+    Iteration 5b engineering miniature for the Advanced Drawer.
 
-    It does not touch the audio thread: a 30 Hz timer reads the APVTS values
-    and renders a short synthetic waveform whose shape, wobble, head comb or
-    space tail responds immediately to the visible knobs.
+    Each tab is drawn in its own physical coordinate system on a translucent
+    blueprint grid:
+      1) amplitude vs phase/time  - a running sine with the real shaper;
+      2) pitch/HF vs tape time    - wow/flutter spring, dropouts, L/R azimuth;
+      3) gain/pan vs delay time   - the four heads and their echo decay;
+      4) decay/pitch vs echo tail - impulse cloud, ducking and time warp.
+
+    It never touches the audio thread: a 40 Hz timer only advances a visual
+    phase and repaints from the APVTS atomics.
 */
 class WaveformPreviewComponent final : public juce::Component,
                                        private juce::Timer
