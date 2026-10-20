@@ -1,6 +1,6 @@
 # Iteration 5 — VolanteClone v1.0 Release Report
 
-**Status:** COMPLETE — Advanced Drawer, Spotlight, Neural DSP Top-Bar, smoothed switch sprites, 56 px pedal air, optical SPACING alignment, `P_OUTPUT` with `-0.1 dBFS` master ceiling, six factory presets, Linux/Windows release builds and Windows deploy.
+**Status:** COMPLETE — Advanced Drawer, Spotlight, Neural DSP Top-Bar, smoothed switch sprites, 56 px pedal air, optical SPACING alignment, `P_OUTPUT` with `-0.1 dBFS` master ceiling, six factory presets, Linux/Windows release builds. Per-user Windows deploy is verified; the system-wide copy is blocked while Ableton has the old DLL loaded.
 
 **Validation:** `validate_iter_5.py` — **65/65 PASS**. 28/28 Advanced Drawer parameters demonstrably change the audio. 0 NaN / 0 Inf / 0 clipped samples.
 
@@ -18,7 +18,7 @@
 8. **Six factory presets** rebuilt around the v1.0 feature set. Preset names are centred in the browser.
 9. **Signal preview** added to every Advanced tab: a 30 Hz mini oscilloscope shows the synthetic response of the visible knobs.
 10. **Showroom background:** default surround is `#E3DAC9`; seven candidate backgrounds were rendered at 2× for selection.
-11. **Release builds:** Linux VST3/Standalone and Windows VST3/Standalone, `moduleinfo.json`, per-user Windows deploy.
+11. **Release builds:** Linux VST3/Standalone and Windows VST3/Standalone, `moduleinfo.json`, verified per-user Windows deploy. System deploy is guarded against a running Ableton and will be rerun after closing Live.
 
 ---
 
@@ -203,13 +203,24 @@ Each uses the new space modes, saturation parameters, tape physics, warp and out
 | Windows VST3 | 21 MB, md5 `64df5d0584836685652e78913113cc0f` |
 | Windows Standalone | 21 MB |
 | moduleinfo | VST 3.7 manifest generated |
-| Deploy | `C:\Users\maxik\AppData\Local\Programs\Common\VST3\VolanteClone.vst3` |
+| Per-user deploy | `C:\Users\maxik\AppData\Local\Programs\Common\VST3\VolanteClone.vst3` — **64df5d05…**, verified |
+| System deploy | `C:\Program Files\Common\VST3\VolanteClone.vst3` — currently **6f076deb…** (old); Ableton Live 11 is holding the DLL |
 
-### 3.8 Windows checksum
+### 3.8 Windows checksum and deployment state
 
-Windows VST3 md5: **`64df5d0584836685652e78913113cc0f`**
+Windows build md5: **`64df5d0584836685652e78913113cc0f`**
 
-Deployed file checksum matched the build output. `moduleinfo.json` was regenerated and deployed.
+- per-user copy: **`64df5d0584836685652e78913113cc0f`** — deployed and verified;
+- system copy: **`6f076deb6d3b6e4524ddd9834c19e3f5`** — old build, still loaded by Ableton Live 11 (`Ableton Live 11 Suite`, PID 27796);
+- Windows locks the loaded DLL, so the elevated replace returned *Access denied*.
+
+`deploy_vst3.sh` was hardened: it now refuses `--system` while Ableton is running, removes the old bundle instead of using `xcopy /Y`, and verifies the destination MD5 after UAC. Close Ableton, then rerun:
+
+```bash
+./src/scripts/deploy_vst3.sh --system
+```
+
+The expected result is `Deployed and verified (system-wide)` with md5 `64df5d0584836685652e78913113cc0f`.
 
 ---
 
@@ -225,6 +236,7 @@ Deployed file checksum matched the build output. `moduleinfo.json` was regenerat
 8. **Switch sharpness.** The 768 px photographic sprites were visibly harsher than the mip-cached knobs. Blur 0.85 + highlight compression + 64…160 px cached levels solved the mismatch without changing the lever geometry.
 9. **Old regression suite.** `validate_iter_3.py` still passes all DSP checks; its two failures are obsolete pre-v1.0 knob-radius/placement assertions tied to the old 28 px crop (`knob_radius_uniform_58`, `uniform_knob_radius`). They are superseded by `validate_iter_5.py` layout checks.
 10. **Tape visualiser.** Removed from the Top-Bar as requested; the class remains compiled for a future docked drawer and is recorded in the TODO backlog.
+11. **System deploy held by a live host.** Ableton had the old system DLL loaded and Windows refused replacement. The deploy script previously reported success by checking only that the directory existed. It now verifies MD5 and refuses to start while `Ableton Live*` is running.
 
 ---
 
@@ -232,7 +244,7 @@ Deployed file checksum matched the build output. `moduleinfo.json` was regenerat
 
 - `TODO.md` Iteration 5 is fully closed.
 - `README.md` documents the v1.0 Top-Bar, Advanced Drawer, P_OUTPUT, limiter, geometry and presets.
-- Release commit: `feat(iter-5): v1.0 advanced drawer, spotlight lasso, neural top-bar and release polish` (HEAD).
+- Release commits: `cea20d3 fix(iter-5): align knob grids, matte icon, signal previews and showroom backgrounds`; `1a10d42 fix(deploy): refuse system deploy while Ableton holds the VST3 and verify md5` (HEAD).
 - Untracked local leftovers intentionally not committed: `.ignore`, `reports/iter_2E_handoff.md`.
 
 **Open product questions:**
