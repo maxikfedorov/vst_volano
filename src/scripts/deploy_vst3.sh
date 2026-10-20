@@ -105,23 +105,67 @@ if [ "$SYSTEM" -eq 0 ]; then
     exit 4
 fi
 
-# --system: stage on a Windows-visible path, then elevate xcopy via UAC.
+# --system: stage on a Windows-visible path, then elevate a replace+verify
+# PowerShell script via UAC. xcopy /Y can silently leave a read-only old binary
+# in Program Files, which makes Ableton keep loading the previous build.
+if powershell.exe -NoProfile -Command "if (Get-Process | Where-Object { \$_.ProcessName -like 'Ableton Live*' }) { exit 0 } else { exit 1 }"; then
+    echo "Ableton Live is running and has the VST3 loaded." >&2
+    echo "Close Ableton (save your project), then run this command again." >&2
+    exit 7
+fi
+
 STAGE_WIN_DIR="/mnt/c/Users/Public/VolanteClone_deploy"
 STAGE="$STAGE_WIN_DIR/VolanteClone.vst3"
+STATUS_FILE="$STAGE_WIN_DIR/deploy_status.txt"
+PS1="$STAGE_WIN_DIR/deploy_system.ps1"
 mkdir -p "$STAGE_WIN_DIR"
 if [ -e "$STAGE" ]; then
     rm -rf -- "$STAGE"
 fi
 cp -a "$SOURCE" "$STAGE"
+rm -f "$STATUS_FILE"
+
+cat > "$PS1" <<'PS1'
+$ErrorActionPreference = 'Stop'
+$src = 'C:\Users\Public\VolanteClone_deploy\VolanteClone.vst3'
+$dst = 'C:\Program Files\Common Files\VST3\VolanteClone.vst3'
+$status = 'C:\Users\Public\VolanteClone_deploy\deploy_status.txt'
+try {
+    if (Test-Path -LiteralPath $dst) {
+        Remove-Item -LiteralPath $dst -Recurse -Force
+    }
+    Copy-Item -LiteralPath $src -Destination $dst -Recurse -Force
+    $exe = Join-Path $dst 'Contents\x86_64-win\VolanteClone.vst3'
+    if (-not (Test-Path -LiteralPath $exe)) { throw 'Copied bundle has no x86_64-win binary' }
+    (Get-Item -LiteralPath $exe).LastWriteTimeUtc.ToString('o') | Set-Content -LiteralPath $status -Encoding ascii
+    'OK' | Add-Content -LiteralPath $status -Encoding ascii
+} catch {
+    'FAIL: ' + $_.Exception.Message | Set-Content -LiteralPath $status -Encoding ascii
+    exit 1
+}
+PS1
 
 echo "Requesting UAC elevation for C:\\Program Files\\Common Files\\VST3 ..."
-powershell.exe -NoProfile -Command "Start-Process cmd -ArgumentList '/c xcopy \"C:\\Users\\Public\\VolanteClone_deploy\\VolanteClone.vst3\" \"C:\\Program Files\\Common Files\\VST3\\VolanteClone.vst3\" /E /I /Y' -Verb RunAs -Wait"
+echo "Close Ableton first if Windows reports that the plug-in file is in use."
+powershell.exe -NoProfile -Command "Start-Process powershell -Verb RunAs -Wait -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','C:\Users\Public\VolanteClone_deploy\deploy_system.ps1'"
 
-if [ -d "$SYSTEM_DEST" ]; then
-    echo "Deployed (system-wide): $SYSTEM_DEST"
-    echo "If Ableton still shows an old build, rescan the VST3 folder or restart Ableton."
-else
-    echo "System deployment not confirmed. The UAC prompt may have been cancelled." >&2
+if [ ! -f "$STATUS_FILE" ] || ! grep -q 'OK' "$STATUS_FILE"; then
+    echo "System deployment failed or UAC was cancelled." >&2
+    [ -f "$STATUS_FILE" ] && cat "$STATUS_FILE" >&2
     echo "Staged bundle: $STAGE" >&2
     exit 5
 fi
+
+SOURCE_MD5="$(md5sum "$SOURCE/Contents/x86_64-win/VolanteClone.vst3" | awk '{print $1}')"
+DEST_MD5="$(md5sum "$SYSTEM_DEST/Contents/x86_64-win/VolanteClone.vst3" 2>/dev/null | awk '{print $1}')"
+
+if [ -z "$DEST_MD5" ] || [ "$SOURCE_MD5" != "$DEST_MD5" ]; then
+    echo "System deployment verification FAILED." >&2
+    echo "  source md5: ${SOURCE_MD5:-missing}" >&2
+    echo "  system md5: ${DEST_MD5:-missing}" >&2
+    exit 6
+fi
+
+echo "Deployed and verified (system-wide): $SYSTEM_DEST"
+echo "  md5: $DEST_MD5"
+echo "If Ableton still shows an old build, close it and rescan the VST3 folder."
