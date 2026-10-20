@@ -8,6 +8,8 @@
 #include "ui/PedalCanvas.h"
 #include "ui/AdvancedPanel.h"
 #include "ui/GlyphButton.h"
+#include "ui/LevelMeterComponent.h"
+#include "ui/TapeVisualizerComponent.h"
 
 namespace volante
 {
@@ -48,6 +50,8 @@ public:
     void setTempoSyncForTest (bool sync);
     void setLedDemoForTest (bool allOn);
     void setKnobShadowForTest (bool shouldBeVisible);
+    void setMeterDemoForTest (bool enabled);
+    void setTapeVisualizerForTest (bool open, bool demo);
 
     /** Test hook: force P_TYPE / P_SPEED choices (0=down, 1=mid, 2=up). */
     void setSwitchStatesForTest (int typeValue, int speedValue);
@@ -113,11 +117,14 @@ private:
     juce::TextButton warpButton { "WARP" };
     juce::TextButton advancedButton { "ADVANCED" };
     juce::TextButton helpButton { "?" };
+    juce::TextButton tapeButton { "TAPE" };
     GlyphButton settingsButton { GlyphButton::Glyph::SettingsDots };
 
     std::unique_ptr<KnobComponent> mixKnob;
     std::unique_ptr<PedalCanvas> canvas;
     std::unique_ptr<AdvancedPanel> advancedPanel;
+    std::unique_ptr<LevelMeterComponent> levelMeter;
+    std::unique_ptr<TapeVisualizerComponent> tapeVisualizer;
     std::unique_ptr<juce::TooltipWindow> tooltipWindow;
     std::unique_ptr<juce::ComponentBoundsConstrainer> resizeConstrainer;
     std::unique_ptr<juce::ResizableCornerComponent> resizeCorner;
@@ -134,6 +141,7 @@ private:
     bool debugMode = false;
     bool helpMode = false;
     bool advancedOpen = false;
+    bool tapeOpen = false;
     bool snapshotHelpDemo = false;
     double tapFlashUntilMs = 0.0;
     double lastTapMs = 0.0;

@@ -1,0 +1,435 @@
+{
+  "iteration": 4,
+  "design_size": [
+    870,
+    637
+  ],
+  "stability": {
+    "studio": {
+      "peak_dbfs": -3.79,
+      "peak_linear": 0.64633,
+      "non_finite_samples": 0,
+      "tail_rms_dbfs": -240.0,
+      "render": {
+        "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/impulse.wav",
+        "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_4/validation/iter4_stability_studio.wav",
+        "sample_rate": 48000,
+        "channels": 2,
+        "frames": 192000,
+        "duration_s": 4.0,
+        "tail_seconds": 2.0,
+        "warmup_seconds": 0.0,
+        "block_size": 512,
+        "bits": 32,
+        "bypass": false,
+        "render_ms": 2397.73,
+        "realtime_factor": 0.5994,
+        "latency_samples": 61,
+        "host_bpm": 120.0,
+        "effective_time_ms": 120.0,
+        "head_delays_ms": [
+          30,
+          60,
+          90,
+          120
+        ],
+        "peak_dbfs": -3.791,
+        "rms_dbfs": -55.641,
+        "non_finite_samples": 0,
+        "clipped_samples": 0
+      }
+    },
+    "drum": {
+      "peak_dbfs": -3.79,
+      "peak_linear": 0.64633,
+      "non_finite_samples": 0,
+      "tail_rms_dbfs": -240.0,
+      "render": {
+        "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/impulse.wav",
+        "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_4/validation/iter4_stability_drum.wav",
+        "sample_rate": 48000,
+        "channels": 2,
+        "frames": 192000,
+        "duration_s": 4.0,
+        "tail_seconds": 2.0,
+        "warmup_seconds": 0.0,
+        "block_size": 512,
+        "bits": 32,
+        "bypass": false,
+        "render_ms": 1408.475,
+        "realtime_factor": 0.3521,
+        "latency_samples": 61,
+        "host_bpm": 120.0,
+        "effective_time_ms": 120.0,
+        "head_delays_ms": [
+          30,
+          60,
+          90,
+          120
+        ],
+        "peak_dbfs": -3.791,
+        "rms_dbfs": -54.928,
+        "non_finite_samples": 0,
+        "clipped_samples": 0
+      }
+    },
+    "tape": {
+      "peak_dbfs": -3.79,
+      "peak_linear": 0.64633,
+      "non_finite_samples": 0,
+      "tail_rms_dbfs": -240.0,
+      "render": {
+        "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/impulse.wav",
+        "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_4/validation/iter4_stability_tape.wav",
+        "sample_rate": 48000,
+        "channels": 2,
+        "frames": 192000,
+        "duration_s": 4.0,
+        "tail_seconds": 2.0,
+        "warmup_seconds": 0.0,
+        "block_size": 512,
+        "bits": 32,
+        "bypass": false,
+        "render_ms": 1298.61,
+        "realtime_factor": 0.3247,
+        "latency_samples": 61,
+        "host_bpm": 120.0,
+        "effective_time_ms": 120.0,
+        "head_delays_ms": [
+          30,
+          60,
+          90,
+          120
+        ],
+        "peak_dbfs": -3.791,
+        "rms_dbfs": -55.246,
+        "non_finite_samples": 0,
+        "clipped_samples": 0
+      }
+    }
+  },
+  "rec_sweep": {
+    "peak_linear": 1.99526,
+    "peak_dbfs": 6.0
+  },
+  "clickless": {
+    "peak_dbfs": -240.0,
+    "max_delta_dbfs": -240.0
+  },
+  "smear": {
+    "warm_cloud": {
+      "peak_index": 100,
+      "peak": 0.6463329792022705,
+      "early_tail_db": -56.451353614537766,
+      "late_tail_db": -51.07238628620523
+    },
+    "timeline_smear": {
+      "peak_index": 100,
+      "peak": 0.6463329792022705,
+      "early_tail_db": -43.91836039701532,
+      "late_tail_db": -106.55820745690038
+    }
+  },
+  "sub_shimmer": {
+    "warm_cloud": {
+      "e_500": 81.50339775858998,
+      "e_1k": 13928.768003875459,
+      "ratio_db": -44.65
+    },
+    "sub_shimmer": {
+      "e_500": 8343.54731222745,
+      "e_1k": 3953.041412198728,
+      "ratio_db": 6.49
+    }
+  },
+  "azimuth": {
+    "hf_ratio": 0.717,
+    "hf_energy": {
+      "0": 14.300544270102005,
+      "10": 10.256602063141397
+    }
+  },
+  "splice_dropouts": {
+    "dip_db": -1.63
+  },
+  "ui": {
+    "shadow_on_off_diff": 1.035,
+    "meter": {
+      "max": 245,
+      "std": 30.45
+    },
+    "visualizer": {
+      "std": 18.78,
+      "max": 255
+    },
+    "toggle_flip_diff": 8.7,
+    "toggle_up_mid_diff": 21.11
+  },
+  "checks": [
+    {
+      "check": "feedback_stability_studio",
+      "pass": true,
+      "detail": {
+        "peak_dbfs": -3.79,
+        "peak_linear": 0.64633,
+        "non_finite_samples": 0,
+        "tail_rms_dbfs": -240.0,
+        "render": {
+          "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/impulse.wav",
+          "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_4/validation/iter4_stability_studio.wav",
+          "sample_rate": 48000,
+          "channels": 2,
+          "frames": 192000,
+          "duration_s": 4.0,
+          "tail_seconds": 2.0,
+          "warmup_seconds": 0.0,
+          "block_size": 512,
+          "bits": 32,
+          "bypass": false,
+          "render_ms": 2397.73,
+          "realtime_factor": 0.5994,
+          "latency_samples": 61,
+          "host_bpm": 120.0,
+          "effective_time_ms": 120.0,
+          "head_delays_ms": [
+            30,
+            60,
+            90,
+            120
+          ],
+          "peak_dbfs": -3.791,
+          "rms_dbfs": -55.641,
+          "non_finite_samples": 0,
+          "clipped_samples": 0
+        }
+      }
+    },
+    {
+      "check": "feedback_stability_drum",
+      "pass": true,
+      "detail": {
+        "peak_dbfs": -3.79,
+        "peak_linear": 0.64633,
+        "non_finite_samples": 0,
+        "tail_rms_dbfs": -240.0,
+        "render": {
+          "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/impulse.wav",
+          "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_4/validation/iter4_stability_drum.wav",
+          "sample_rate": 48000,
+          "channels": 2,
+          "frames": 192000,
+          "duration_s": 4.0,
+          "tail_seconds": 2.0,
+          "warmup_seconds": 0.0,
+          "block_size": 512,
+          "bits": 32,
+          "bypass": false,
+          "render_ms": 1408.475,
+          "realtime_factor": 0.3521,
+          "latency_samples": 61,
+          "host_bpm": 120.0,
+          "effective_time_ms": 120.0,
+          "head_delays_ms": [
+            30,
+            60,
+            90,
+            120
+          ],
+          "peak_dbfs": -3.791,
+          "rms_dbfs": -54.928,
+          "non_finite_samples": 0,
+          "clipped_samples": 0
+        }
+      }
+    },
+    {
+      "check": "feedback_stability_tape",
+      "pass": true,
+      "detail": {
+        "peak_dbfs": -3.79,
+        "peak_linear": 0.64633,
+        "non_finite_samples": 0,
+        "tail_rms_dbfs": -240.0,
+        "render": {
+          "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/impulse.wav",
+          "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_4/validation/iter4_stability_tape.wav",
+          "sample_rate": 48000,
+          "channels": 2,
+          "frames": 192000,
+          "duration_s": 4.0,
+          "tail_seconds": 2.0,
+          "warmup_seconds": 0.0,
+          "block_size": 512,
+          "bits": 32,
+          "bypass": false,
+          "render_ms": 1298.61,
+          "realtime_factor": 0.3247,
+          "latency_samples": 61,
+          "host_bpm": 120.0,
+          "effective_time_ms": 120.0,
+          "head_delays_ms": [
+            30,
+            60,
+            90,
+            120
+          ],
+          "peak_dbfs": -3.791,
+          "rms_dbfs": -55.246,
+          "non_finite_samples": 0,
+          "clipped_samples": 0
+        }
+      }
+    },
+    {
+      "check": "feedback_stability_rec_sweep",
+      "pass": true,
+      "detail": {
+        "peak_linear": 1.99526,
+        "peak_dbfs": 6.0,
+        "non_finite_samples": 0
+      }
+    },
+    {
+      "check": "clickless_topology_switch",
+      "pass": true,
+      "detail": {
+        "peak_dbfs": -240.0,
+        "max_delta_dbfs": -240.0,
+        "non_finite_samples": 0
+      }
+    },
+    {
+      "check": "timeline_smear_diffusion",
+      "pass": true,
+      "detail": {
+        "early_tail_delta_db": 12.53,
+        "metrics": {
+          "warm_cloud": {
+            "peak_index": 100,
+            "peak": 0.6463329792022705,
+            "early_tail_db": -56.451353614537766,
+            "late_tail_db": -51.07238628620523
+          },
+          "timeline_smear": {
+            "peak_index": 100,
+            "peak": 0.6463329792022705,
+            "early_tail_db": -43.91836039701532,
+            "late_tail_db": -106.55820745690038
+          }
+        }
+      }
+    },
+    {
+      "check": "dark_sub_shimmer_octave",
+      "pass": true,
+      "detail": {
+        "improvement_db": 51.14,
+        "metrics": {
+          "warm_cloud": {
+            "e_500": 81.50339775858998,
+            "e_1k": 13928.768003875459,
+            "ratio_db": -44.65
+          },
+          "sub_shimmer": {
+            "e_500": 8343.54731222745,
+            "e_1k": 3953.041412198728,
+            "ratio_db": 6.49
+          }
+        }
+      }
+    },
+    {
+      "check": "stereo_azimuth_hf_loss",
+      "pass": true,
+      "detail": {
+        "hf_ratio": 0.717,
+        "hf_energy": {
+          "0": 14.300544270102005,
+          "10": 10.256602063141397
+        }
+      }
+    },
+    {
+      "check": "tape_splice_present",
+      "pass": true,
+      "detail": {
+        "dip_db": -1.63,
+        "median_env": 0.2505952963045895
+      }
+    },
+    {
+      "check": "contact_shadow_off_by_default",
+      "pass": true,
+      "detail": {
+        "on_off_mean_abs_diff": 1.035,
+        "box": [
+          56,
+          170,
+          140,
+          212
+        ]
+      }
+    },
+    {
+      "check": "distressor_meter_present",
+      "pass": true,
+      "detail": {
+        "max": 245,
+        "std": 30.45
+      }
+    },
+    {
+      "check": "tape_visualizer_present",
+      "pass": true,
+      "detail": {
+        "std": 18.78,
+        "max": 255
+      }
+    },
+    {
+      "check": "toggle_up_is_flipped_down",
+      "pass": true,
+      "detail": {
+        "flip_diff": 8.7,
+        "up_mid_diff": 21.11
+      }
+    },
+    {
+      "check": "window_fixed",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "shadow_default_off",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "toggle_two_assets",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "mipmap_sizes",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "new_ui_sources",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    }
+  ],
+  "failures": [],
+  "pass": true
+}

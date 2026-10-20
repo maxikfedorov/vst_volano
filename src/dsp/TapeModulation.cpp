@@ -36,7 +36,25 @@ void TapeModulation::reset() noexcept
     noiseState = 0.0f;
     crinkleNoiseState = 0.0f;
     amplitudeModulation = 1.0f;
+    loopPhase = 0.0;
+    loopPeriodSeconds = 1.0;
+    spliceRemaining = 0;
+    spliceGain = 1.0f;
+    spliceVisual = 0.0f;
+    dropoutCountdown = 2.0 + 4.0 * (double) random.nextFloat();
+    dropoutRemaining = 0;
+    dropoutGain = 1.0f;
+    dropoutToneHz = 16000.0f;
     random.setSeed (0x5EED1234);
+}
+
+void TapeModulation::setTransport (float delayTimeMs, int speed) noexcept
+{
+    // The splice is tied to the virtual tape loop: four delay periods per
+    // revolution, scaled by the transport speed, with a 1.5 s floor.
+    const double speedScale = speed == 0 ? 2.0 : speed == 2 ? 0.5 : 1.0;
+    const double loopMs = juce::jmax (1500.0, 4.0 * (double) delayTimeMs * speedScale);
+    loopPeriodSeconds = juce::jlimit (0.5, 20.0, loopMs / 1000.0);
 }
 
 void TapeModulation::setParameters (float mech,
@@ -87,8 +105,64 @@ std::array<float, TapeModulation::numHeads> TapeModulation::advance() noexcept
     const float crinkleAmount = juce::jlimit (0.0f, 10.0f, crinkleValue) / 10.0f
                               * juce::jlimit (0.0f, 1.0f, mechValue / 7.0f);
     const float crinkleEvent = crinkleAmount * (0.35f + 0.65f * std::abs (crinkleNoise));
-    amplitudeModulation = juce::jlimit (0.62f, 1.18f,
-                                        1.0f - 0.16f * crinkleEvent * (0.4f + 0.6f * crinkleNoise));
+
+    // --- Tape splice: a short level dip and tiny speed chirp once per loop ---
+    if (spliceRemaining <= 0)
+    {
+        loopPhase += 1.0 / sampleRate;
+        if (loopPhase >= loopPeriodSeconds)
+        {
+            loopPhase -= loopPeriodSeconds;
+            spliceLength = juce::jmax (1, juce::roundToInt ((0.002 + 0.003 * random.nextFloat()) * sampleRate));
+            spliceRemaining = spliceLength;
+            spliceDepth = 0.10f + 0.24f * random.nextFloat();
+        }
+    }
+    else
+    {
+        --spliceRemaining;
+    }
+
+    if (spliceLength > 0 && spliceRemaining > 0)
+    {
+        const float progress = 1.0f - (float) spliceRemaining / (float) spliceLength;
+        const float window = 0.5f - 0.5f * std::cos (juce::MathConstants<float>::twoPi * progress);
+        spliceGain = 1.0f - spliceDepth * window;
+        spliceVisual = window;
+    }
+    else
+    {
+        spliceGain = 1.0f;
+        spliceVisual *= 0.92f;
+    }
+
+    // --- Random dropout: Poisson process, high frequencies go first. ---
+    if (dropoutRemaining <= 0)
+    {
+        dropoutCountdown -= 1.0 / sampleRate;
+        dropoutGain = 1.0f;
+        dropoutToneHz = 16000.0f;
+        if (dropoutCountdown <= 0.0)
+        {
+            dropoutLength = juce::jmax (1, juce::roundToInt ((0.015 + 0.020 * random.nextFloat()) * sampleRate));
+            dropoutRemaining = dropoutLength;
+            dropoutDepth = 0.20f + 0.58f * random.nextFloat(); // -2 .. -8 dB
+            dropoutCountdown = -std::log (juce::jmax (0.01f, random.nextFloat())) / 0.12;
+            dropoutCountdown = juce::jlimit (2.0, 18.0, dropoutCountdown);
+        }
+    }
+    else
+    {
+        --dropoutRemaining;
+        const float progress = 1.0f - (float) dropoutRemaining / (float) dropoutLength;
+        const float window = 0.5f - 0.5f * std::cos (juce::MathConstants<float>::twoPi * progress);
+        dropoutGain = 1.0f - dropoutDepth * window;
+        dropoutToneHz = 16000.0f + (3000.0f - 16000.0f) * window;
+    }
+
+    amplitudeModulation = juce::jlimit (0.12f, 1.18f,
+                                         (1.0f - 0.16f * crinkleEvent * (0.4f + 0.6f * crinkleNoise))
+                                         * spliceGain * dropoutGain);
 
     std::array<float, numHeads> offsets {};
 

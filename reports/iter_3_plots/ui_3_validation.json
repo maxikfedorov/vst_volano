@@ -6,15 +6,15 @@
   ],
   "spectral": {
     "100hz_studio": {
-      "fundamental_db": 78.9,
-      "h2_db": 42.08,
-      "h3_db": 52.88,
-      "h4_db": 25.29,
-      "fizz_gt_7k_db": -107.05,
-      "low_even_over_fizz_db": 185.95,
-      "even_over_odd_2f_3f_db": -10.8,
+      "fundamental_db": 79.05,
+      "h2_db": 42.96,
+      "h3_db": 53.07,
+      "h4_db": 29.37,
+      "fizz_gt_7k_db": -88.07,
+      "low_even_over_fizz_db": 167.12,
+      "even_over_odd_2f_3f_db": -10.1,
       "naive_low_even_over_fizz_db": 105.44,
-      "zero_fizz_improvement_db": 80.51,
+      "zero_fizz_improvement_db": 61.68,
       "render": {
         "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/sine_100hz.wav",
         "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_3/validation/iter3_sine_100hz_studio.wav",
@@ -27,27 +27,33 @@
         "block_size": 512,
         "bits": 32,
         "bypass": false,
-        "render_ms": 358.001,
-        "realtime_factor": 0.1193,
+        "render_ms": 343.945,
+        "realtime_factor": 0.1146,
         "latency_samples": 61,
         "host_bpm": 120.0,
         "effective_time_ms": 100.0,
-        "peak_dbfs": -8.852,
-        "rms_dbfs": -13.471,
+        "head_delays_ms": [
+          25,
+          50,
+          75,
+          100
+        ],
+        "peak_dbfs": -9.5,
+        "rms_dbfs": -13.337,
         "non_finite_samples": 0,
         "clipped_samples": 0
       }
     },
     "100hz_drum": {
-      "fundamental_db": 78.11,
-      "h2_db": 69.76,
-      "h3_db": 60.08,
-      "h4_db": 46.69,
-      "fizz_gt_7k_db": -107.07,
-      "low_even_over_fizz_db": 185.77,
-      "even_over_odd_2f_3f_db": 9.68,
+      "fundamental_db": 78.25,
+      "h2_db": 69.89,
+      "h3_db": 60.16,
+      "h4_db": 46.92,
+      "fizz_gt_7k_db": -82.4,
+      "low_even_over_fizz_db": 161.24,
+      "even_over_odd_2f_3f_db": 9.73,
       "naive_low_even_over_fizz_db": 105.06,
-      "zero_fizz_improvement_db": 80.71,
+      "zero_fizz_improvement_db": 56.18,
       "render": {
         "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/sine_100hz.wav",
         "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_3/validation/iter3_sine_100hz_drum.wav",
@@ -60,27 +66,33 @@
         "block_size": 512,
         "bits": 32,
         "bypass": false,
-        "render_ms": 294.921,
-        "realtime_factor": 0.0983,
+        "render_ms": 291.185,
+        "realtime_factor": 0.0971,
         "latency_samples": 61,
         "host_bpm": 120.0,
         "effective_time_ms": 100.0,
-        "peak_dbfs": -8.712,
-        "rms_dbfs": -13.602,
+        "head_delays_ms": [
+          25,
+          50,
+          75,
+          100
+        ],
+        "peak_dbfs": -8.099,
+        "rms_dbfs": -13.462,
         "non_finite_samples": 0,
         "clipped_samples": 0
       }
     },
     "100hz_tape": {
-      "fundamental_db": 80.54,
-      "h2_db": 65.11,
-      "h3_db": 54.98,
-      "h4_db": 53.05,
-      "fizz_gt_7k_db": -100.09,
-      "low_even_over_fizz_db": 180.76,
-      "even_over_odd_2f_3f_db": 10.13,
+      "fundamental_db": 80.68,
+      "h2_db": 65.22,
+      "h3_db": 55.16,
+      "h4_db": 53.22,
+      "fizz_gt_7k_db": -81.83,
+      "low_even_over_fizz_db": 162.65,
+      "even_over_odd_2f_3f_db": 10.07,
       "naive_low_even_over_fizz_db": 106.04,
-      "zero_fizz_improvement_db": 74.72,
+      "zero_fizz_improvement_db": 56.61,
       "render": {
         "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/sine_100hz.wav",
         "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_3/validation/iter3_sine_100hz_tape.wav",
@@ -93,27 +105,33 @@
         "block_size": 512,
         "bits": 32,
         "bypass": false,
-        "render_ms": 263.053,
-        "realtime_factor": 0.0877,
+        "render_ms": 261.929,
+        "realtime_factor": 0.0873,
         "latency_samples": 61,
         "host_bpm": 120.0,
         "effective_time_ms": 100.0,
-        "peak_dbfs": -8.529,
-        "rms_dbfs": -11.699,
+        "head_delays_ms": [
+          25,
+          50,
+          75,
+          100
+        ],
+        "peak_dbfs": -8.25,
+        "rms_dbfs": -11.571,
         "non_finite_samples": 0,
         "clipped_samples": 0
       }
     },
     "1khz_studio": {
-      "fundamental_db": 79.78,
-      "h2_db": 65.39,
-      "h3_db": 63.69,
-      "h4_db": 57.72,
-      "fizz_gt_7k_db": -9.82,
-      "low_even_over_fizz_db": 89.78,
-      "even_over_odd_2f_3f_db": 1.7,
+      "fundamental_db": 79.88,
+      "h2_db": 65.52,
+      "h3_db": 63.8,
+      "h4_db": 57.81,
+      "fizz_gt_7k_db": -9.5,
+      "low_even_over_fizz_db": 89.57,
+      "even_over_odd_2f_3f_db": 1.71,
       "naive_low_even_over_fizz_db": 75.2,
-      "zero_fizz_improvement_db": 14.58,
+      "zero_fizz_improvement_db": 14.37,
       "render": {
         "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/sine_1khz.wav",
         "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_3/validation/iter3_sine_1khz_studio.wav",
@@ -126,27 +144,33 @@
         "block_size": 512,
         "bits": 32,
         "bypass": false,
-        "render_ms": 345.015,
-        "realtime_factor": 0.115,
+        "render_ms": 333.98,
+        "realtime_factor": 0.1113,
         "latency_samples": 61,
         "host_bpm": 120.0,
         "effective_time_ms": 100.0,
-        "peak_dbfs": -9.104,
-        "rms_dbfs": -12.327,
+        "head_delays_ms": [
+          25,
+          50,
+          75,
+          100
+        ],
+        "peak_dbfs": -8.029,
+        "rms_dbfs": -12.186,
         "non_finite_samples": 0,
         "clipped_samples": 0
       }
     },
     "1khz_drum": {
-      "fundamental_db": 78.87,
-      "h2_db": 70.81,
-      "h3_db": 50.58,
-      "h4_db": 59.91,
-      "fizz_gt_7k_db": -8.41,
-      "low_even_over_fizz_db": 87.96,
-      "even_over_odd_2f_3f_db": 20.23,
+      "fundamental_db": 78.98,
+      "h2_db": 70.93,
+      "h3_db": 50.69,
+      "h4_db": 60.02,
+      "fizz_gt_7k_db": -8.13,
+      "low_even_over_fizz_db": 87.79,
+      "even_over_odd_2f_3f_db": 20.25,
       "naive_low_even_over_fizz_db": 74.49,
-      "zero_fizz_improvement_db": 13.47,
+      "zero_fizz_improvement_db": 13.3,
       "render": {
         "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/sine_1khz.wav",
         "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_3/validation/iter3_sine_1khz_drum.wav",
@@ -159,27 +183,33 @@
         "block_size": 512,
         "bits": 32,
         "bypass": false,
-        "render_ms": 295.408,
-        "realtime_factor": 0.0985,
+        "render_ms": 297.253,
+        "realtime_factor": 0.0991,
         "latency_samples": 61,
         "host_bpm": 120.0,
         "effective_time_ms": 100.0,
-        "peak_dbfs": -8.92,
-        "rms_dbfs": -12.798,
+        "head_delays_ms": [
+          25,
+          50,
+          75,
+          100
+        ],
+        "peak_dbfs": -5.315,
+        "rms_dbfs": -12.639,
         "non_finite_samples": 0,
         "clipped_samples": 0
       }
     },
     "1khz_tape": {
-      "fundamental_db": 79.63,
-      "h2_db": 68.89,
-      "h3_db": 49.3,
-      "h4_db": 54.6,
-      "fizz_gt_7k_db": -21.08,
-      "low_even_over_fizz_db": 101.08,
-      "even_over_odd_2f_3f_db": 19.59,
+      "fundamental_db": 79.74,
+      "h2_db": 69.01,
+      "h3_db": 49.38,
+      "h4_db": 54.71,
+      "fizz_gt_7k_db": -20.55,
+      "low_even_over_fizz_db": 100.65,
+      "even_over_odd_2f_3f_db": 19.63,
       "naive_low_even_over_fizz_db": 76.3,
-      "zero_fizz_improvement_db": 24.78,
+      "zero_fizz_improvement_db": 24.35,
       "render": {
         "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/sine_1khz.wav",
         "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_3/validation/iter3_sine_1khz_tape.wav",
@@ -192,13 +222,19 @@
         "block_size": 512,
         "bits": 32,
         "bypass": false,
-        "render_ms": 270.372,
-        "realtime_factor": 0.0901,
+        "render_ms": 283.684,
+        "realtime_factor": 0.0946,
         "latency_samples": 61,
         "host_bpm": 120.0,
         "effective_time_ms": 100.0,
-        "peak_dbfs": -8.717,
-        "rms_dbfs": -12.335,
+        "head_delays_ms": [
+          25,
+          50,
+          75,
+          100
+        ],
+        "peak_dbfs": -6.601,
+        "rms_dbfs": -12.194,
         "non_finite_samples": 0,
         "clipped_samples": 0
       }
@@ -206,15 +242,15 @@
   },
   "loudness": {
     "3": -14.83,
-    "peak_3": -9.937,
-    "10": -12.54,
-    "peak_10": -8.212,
-    "delta_3_to_10_db": 2.29
+    "peak_3": -7.873,
+    "10": -12.33,
+    "peak_10": -7.923,
+    "delta_3_to_10_db": 2.5
   },
   "hysteresis": {
-    "tape_area_rec2": 0.020576,
-    "tape_area_rec7": 0.002428,
-    "zero_crossing_split": 0.044179,
+    "tape_area_rec2": 0.018994,
+    "tape_area_rec7": 0.001423,
+    "zero_crossing_split": 0.044542,
     "linear_area": 0.0,
     "plot": "reports/iter_3_plots/hysteresis_loops.png"
   },
@@ -297,29 +333,29 @@
   },
   "musical_renders": {
     "iter3_guitar_tape_hysteresis.wav": {
-      "peak_dbfs": -7.521,
-      "rms_dbfs": -26.08,
+      "peak_dbfs": -7.752,
+      "rms_dbfs": -26.283,
       "non_finite_samples": 0,
       "clipped_samples": 0,
       "latency_samples": 61
     },
     "iter3_guitar_moog_fat_drum.wav": {
-      "peak_dbfs": -8.253,
-      "rms_dbfs": -26.734,
+      "peak_dbfs": -8.211,
+      "rms_dbfs": -26.778,
       "non_finite_samples": 0,
       "clipped_samples": 0,
       "latency_samples": 61
     },
     "iter3_guitar_thall_tight_studio.wav": {
-      "peak_dbfs": -7.18,
-      "rms_dbfs": -22.979,
+      "peak_dbfs": -7.097,
+      "rms_dbfs": -24.317,
       "non_finite_samples": 0,
       "clipped_samples": 0,
       "latency_samples": 61
     },
     "iter3_guitar_time_warp_enhanced.wav": {
-      "peak_dbfs": -7.37,
-      "rms_dbfs": -26.059,
+      "peak_dbfs": -7.542,
+      "rms_dbfs": -26.207,
       "non_finite_samples": 0,
       "clipped_samples": 0,
       "latency_samples": 61
@@ -330,8 +366,8 @@
       "check": "zero_fizz_100hz_studio",
       "pass": true,
       "detail": {
-        "improvement_db": 80.51,
-        "ours_db": 185.95,
+        "improvement_db": 61.68,
+        "ours_db": 167.12,
         "naive_db": 105.44
       }
     },
@@ -339,8 +375,8 @@
       "check": "zero_fizz_100hz_drum",
       "pass": true,
       "detail": {
-        "improvement_db": 80.71,
-        "ours_db": 185.77,
+        "improvement_db": 56.18,
+        "ours_db": 161.24,
         "naive_db": 105.06
       }
     },
@@ -348,8 +384,8 @@
       "check": "zero_fizz_100hz_tape",
       "pass": true,
       "detail": {
-        "improvement_db": 74.72,
-        "ours_db": 180.76,
+        "improvement_db": 56.61,
+        "ours_db": 162.65,
         "naive_db": 106.04
       }
     },
@@ -357,8 +393,8 @@
       "check": "zero_fizz_1khz_studio",
       "pass": true,
       "detail": {
-        "improvement_db": 14.58,
-        "ours_db": 89.78,
+        "improvement_db": 14.37,
+        "ours_db": 89.57,
         "naive_db": 75.2
       }
     },
@@ -366,8 +402,8 @@
       "check": "zero_fizz_1khz_drum",
       "pass": true,
       "detail": {
-        "improvement_db": 13.47,
-        "ours_db": 87.96,
+        "improvement_db": 13.3,
+        "ours_db": 87.79,
         "naive_db": 74.49
       }
     },
@@ -375,8 +411,8 @@
       "check": "zero_fizz_1khz_tape",
       "pass": true,
       "detail": {
-        "improvement_db": 24.78,
-        "ours_db": 101.08,
+        "improvement_db": 24.35,
+        "ours_db": 100.65,
         "naive_db": 76.3
       }
     },
@@ -384,18 +420,18 @@
       "check": "even_harmonics_100hz_drum",
       "pass": true,
       "detail": {
-        "h2_db": 69.76,
-        "h3_db": 60.08,
-        "h4_db": 46.69
+        "h2_db": 69.89,
+        "h3_db": 60.16,
+        "h4_db": 46.92
       }
     },
     {
       "check": "even_harmonics_100hz_tape",
       "pass": true,
       "detail": {
-        "h2_db": 65.11,
-        "h3_db": 54.98,
-        "h4_db": 53.05
+        "h2_db": 65.22,
+        "h3_db": 55.16,
+        "h4_db": 53.22
       }
     },
     {
@@ -403,27 +439,27 @@
       "pass": true,
       "detail": {
         "3": -14.83,
-        "peak_3": -9.937,
-        "10": -12.54,
-        "peak_10": -8.212,
-        "delta_3_to_10_db": 2.29
+        "peak_3": -7.873,
+        "10": -12.33,
+        "peak_10": -7.923,
+        "delta_3_to_10_db": 2.5
       }
     },
     {
       "check": "hysteresis_loop_open",
       "pass": true,
       "detail": {
-        "tape_area_rec2": 0.02058,
-        "tape_area_rec7": 0.00243,
-        "zero_crossing_split": 0.04418
+        "tape_area_rec2": 0.01899,
+        "tape_area_rec7": 0.00142,
+        "zero_crossing_split": 0.04454
       }
     },
     {
       "check": "hysteresis_not_linear",
       "pass": true,
       "detail": {
-        "tape_area_rec2": 0.02058,
-        "tape_area_rec7": 0.00243,
+        "tape_area_rec2": 0.01899,
+        "tape_area_rec7": 0.00142,
         "linear_area": 0.0
       }
     },
@@ -431,8 +467,8 @@
       "check": "musical_iter3_guitar_tape_hysteresis.wav",
       "pass": true,
       "detail": {
-        "peak_dbfs": -7.521,
-        "rms_dbfs": -26.08,
+        "peak_dbfs": -7.752,
+        "rms_dbfs": -26.283,
         "non_finite_samples": 0,
         "clipped_samples": 0,
         "latency_samples": 61
@@ -442,8 +478,8 @@
       "check": "musical_iter3_guitar_moog_fat_drum.wav",
       "pass": true,
       "detail": {
-        "peak_dbfs": -8.253,
-        "rms_dbfs": -26.734,
+        "peak_dbfs": -8.211,
+        "rms_dbfs": -26.778,
         "non_finite_samples": 0,
         "clipped_samples": 0,
         "latency_samples": 61
@@ -453,8 +489,8 @@
       "check": "musical_iter3_guitar_thall_tight_studio.wav",
       "pass": true,
       "detail": {
-        "peak_dbfs": -7.18,
-        "rms_dbfs": -22.979,
+        "peak_dbfs": -7.097,
+        "rms_dbfs": -24.317,
         "non_finite_samples": 0,
         "clipped_samples": 0,
         "latency_samples": 61
@@ -464,8 +500,8 @@
       "check": "musical_iter3_guitar_time_warp_enhanced.wav",
       "pass": true,
       "detail": {
-        "peak_dbfs": -7.37,
-        "rms_dbfs": -26.059,
+        "peak_dbfs": -7.542,
+        "rms_dbfs": -26.207,
         "non_finite_samples": 0,
         "clipped_samples": 0,
         "latency_samples": 61

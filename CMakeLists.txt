@@ -14,6 +14,7 @@ add_library(volante_dsp STATIC
     src/dsp/HeadMatrix.cpp
     src/dsp/TapeModulation.cpp
     src/dsp/LoopFilters.cpp
+    src/dsp/EnergyGuard.cpp
     src/dsp/SaturationModule.cpp
     src/dsp/MultiHeadDelayLine.cpp
     src/dsp/SpaceModule.cpp
@@ -58,6 +59,7 @@ add_library(volante_ui STATIC
     src/processor/VolanteAudioProcessor.cpp
     src/processor/ParameterLayout.cpp
     src/ui/PedalLookAndFeel.cpp
+    src/ui/SpriteMipCache.cpp
     src/ui/LayoutManager.cpp
     src/ui/KnobComponent.cpp
     src/ui/ToggleComponent.cpp
@@ -65,6 +67,8 @@ add_library(volante_ui STATIC
     src/ui/FootswitchComponent.cpp
     src/ui/LedComponent.cpp
     src/ui/GlyphButton.cpp
+    src/ui/LevelMeterComponent.cpp
+    src/ui/TapeVisualizerComponent.cpp
     src/ui/MusicNoteComponent.cpp
     src/ui/TimeWarpComponent.cpp
     src/ui/AdvancedPanel.cpp

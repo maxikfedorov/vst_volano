@@ -19,6 +19,27 @@ int indexForFactor (int factor) noexcept
 }
 
 constexpr float dcCeiling = 0.944060876f; // -0.5 dBFS
+
+float driveFor (float rec, int type) noexcept
+{
+    const float typeDrive = type == 1 ? 1.25f : type == 2 ? 1.10f : 1.0f;
+    return std::pow (10.0f, juce::jlimit (0.0f, 10.0f, rec) * 1.8f / 20.0f) * typeDrive;
+}
+
+float biasFor (float rec, float asym, int type) noexcept
+{
+    const float baseBias = type == 1 ? 0.42f + 0.30f * asym
+                         : type == 2 ? 0.28f + 0.10f * asym
+                                     : 0.16f + 0.16f * asym;
+    const float recScale = juce::jlimit (0.35f, 1.0f, rec / 2.0f);
+    return juce::jlimit (0.0f, 0.80f, baseBias * recScale);
+}
+
+float oldMakeupFor (float rec, float drive) noexcept
+{
+    const float driveLift = std::pow (juce::jmax (0.10f, rec) / 3.0f, -0.17f);
+    return std::pow (juce::jmax (1.0f, drive), -0.08f) * 0.80f * driveLift;
+}
 } // namespace
 
 void SaturationModule::prepare (const ProcessContext& context)
@@ -47,26 +68,54 @@ void SaturationModule::prepare (const ProcessContext& context)
         oversamplers[(size_t) index] = std::move (os);
     }
 
+    for (auto& slot : topologySlots)
+        prepareSlot (slot, ctx);
+
+    topologySlots[0].type = 0;
+    topologySlots[1].type = 0;
+    activeSlot = 0;
+    incomingSlot = -1;
+    warmupRemaining = 0;
+    fadeRemaining = 0;
+    fadeLength = 1;
+    lastWetMakeup = 1.0f;
+    lastEffectiveType = 0;
+
+    recSmoothed.reset (ctx.sampleRate, 0.03);
+    recSmoothed.setCurrentAndTargetValue (3.0f);
+    lastSmoothedRate = ctx.sampleRate;
+    prepared = true;
+}
+
+void SaturationModule::prepareSlot (TopologySlot& slot, const ProcessContext& context)
+{
+    juce::ignoreUnused (context);
+    slot.prepared = true;
+    resetSlot (slot);
+}
+
+void SaturationModule::resetSlot (TopologySlot& slot)
+{
     for (int ch = 0; ch < maxChannels; ++ch)
     {
-        preHighPass[(size_t) ch].reset();
-        preMidPush[(size_t) ch].reset();
-        postBump[(size_t) ch].reset();
-        studioLow1[(size_t) ch].reset();
-        studioLow2[(size_t) ch].reset();
-        studioHigh1[(size_t) ch].reset();
-        studioHigh2[(size_t) ch].reset();
+        slot.preHighPass[(size_t) ch].reset();
+        slot.preMidPush[(size_t) ch].reset();
+        slot.postBump[(size_t) ch].reset();
+        slot.studioLow1[(size_t) ch].reset();
+        slot.studioLow2[(size_t) ch].reset();
+        slot.studioHigh1[(size_t) ch].reset();
+        slot.studioHigh2[(size_t) ch].reset();
     }
 
-    channels.fill ({});
-    cachedRate = -1.0f;
-    cachedPreTightHz = -1.0f;
-    cachedMidGainDb = -999.0f;
-    cachedBumpDb = -999.0f;
-    cachedBumpHz = -1.0f;
-    cachedLadderHz = -1.0f;
-    cachedType = -1;
-    prepared = true;
+    slot.channels.fill ({});
+    slot.cachedRate = -1.0f;
+    slot.cachedPreTightHz = -1.0f;
+    slot.cachedMidGainDb = -999.0f;
+    slot.cachedBumpDb = -999.0f;
+    slot.cachedBumpHz = -1.0f;
+    slot.cachedLadderHz = -1.0f;
+    slot.cachedType = -1.0f;
+    slot.primed = false;
 }
 
 void SaturationModule::reset()
@@ -75,18 +124,13 @@ void SaturationModule::reset()
         if (os != nullptr)
             os->reset();
 
-    for (int ch = 0; ch < maxChannels; ++ch)
-    {
-        preHighPass[(size_t) ch].reset();
-        preMidPush[(size_t) ch].reset();
-        postBump[(size_t) ch].reset();
-        studioLow1[(size_t) ch].reset();
-        studioLow2[(size_t) ch].reset();
-        studioHigh1[(size_t) ch].reset();
-        studioHigh2[(size_t) ch].reset();
-    }
+    for (auto& slot : topologySlots)
+        resetSlot (slot);
 
-    channels.fill ({});
+    incomingSlot = -1;
+    warmupRemaining = 0;
+    fadeRemaining = 0;
+    lastWetMakeup = 1.0f;
 }
 
 void SaturationModule::setOversamplingFactor (int factor)
@@ -113,20 +157,17 @@ float SaturationModule::langevin (float x) noexcept
     return coth - 1.0f / x;
 }
 
-void SaturationModule::updateFilters (const SatParams& params, double rate)
+void SaturationModule::updateFilters (TopologySlot& slot, const SatParams& params, double rate)
 {
     const float sr = (float) juce::jmax (8000.0, rate);
-    const int effectiveType = (params.topology == 0 && params.type != 0)
-                                ? params.type
-                                : juce::jlimit (0, 2, params.topology);
+    const int effectiveType = juce::jlimit (0, 2, slot.type);
+    const float rec = juce::jlimit (0.0f, 10.0f, params.recLevel);
 
-    // Tight low cut before the nonlinearity: 85..130 Hz, 12 dB/oct.
     float preHz = params.preTightHz;
     if (effectiveType == 1) preHz += 6.0f;
     if (effectiveType == 2) preHz -= 5.0f;
     preHz = juce::jlimit (85.0f, 130.0f, preHz);
 
-    // Musical mid push: 450..850 Hz, +2..+4 dB.
     const float midHz = effectiveType == 2 ? 760.0f
                       : effectiveType == 1 ? 620.0f
                                            : 700.0f;
@@ -134,8 +175,6 @@ void SaturationModule::updateFilters (const SatParams& params, double rate)
                                       2.0f + 0.9f * juce::jlimit (0.0f, 1.0f, params.asym)
                                       + (effectiveType == 1 ? 0.8f : effectiveType == 2 ? 0.3f : 0.5f));
 
-    // Post-drive sub-harmonic / head bump, scaled by drive and ADV_POST_BUMP.
-    const float rec = juce::jlimit (0.0f, 10.0f, params.recLevel);
     const float bumpHz = effectiveType == 2 ? 78.0f
                        : effectiveType == 1 ? 70.0f
                                             : 74.0f;
@@ -144,7 +183,6 @@ void SaturationModule::updateFilters (const SatParams& params, double rate)
                                        + 0.35f * juce::jlimit (0.0f, 12.0f, params.postBumpDb)
                                        + (effectiveType == 2 ? 0.8f : 0.0f));
 
-    // Moog-style ladder cutoff collapses with drive: 4.5..9.5 kHz.
     const float fizz = juce::jlimit (3000.0f, 16000.0f, params.fizzHz);
     float ladderHz = fizz * (1.0f - 0.045f * rec);
     if (effectiveType == 2) ladderHz *= 0.55f;
@@ -154,52 +192,69 @@ void SaturationModule::updateFilters (const SatParams& params, double rate)
 
     const float resonance = effectiveType == 1 ? 0.16f + 0.018f * rec
                                                : 0.12f + 0.012f * rec;
-    ladderFeedback = juce::jlimit (0.08f, 0.34f, resonance);
+    slot.ladderFeedback = juce::jlimit (0.08f, 0.34f, resonance);
     const float g = std::tan (juce::MathConstants<float>::pi * ladderHz / sr);
-    ladderG = g / (1.0f + g);
+    slot.ladderG = g / (1.0f + g);
 
-    dcCoeff = (float) std::exp (-2.0 * juce::MathConstants<double>::pi * 10.0
-                                / juce::jmax (1.0, (double) sr));
+    slot.dcCoeff = (float) std::exp (-2.0 * juce::MathConstants<double>::pi * 10.0
+                                     / juce::jmax (1.0, (double) sr));
 
     const float attackMs = 4.0f;
     const float releaseMs = 120.0f;
-    compAttackCoeff = (float) (1.0 - std::exp (-1.0 / (0.001 * attackMs * sr)));
-    compReleaseCoeff = (float) (1.0 - std::exp (-1.0 / (0.001 * releaseMs * sr)));
+    slot.compAttackCoeff = (float) (1.0 - std::exp (-1.0 / (0.001 * attackMs * sr)));
+    slot.compReleaseCoeff = (float) (1.0 - std::exp (-1.0 / (0.001 * releaseMs * sr)));
 
-    const bool rateOrTypeChanged = std::abs (sr - cachedRate) > 0.5f
-                                || effectiveType != cachedType;
+    // Loop-safe normalisation. It is deliberately conservative: the shaper's
+    // worst-case slope is bounded by drive*2 and the two tone EQs can add their
+    // full small-signal gain. Dividing the internal signal by this bound makes
+    // sup|N'(x)| strictly <= 1; the musical makeup is returned separately and
+    // applied after the feedback tap.
+    const float drive = driveFor (rec, effectiveType);
+    const float midGain = juce::Decibels::decibelsToGain (midDb);
+    const float bumpGain = juce::Decibels::decibelsToGain (bumpDb);
+    const float ladderDc = 1.0f + 0.80f * slot.ladderFeedback;
+    const float gainBound = juce::jmax (1.0f, drive * 1.25f * midGain * bumpGain * ladderDc);
+    slot.loopNorm = 1.0f / gainBound;
+    slot.oldMakeup = oldMakeupFor (rec, drive);
+    // Output-only density law: the loop stays dissipative, while the wet tap
+    // still gets the musical "more drive = more body" lift.
+    const float density = std::pow (juce::jmax (0.10f, rec) / 3.0f, 0.02f);
+    slot.wetMakeup = juce::jlimit (0.05f, 4000.0f, density / slot.loopNorm);
 
-    if (rateOrTypeChanged || std::abs (preHz - cachedPreTightHz) > 0.01f)
+    const bool rateOrTypeChanged = std::abs (sr - slot.cachedRate) > 0.5f
+                                || (int) effectiveType != (int) slot.cachedType;
+
+    if (rateOrTypeChanged || std::abs (preHz - slot.cachedPreTightHz) > 0.01f)
     {
         const auto coeffs = juce::dsp::IIR::Coefficients<float>::makeHighPass (sr, preHz, 0.707f);
         for (int ch = 0; ch < maxChannels; ++ch)
-            preHighPass[(size_t) ch].coefficients = coeffs;
-        cachedPreTightHz = preHz;
+            slot.preHighPass[(size_t) ch].coefficients = coeffs;
+        slot.cachedPreTightHz = preHz;
     }
 
-    if (rateOrTypeChanged || std::abs (midDb - cachedMidGainDb) > 0.001f)
+    if (rateOrTypeChanged || std::abs (midDb - slot.cachedMidGainDb) > 0.001f)
     {
         const auto coeffs = juce::dsp::IIR::Coefficients<float>::makePeakFilter (
             sr, midHz, 0.85f, juce::Decibels::decibelsToGain (midDb));
         for (int ch = 0; ch < maxChannels; ++ch)
-            preMidPush[(size_t) ch].coefficients = coeffs;
-        cachedMidGainDb = midDb;
+            slot.preMidPush[(size_t) ch].coefficients = coeffs;
+        slot.cachedMidGainDb = midDb;
     }
 
-    if (rateOrTypeChanged || std::abs (bumpDb - cachedBumpDb) > 0.001f
-        || std::abs (bumpHz - cachedBumpHz) > 0.01f)
+    if (rateOrTypeChanged || std::abs (bumpDb - slot.cachedBumpDb) > 0.001f
+        || std::abs (bumpHz - slot.cachedBumpHz) > 0.01f)
     {
         const auto coeffs = juce::dsp::IIR::Coefficients<float>::makePeakFilter (
             sr, bumpHz, 1.05f, juce::Decibels::decibelsToGain (bumpDb));
         for (int ch = 0; ch < maxChannels; ++ch)
-            postBump[(size_t) ch].coefficients = coeffs;
-        cachedBumpDb = bumpDb;
-        cachedBumpHz = bumpHz;
+            slot.postBump[(size_t) ch].coefficients = coeffs;
+        slot.cachedBumpDb = bumpDb;
+        slot.cachedBumpHz = bumpHz;
     }
 
-    if (rateOrTypeChanged || std::abs (ladderHz - cachedLadderHz) > 0.01f)
+    if (rateOrTypeChanged || std::abs (ladderHz - slot.cachedLadderHz) > 0.01f)
     {
-        const float crossover = 160.0f;
+        constexpr float crossover = 160.0f;
         const auto lowCoeffs = juce::dsp::IIR::Coefficients<float>::makeLowPass (
             sr, crossover, 0.707f);
         const auto highCoeffs = juce::dsp::IIR::Coefficients<float>::makeHighPass (
@@ -207,25 +262,21 @@ void SaturationModule::updateFilters (const SatParams& params, double rate)
 
         for (int ch = 0; ch < maxChannels; ++ch)
         {
-            studioLow1[(size_t) ch].coefficients = lowCoeffs;
-            studioLow2[(size_t) ch].coefficients = lowCoeffs;
-            studioHigh1[(size_t) ch].coefficients = highCoeffs;
-            studioHigh2[(size_t) ch].coefficients = highCoeffs;
+            slot.studioLow1[(size_t) ch].coefficients = lowCoeffs;
+            slot.studioLow2[(size_t) ch].coefficients = lowCoeffs;
+            slot.studioHigh1[(size_t) ch].coefficients = highCoeffs;
+            slot.studioHigh2[(size_t) ch].coefficients = highCoeffs;
         }
 
-        cachedLadderHz = ladderHz;
+        slot.cachedLadderHz = ladderHz;
     }
 
-    cachedRate = sr;
-    cachedType = effectiveType;
+    slot.cachedRate = sr;
+    slot.cachedType = (float) effectiveType;
 }
 
 float SaturationModule::shapeTape (float x, float drive, float bias, ChannelState& state) noexcept
 {
-    // Jiles-Atherton style magnetic domain model. Man is the anhysteretic
-    // Langevin curve; Mirr follows it with a direction-dependent lag, which is
-    // exactly what produces the visible B/H hysteresis loop and the soft
-    // de-spiking of pick attacks.
     constexpr float a = 0.55f;
     constexpr float alpha = 0.42f;
     constexpr float k = 0.16f;
@@ -236,8 +287,6 @@ float SaturationModule::shapeTape (float x, float drive, float bias, ChannelStat
 
     if (! state.jaInitialised)
     {
-        // Cold start: begin on the anhysteretic curve instead of jumping from
-        // zero, so the first audio sample cannot produce a switching click.
         state.jaMagnetisation = Man;
         state.jaPreviousH = H;
         state.jaInitialised = true;
@@ -269,7 +318,6 @@ float SaturationModule::shapeTape (float x, float drive, float bias, ChannelStat
 
 float SaturationModule::shapeDrum (float x, float drive, float bias, float asym) noexcept
 {
-    // Two-stage asymmetric tube / diode cascade with strong even harmonics.
     const float gain1 = drive * 0.80f;
     const float t1 = std::tanh (bias);
     const float norm1 = juce::jmax (0.35f, 1.0f - t1 * t1);
@@ -284,137 +332,70 @@ float SaturationModule::shapeDrum (float x, float drive, float bias, float asym)
     return y2 * 0.82f;
 }
 
-float SaturationModule::processLadder (float x, ChannelState& state) noexcept
+float SaturationModule::processLadder (float x, TopologySlot& slot, ChannelState& state) noexcept
 {
-    // Stilson/Smith style 4-pole ladder with a soft feedback path.
-    float input = std::tanh (x - ladderFeedback * state.ladder[3]);
+    float input = std::tanh (x - slot.ladderFeedback * state.ladder[3]);
 
     for (int pole = 0; pole < 4; ++pole)
     {
         auto& z = state.ladder[(size_t) pole];
-        const float v = (input - z) * ladderG;
+        const float v = (input - z) * slot.ladderG;
         const float out = v + z;
         z = out + v;
         input = out;
     }
 
-    // Resonant ladders lose low-end as feedback rises. Compensate the DC
-    // loss so the sub-bump stays monolithic instead of thinning out.
-    return input * (1.0f + 0.80f * ladderFeedback);
+    return input * (1.0f + 0.80f * slot.ladderFeedback);
 }
 
-void SaturationModule::processShaper (juce::dsp::AudioBlock<float>& block,
-                                      const SatParams& params,
-                                      double oversampledRate)
+void SaturationModule::startTransition (int newType, double oversampledRate, const SatParams& params)
 {
-    const int channelsToProcess = juce::jmin ((int) block.getNumChannels(), maxChannels);
-    const int numSamples = (int) block.getNumSamples();
+    const int next = 1 - activeSlot;
+    auto& slot = topologySlots[(size_t) next];
+    resetSlot (slot);
+    slot.type = newType;
+    updateFilters (slot, params, oversampledRate);
+    incomingSlot = next;
+    warmupRemaining = juce::jmax (1, juce::roundToInt (0.020 * oversampledRate));
+    fadeLength = juce::jmax (1, juce::roundToInt (0.020 * oversampledRate));
+    fadeRemaining = fadeLength;
+}
 
-    updateFilters (params, oversampledRate);
-
-    const int effectiveType = (params.topology == 0 && params.type != 0)
-                                ? params.type
-                                : juce::jlimit (0, 2, params.topology);
-
+void SaturationModule::primeSlotDc (TopologySlot& slot, const SatParams& params)
+{
     const float rec = juce::jlimit (0.0f, 10.0f, params.recLevel);
     const float asym = juce::jlimit (0.0f, 1.0f, params.asym);
+    const float drive = driveFor (rec, slot.type);
+    const float bias = biasFor (rec, asym, slot.type);
 
-    float typeDrive = 1.0f;
-    float baseBias = 0.16f + 0.16f * asym;
-    if (effectiveType == 1)
+    for (int ch = 0; ch < maxChannels; ++ch)
     {
-        typeDrive = 1.25f;
-        baseBias = 0.42f + 0.30f * asym;
-    }
-    else if (effectiveType == 2)
-    {
-        typeDrive = 1.10f;
-        baseBias = 0.28f + 0.10f * asym;
-    }
+        auto& state = slot.channels[(size_t) ch];
+        ChannelState temp = state;
+        float dc = 0.0f;
 
-    const float drive = std::pow (10.0f, rec * 1.8f / 20.0f) * typeDrive;
-    // The classic drive^-0.78 peak compensation plus a drive^0.58 density
-    // lift. The lift is what keeps the body and sustain growing as Rec Level
-    // rises, instead of shrinking the signal under strict peak normalisation.
-    const float driveLift = std::pow (juce::jmax (0.10f, rec) / 3.0f, -0.17f);
-    const float makeup = std::pow (juce::jmax (1.0f, drive), -0.78f)
-                       * std::pow (juce::jmax (1.0f, drive), 0.70f)
-                       * 0.80f
-                       * driveLift;
-    const float recScale = juce::jlimit (0.35f, 1.0f, rec / 2.0f);
-    const float bias = juce::jlimit (0.0f, 0.80f, baseBias * recScale);
-
-    for (int i = 0; i < numSamples; ++i)
-    {
-        for (int ch = 0; ch < channelsToProcess; ++ch)
+        if (slot.type == 2)
         {
-            auto& state = channels[(size_t) ch];
-
-            float x = block.getSample ((size_t) ch, (size_t) i);
-            x = preHighPass[(size_t) ch].processSample (x);
-            x = preMidPush[(size_t) ch].processSample (x);
-
-            float y = 0.0f;
-            if (effectiveType == 2)
-            {
-                y = shapeTape (x, drive, bias, state);
-            }
-            else if (effectiveType == 1)
-            {
-                y = shapeDrum (x, drive, bias, asym);
-            }
-            else
-            {
-                // Studio filters are per channel; temporarily bind this
-                // channel's filters through a small local lambda-free path.
-                const float low = studioLow2[(size_t) ch].processSample (
-                                      studioLow1[(size_t) ch].processSample (x));
-                const float high = studioHigh2[(size_t) ch].processSample (
-                                       studioHigh1[(size_t) ch].processSample (x));
-
-                const float level = std::abs (low);
-                if (level > state.compEnvelope)
-                    state.compEnvelope += compAttackCoeff * (level - state.compEnvelope);
-                else
-                    state.compEnvelope += compReleaseCoeff * (level - state.compEnvelope);
-
-                float compGain = 1.0f;
-                constexpr float threshold = 0.18f;
-                if (state.compEnvelope > threshold)
-                    compGain = std::pow (threshold / state.compEnvelope, 0.75f);
-
-                const float lowOut = low * compGain;
-                const float octave = std::tanh (lowOut * 2.4f) * (0.28f + 0.16f * asym);
-
-                const float t = std::tanh (bias);
-                const float norm = juce::jmax (0.40f, 1.0f - t * t);
-                const float highSat = (std::tanh (high * drive * 0.90f
-                                                  + 0.70f * bias * drive * 0.90f
-                                                  + bias) - t) / norm;
-                const float tight = std::tanh (1.55f * highSat + 0.12f);
-
-                y = lowOut + octave + tight * 0.90f;
-            }
-
-            // 10 Hz DC blocker after the nonlinearity.
-            const float dc = y - state.dcX1 + dcCoeff * state.dcY1;
-            state.dcX1 = y;
-            state.dcY1 = dc;
-            y = dc;
-
-            // Post-drive monolithic low end.
-            y = postBump[(size_t) ch].processSample (y);
-
-            // 24 dB/oct nonlinear ladder: slurs the upper fizz into velvet.
-            y = processLadder (y, state);
-
-            // Musical auto-gain and a transparent -0.5 dBFS ceiling.
-            y *= makeup;
-            y = dcCeiling * std::tanh (y / dcCeiling);
-
-            block.setSample ((size_t) ch, (size_t) i, y);
+            dc = shapeTape (0.0f, drive, bias, temp);
         }
+        else if (slot.type == 1)
+        {
+            dc = shapeDrum (0.0f, drive, bias, asym);
+        }
+        else
+        {
+            const float t = std::tanh (bias);
+            const float norm = juce::jmax (0.40f, 1.0f - t * t);
+            const float highSat = (std::tanh (0.70f * bias * drive * 0.90f + bias) - t) / norm;
+            const float tight = std::tanh (1.55f * highSat + 0.12f);
+            dc = tight * 0.90f;
+        }
+
+        state.dcX1 = dc;
+        state.dcY1 = 0.0f;
     }
+
+    slot.primed = true;
 }
 
 void SaturationModule::process (juce::dsp::AudioBlock<float>& block, const SatParams& params)
@@ -422,10 +403,46 @@ void SaturationModule::process (juce::dsp::AudioBlock<float>& block, const SatPa
     if (! prepared || block.getNumSamples() == 0 || block.getNumChannels() == 0)
         return;
 
-    // Rec Level 0 is the clean setting: bypass the entire drive tone-shaping
-    // stage, including its filters and oversampling latency.
     if (params.recLevel <= 0.001f)
+    {
+        lastWetMakeup = 1.0f;
         return;
+    }
+
+    const int effectiveType = (params.topology == 0 && params.type != 0)
+                                ? params.type
+                                : juce::jlimit (0, 2, params.topology);
+
+    lastEffectiveType = effectiveType;
+
+    const double oversampledRate = requestedFactor > 1
+        ? ctx.sampleRate * (double) requestedFactor
+        : ctx.sampleRate;
+
+    if (topologySlots[(size_t) activeSlot].type != effectiveType
+        && (incomingSlot < 0
+            || topologySlots[(size_t) incomingSlot].type != effectiveType))
+        startTransition (effectiveType, oversampledRate, params);
+
+    updateFilters (topologySlots[(size_t) activeSlot], params, oversampledRate);
+    if (! topologySlots[(size_t) activeSlot].primed)
+        primeSlotDc (topologySlots[(size_t) activeSlot], params);
+    if (incomingSlot >= 0)
+    {
+        updateFilters (topologySlots[(size_t) incomingSlot], params, oversampledRate);
+        if (! topologySlots[(size_t) incomingSlot].primed)
+            primeSlotDc (topologySlots[(size_t) incomingSlot], params);
+    }
+
+    recSmoothed.setTargetValue (juce::jlimit (0.0f, 10.0f, params.recLevel));
+    if (std::abs (oversampledRate - lastSmoothedRate) > 1.0)
+    {
+        recSmoothed.reset (oversampledRate, 0.03);
+        lastSmoothedRate = oversampledRate;
+    }
+    lastWetMakeup = topologySlots[(size_t) activeSlot].wetMakeup;
+    if (incomingSlot >= 0)
+        lastWetMakeup = topologySlots[(size_t) incomingSlot].wetMakeup;
 
     if (requestedFactor <= 1)
     {
@@ -445,6 +462,139 @@ void SaturationModule::process (juce::dsp::AudioBlock<float>& block, const SatPa
     auto upsampled = os->processSamplesUp (block);
     processShaper (upsampled, params, ctx.sampleRate * (double) requestedFactor);
     os->processSamplesDown (block);
+}
+
+void SaturationModule::processShaper (juce::dsp::AudioBlock<float>& block,
+                                      const SatParams& params,
+                                      double oversampledRate)
+{
+    const int channelsToProcess = juce::jmin ((int) block.getNumChannels(), maxChannels);
+    const int numSamples = (int) block.getNumSamples();
+    if (numSamples <= 0)
+        return;
+
+    const float recTarget = juce::jlimit (0.0f, 10.0f, params.recLevel);
+    const float recStart = recSmoothed.getCurrentValue();
+    recSmoothed.setTargetValue (recTarget);
+
+    const float asym = juce::jlimit (0.0f, 1.0f, params.asym);
+    auto& act = topologySlots[(size_t) activeSlot];
+    const float driveStart = driveFor (recStart, act.type);
+    const float driveEnd = driveFor (recTarget, act.type);
+    const float biasStart = biasFor (recStart, asym, act.type);
+    const float biasEnd = biasFor (recTarget, asym, act.type);
+
+    TopologySlot* inc = incomingSlot >= 0 ? &topologySlots[(size_t) incomingSlot] : nullptr;
+    const float incDriveStart = inc != nullptr ? driveFor (recStart, inc->type) : 0.0f;
+    const float incDriveEnd = inc != nullptr ? driveFor (recTarget, inc->type) : 0.0f;
+    const float incBiasStart = inc != nullptr ? biasFor (recStart, asym, inc->type) : 0.0f;
+    const float incBiasEnd = inc != nullptr ? biasFor (recTarget, asym, inc->type) : 0.0f;
+
+    const float invN = 1.0f / (float) numSamples;
+
+    for (int i = 0; i < numSamples; ++i)
+    {
+        recSmoothed.skip (1);
+        const float t = (float) (i + 1) * invN;
+        const float drive = driveStart + (driveEnd - driveStart) * t;
+        const float bias = biasStart + (biasEnd - biasStart) * t;
+
+        for (int ch = 0; ch < channelsToProcess; ++ch)
+        {
+            // The helper accesses channel 0, so temporarily bind the channel
+            // state/filters through a tiny per-channel path below.
+            const float x = block.getSample ((size_t) ch, (size_t) i);
+
+            auto processOne = [&] (TopologySlot& slot, float driveIn, float biasIn) -> float
+            {
+                auto& state = slot.channels[(size_t) ch];
+                float v = slot.preHighPass[(size_t) ch].processSample (x);
+                v = slot.preMidPush[(size_t) ch].processSample (v);
+
+                float y = 0.0f;
+                if (slot.type == 2)
+                {
+                    y = shapeTape (v, driveIn, biasIn, state);
+                }
+                else if (slot.type == 1)
+                {
+                    y = shapeDrum (v, driveIn, biasIn, asym);
+                }
+                else
+                {
+                    const float low = slot.studioLow2[(size_t) ch].processSample (
+                                          slot.studioLow1[(size_t) ch].processSample (v));
+                    const float high = slot.studioHigh2[(size_t) ch].processSample (
+                                           slot.studioHigh1[(size_t) ch].processSample (v));
+
+                    const float level = std::abs (low);
+                    if (level > state.compEnvelope)
+                        state.compEnvelope += slot.compAttackCoeff * (level - state.compEnvelope);
+                    else
+                        state.compEnvelope += slot.compReleaseCoeff * (level - state.compEnvelope);
+
+                    float compGain = 1.0f;
+                    constexpr float threshold = 0.18f;
+                    if (state.compEnvelope > threshold)
+                        compGain = std::pow (threshold / state.compEnvelope, 0.75f);
+
+                    const float lowOut = low * compGain;
+                    const float octave = std::tanh (lowOut * 2.4f) * (0.28f + 0.16f * asym);
+
+                    const float th = std::tanh (biasIn);
+                    const float norm = juce::jmax (0.40f, 1.0f - th * th);
+                    const float highSat = (std::tanh (high * driveIn * 0.90f
+                                                      + 0.70f * biasIn * driveIn * 0.90f
+                                                      + biasIn) - th) / norm;
+                    const float tight = std::tanh (1.55f * highSat + 0.12f);
+
+                    y = lowOut + octave + tight * 0.90f;
+                }
+
+                const float dc = y - state.dcX1 + slot.dcCoeff * state.dcY1;
+                state.dcX1 = y;
+                state.dcY1 = dc;
+                y = dc;
+
+                y = slot.postBump[(size_t) ch].processSample (y);
+                y = processLadder (y, slot, state);
+                y *= slot.oldMakeup;
+                y = dcCeiling * std::tanh (y / dcCeiling);
+                return y * slot.loopNorm;
+            };
+
+            float out = processOne (act, drive, bias);
+
+            if (inc != nullptr)
+            {
+                const float incDrive = incDriveStart + (incDriveEnd - incDriveStart) * t;
+                const float incBias = incBiasStart + (incBiasEnd - incBiasStart) * t;
+                const float newOut = processOne (*inc, incDrive, incBias);
+
+                if (warmupRemaining > 0)
+                {
+                    --warmupRemaining;
+                }
+                else if (fadeRemaining > 0)
+                {
+                    const float fade = 1.0f - (float) fadeRemaining / (float) fadeLength;
+                    out = out * (1.0f - fade) + newOut * fade;
+                    --fadeRemaining;
+                    if (fadeRemaining <= 0)
+                    {
+                        activeSlot = incomingSlot;
+                        incomingSlot = -1;
+                        inc = nullptr;
+                        lastWetMakeup = topologySlots[(size_t) activeSlot].wetMakeup;
+                    }
+                }
+            }
+
+            block.setSample ((size_t) ch, (size_t) i, out);
+        }
+    }
+
+    recSmoothed.skip (0); // value already advanced per sample
 }
 
 } // namespace volante

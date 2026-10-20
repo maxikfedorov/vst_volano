@@ -35,6 +35,9 @@ public:
     virtual void process (juce::dsp::AudioBlock<float>& block,
                           const SatParams& params) = 0;
     virtual int getLatencySamples() const noexcept = 0;
+
+    /** Positive output makeup that must be applied outside the feedback loop. */
+    virtual float getWetMakeupGain() const noexcept = 0;
 };
 
 } // namespace volante

@@ -119,8 +119,18 @@ int main (int argc, char** argv)
     // Requirement: default snapshot shows the native lenses ignited.
     pumpMessages();
     pedalEditor->setLedDemoForTest (true);
+    pedalEditor->setMeterDemoForTest (true);
+    pedalEditor->setTapeVisualizerForTest (false, false);
     writeSnap ("ui_2e_default.png");
     writeSnap ("ui_3_default.png");
+    writeSnap ("ui_4_default.png");
+
+    // --- Iteration 4: tape visualiser ------------------------------------
+    pedalEditor->setTapeVisualizerForTest (true, true);
+    pumpMessages (100);
+    writeSnap ("ui_4_tape_visualizer.png");
+    pedalEditor->setTapeVisualizerForTest (false, false);
+    pumpMessages (40);
 
     // --- Iteration 3: knob contact shadow comparison --------------------
     pedalEditor->setKnobShadowForTest (true);
@@ -185,12 +195,15 @@ int main (int argc, char** argv)
 
     setSwitchPosition (0);
     writeShot ("ui_2e_switch_down.png");
+    writeShot ("ui_4_switch_down.png");
 
     setSwitchPosition (1);
     writeShot ("ui_2e_switch_mid.png");
+    writeShot ("ui_4_switch_mid.png");
 
     setSwitchPosition (2);
     writeShot ("ui_2e_switch_up.png");
+    writeShot ("ui_4_switch_up.png");
 
     setSwitchPosition (1);
     pedalEditor->setStatus ("Ready");

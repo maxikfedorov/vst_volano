@@ -3,6 +3,7 @@
 #include <iostream>
 #include <iomanip>
 #include <vector>
+#include <algorithm>
 #include <cmath>
 
 #include "dsp/VolanteEngine.h"
@@ -24,6 +25,7 @@ void printUsage()
         << "  --bits 24|32          output bit depth (default 24)\n"
         << "  --param ID=VALUE      set any APVTS parameter (repeatable)\n"
         << "  --sweep ID=START:END  linear parameter sweep across the output\n"
+        << "  --event SEC ID=VALUE  apply a parameter change at an exact time\n"
         << "  --tail SECONDS        append a silent tail for delay/feedback decay\n"
         << "  --warmup SECONDS      process silence before the input (settle smoothers)\n"
         << "  --bpm BPM             host tempo for SYS_TEMPO_SYNC (default 120)\n"
@@ -124,6 +126,13 @@ struct SweepSpec
     float end = 0.0f;
 };
 
+struct EventSpec
+{
+    double timeSeconds = 0.0;
+    juce::String id;
+    float value = 0.0f;
+};
+
 void printLagrangeSelfTest()
 {
     using volante::MultiHeadDelayLine;
@@ -164,6 +173,7 @@ int main (int argc, char** argv)
     double hostBpm = 120.0;
     std::vector<ParameterSpec> parameterSpecs;
     std::vector<SweepSpec> sweepSpecs;
+    std::vector<EventSpec> events;
 
     for (int i = 1; i < argc; ++i)
     {
@@ -190,6 +200,18 @@ int main (int argc, char** argv)
                 return 2;
             }
             parameterSpecs.push_back ({ spec.substring (0, eq), spec.substring (eq + 1).getFloatValue() });
+        }
+        else if (arg == "--event")
+        {
+            const auto time = next().getDoubleValue();
+            const auto spec = next();
+            const int eq = spec.indexOfChar ('=');
+            if (eq <= 0)
+            {
+                std::cerr << "Bad --event (expected ID=VALUE): " << spec << "\n";
+                return 2;
+            }
+            events.push_back ({ time, spec.substring (0, eq), spec.substring (eq + 1).getFloatValue() });
         }
         else if (arg == "--sweep")
         {
@@ -285,6 +307,9 @@ int main (int argc, char** argv)
         }
     }
 
+    std::sort (events.begin(), events.end(),
+               [] (const EventSpec& a, const EventSpec& b) { return a.timeSeconds < b.timeSeconds; });
+
     engine.setParameters (snapshot);
 
     const auto startMs = juce::Time::getMillisecondCounterHiRes();
@@ -305,9 +330,18 @@ int main (int argc, char** argv)
         }
     }
 
+    size_t nextEvent = 0;
     for (juce::int64 start = 0; start < outputFrames; start += blockSize)
     {
         const int n = (int) juce::jmin ((juce::int64) blockSize, outputFrames - start);
+        const double nowSeconds = (double) start / sampleRate;
+
+        while (nextEvent < events.size() && events[nextEvent].timeSeconds <= nowSeconds)
+        {
+            applyParameter (snapshot, events[nextEvent].id, events[nextEvent].value);
+            engine.setParameters (snapshot);
+            ++nextEvent;
+        }
 
         if (! sweepSpecs.empty())
         {
@@ -390,6 +424,9 @@ int main (int argc, char** argv)
               << "  \"latency_samples\": " << engine.getLatencySamples() << ",\n"
               << "  \"host_bpm\": " << juce::String (hostBpm, 4) << ",\n"
               << "  \"effective_time_ms\": " << juce::String (engine.getEffectiveTimeMs(), 6) << ",\n"
+              << "  \"head_delays_ms\": [" << engine.getHeadDelayMs (0) << ", "
+              << engine.getHeadDelayMs (1) << ", " << engine.getHeadDelayMs (2) << ", "
+              << engine.getHeadDelayMs (3) << "],\n"
               << "  \"peak_dbfs\": " << (peak > 0.0f ? juce::String (20.0 * std::log10 (peak), 3) : juce::String ("null")) << ",\n"
               << "  \"rms_dbfs\": " << (rms > 0.0 ? juce::String (20.0 * std::log10 (rms), 3) : juce::String ("null")) << ",\n"
               << "  \"non_finite_samples\": " << nonFinite << ",\n"

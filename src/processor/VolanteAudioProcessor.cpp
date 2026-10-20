@@ -2,6 +2,7 @@
 #include "processor/ParameterLayout.h"
 #include "processor/ParameterIDs.h"
 #include "processor/VolanteAudioProcessorEditor.h"
+#include <cmath>
 
 namespace volante
 {
@@ -19,6 +20,18 @@ void VolanteAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBloc
     engine.prepare (sampleRate, samplesPerBlock, getTotalNumOutputChannels());
     engine.setParameters (readParameterSnapshot());
     setLatencySamples (engine.getLatencySamples());
+
+    currentSampleRate = sampleRate > 0.0 ? sampleRate : 48000.0;
+    const double blockSeconds = juce::jmax (1, samplesPerBlock) / currentSampleRate;
+    meterAttackCoeff = (float) (1.0 - std::exp (-blockSeconds / 0.001));
+    meterReleaseCoeff = (float) (1.0 - std::exp (-blockSeconds / 0.300));
+    meterRmsCoeff = (float) (1.0 - std::exp (-blockSeconds / 0.300));
+
+    inputPeakEnv = outputPeakEnv = inputRmsEnv = outputRmsEnv = 0.0f;
+    inputMeterDb.store (-100.0f, std::memory_order_relaxed);
+    outputMeterDb.store (-100.0f, std::memory_order_relaxed);
+    inputRmsDb.store (-100.0f, std::memory_order_relaxed);
+    outputRmsDb.store (-100.0f, std::memory_order_relaxed);
 }
 
 void VolanteAudioProcessor::releaseResources()
@@ -48,7 +61,70 @@ void VolanteAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     if (latency != getLatencySamples())
         setLatencySamples (latency);
 
+    const int numSamples = buffer.getNumSamples();
+    const int meterChannels = juce::jmin (2, buffer.getNumChannels());
+
+    float inPeak = 0.0f;
+    double inSumSq = 0.0;
+    for (int ch = 0; ch < meterChannels; ++ch)
+    {
+        const auto* data = buffer.getReadPointer (ch);
+        for (int i = 0; i < numSamples; ++i)
+        {
+            const float v = data[i];
+            inPeak = juce::jmax (inPeak, std::abs (v));
+            inSumSq += (double) v * (double) v;
+        }
+    }
+    const float inRms = (float) std::sqrt (inSumSq / (double) juce::jmax (1, numSamples * meterChannels));
+
     engine.process (buffer);
+
+    float outPeak = 0.0f;
+    double outSumSq = 0.0;
+    for (int ch = 0; ch < meterChannels; ++ch)
+    {
+        const auto* data = buffer.getReadPointer (ch);
+        for (int i = 0; i < numSamples; ++i)
+        {
+            const float v = data[i];
+            outPeak = juce::jmax (outPeak, std::abs (v));
+            outSumSq += (double) v * (double) v;
+        }
+    }
+    const float outRms = (float) std::sqrt (outSumSq / (double) juce::jmax (1, numSamples * meterChannels));
+
+    updateMeter (inPeak, inRms, false);
+    updateMeter (outPeak, outRms, true);
+}
+
+void VolanteAudioProcessor::updateMeter (float blockPeak, float blockRms, bool output)
+{
+    auto smooth = [] (float& env, float target, float attack, float release, float rmsCoeff)
+    {
+        const float coeff = target > env ? attack : release;
+        env += coeff * (target - env);
+        juce::ignoreUnused (rmsCoeff);
+    };
+
+    if (output)
+    {
+        smooth (outputPeakEnv, blockPeak, meterAttackCoeff, meterReleaseCoeff, meterRmsCoeff);
+        smooth (outputRmsEnv, blockRms, meterAttackCoeff, meterRmsCoeff, meterRmsCoeff);
+        outputMeterDb.store (juce::Decibels::gainToDecibels (outputPeakEnv, -100.0f),
+                             std::memory_order_relaxed);
+        outputRmsDb.store (juce::Decibels::gainToDecibels (outputRmsEnv, -100.0f),
+                           std::memory_order_relaxed);
+    }
+    else
+    {
+        smooth (inputPeakEnv, blockPeak, meterAttackCoeff, meterReleaseCoeff, meterRmsCoeff);
+        smooth (inputRmsEnv, blockRms, meterAttackCoeff, meterRmsCoeff, meterRmsCoeff);
+        inputMeterDb.store (juce::Decibels::gainToDecibels (inputPeakEnv, -100.0f),
+                            std::memory_order_relaxed);
+        inputRmsDb.store (juce::Decibels::gainToDecibels (inputRmsEnv, -100.0f),
+                          std::memory_order_relaxed);
+    }
 }
 
 juce::AudioProcessorEditor* VolanteAudioProcessor::createEditor()

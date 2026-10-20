@@ -128,13 +128,18 @@
 
 ---
 
-## Итерация 4: Пространство, Деградация ленты и Динамика (El Capistan / Timeline)
+## Итерация 4: Пространство, Деградация ленты и Динамика (ЗАВЕРШЕНА)
 
-- [ ] **4A (EDA) -> 4B (Боевой код):**
-  - [ ] Продвинутая физика ленты: `Crinkle`, `Dropouts`, `Splice`, стерео-азимут (`ADV_AZIMUTH`).
-  - [x] Базовый `ISpaceModule` (*Warm Cloud*) реализован в 2B.
-  - [ ] Расширение `P_SPRING` до *Timeline Smear* и *Dark Sub-Shimmer (-1 Oct)*, калибровка `ADV_SPACE_MODE`.
-  - [ ] Реализация динамического дакинга (`ADV_DUCKING`). Отчет `/reports/iter_4B_report.md`.
+- [x] **4A (EDA) -> 4B (Боевой код):**
+  - [x] Loop-safe gain staging: весь положительный makeup вынесен после точки съёма feedback; внутри петли `loopNorm + tanh`; `EnergyGuard` 10 ms RMS, потолок `+6 dBFS`, NaN/Inf/denormal flush.
+  - [x] `Clickless TopologySwitcher`: отдельные фильтры/DC/JA-состояния на топологию, прогрев 20 ms, линейный кроссфейд 20 ms, `P_REC_LVL` smoothed 30 ms.
+  - [x] Продвинутая физика ленты: `Splice`, `Dropouts`, стерео-азимут `ADV_AZIMUTH` (`0…45 µs` + HF-шелф).
+  - [x] `ISpaceModule` расширен: *Warm Cloud*, *Timeline Smear* (4 коротких all-pass + микро-LFO), *Dark Sub-Shimmer* (dual-head −1 oct, Hermite-3, Hann crossfade, HPF/LPF).
+  - [x] HiDPI: `SpriteMipCache` (128/160/192/256 px), контактная тень по умолчанию OFF, тумблеры на двух спрайтах (Up = down flipped).
+  - [x] Distressor-style `IN`/`OUT` LED-метры (6 LED, 30 Hz, atomics) и `TapeVisualizer` (4 головки, уровни, Wow/Flutter, splice marker).
+  - [x] Окно: `setConstrainer(nullptr)`, `setResizable(false,false)`, фиксированные `870×637`.
+  - [x] Валидация `validate_iter_4.py` — **18/18 PASS**; регресс `validate_iter_3.py` — **43/43 PASS**.
+  - [x] Коллаж `reports/iter_4_plots/visual_summary_collage.png`, отчет `reports/iter_4_report.md`, Linux/Windows сборка и deploy.
 
 ---
 

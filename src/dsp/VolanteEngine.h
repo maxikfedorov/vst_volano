@@ -10,6 +10,8 @@
 #include "dsp/IMultiHeadDelayLine.h"
 #include "dsp/ISpaceModule.h"
 #include "dsp/LoopFilters.h"
+#include "dsp/EnergyGuard.h"
+#include "dsp/HeadMatrix.h"
 
 namespace volante
 {
@@ -41,6 +43,11 @@ public:
     /** Returns the free-run time or the host-synced note length, in ms. */
     float getEffectiveTimeMs() const noexcept;
 
+    /** Four head delay times in ms, used by the tape visualiser. */
+    float getHeadDelayMs (int head) const noexcept;
+    float getHeadPeak (int head) const noexcept;
+    float getSpliceVisual() const noexcept;
+
     /** P_ECHO_LVL is a dB master/boost for the echo section (-12 .. +6 dB). */
     static float echoLevelToGain (float echoLevel) noexcept;
 
@@ -55,12 +62,15 @@ private:
     juce::AudioBuffer<float> feedbackBuffer;  // pre-pan H_FB sum
     juce::AudioBuffer<float> recordBuffer;    // input + feedback + saturation
     juce::AudioBuffer<float> delayBuffer;     // panned head output
+    juce::AudioBuffer<float> subFeedbackBuffer; // sub-shimmer return for next block
     LoopFilters loopFilters;
+    EnergyGuard energyGuard;
     juce::SmoothedValue<float> inputSend;
     juce::SmoothedValue<float> echoGain;
     juce::SmoothedValue<float> mixSmoothed;
     juce::SmoothedValue<float> repeatsGain;
     juce::SmoothedValue<float> holdRamp;
+    juce::SmoothedValue<float> wetMakeupSmoothed;
     double warpPhase = 0.0;
     float warpEnvelope = 0.0f;
     bool prepared = false;

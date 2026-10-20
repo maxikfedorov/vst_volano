@@ -49,12 +49,18 @@ void MultiHeadDelayLine::reset()
     smoothedBaseSamples = baseTargetSamples;
     previousBaseTargetSamples = baseTargetSamples;
     snapPending = true;
+    hfState.fill ({});
+    azimuthState.fill (0.0f);
+    for (auto& peak : headPeaks)
+        peak.store (0.0f, std::memory_order_relaxed);
+    spliceVisual.store (0.0f, std::memory_order_relaxed);
 }
 
 void MultiHeadDelayLine::setTimeMs (double ms)
 {
     timeMs = juce::jlimit (1.0, 5000.0, ms);
     updateBaseTargets();
+    modulation.setTransport ((float) timeMs, matrix.getSpeed());
 }
 
 void MultiHeadDelayLine::setSpacing (float spacing01)
@@ -67,6 +73,12 @@ void MultiHeadDelayLine::setSpeed (int speed)
 {
     matrix.setSpeed (speed);
     updateBaseTargets();
+    modulation.setTransport ((float) timeMs, matrix.getSpeed());
+}
+
+void MultiHeadDelayLine::setAzimuth (float azimuth01)
+{
+    azimuth = juce::jlimit (0.0f, 1.0f, azimuth01);
 }
 
 void MultiHeadDelayLine::setHeadOffsets (const std::array<float, 4>& offsetsMs)
@@ -80,6 +92,7 @@ void MultiHeadDelayLine::setMechanism (float mech, float wowDepth, float wowRate
                                        float flutterDepth, float crinkle)
 {
     modulation.setParameters (mech, wowDepth, wowRate, flutterDepth, crinkle);
+    modulation.setTransport ((float) timeMs, matrix.getSpeed());
 }
 
 void MultiHeadDelayLine::updateBaseTargets() noexcept
@@ -147,6 +160,18 @@ void MultiHeadDelayLine::readHeadsBlock (juce::AudioBuffer<float>& wetPanned,
     const int wetChannels = wetPanned.getNumChannels();
     const int fbChannels = feedbackPrePan.getNumChannels();
 
+    const double sr = ctx.sampleRate > 0.0 ? ctx.sampleRate : 48000.0;
+    const float azSamples = azimuth * 45.0e-6f * (float) sr; // 0..45 us
+    const float azToneHz = 16000.0f - 9000.0f * azimuth;
+    azimuthCoeff = (float) (1.0 - std::exp (-2.0 * juce::MathConstants<double>::pi
+                                            * (double) azToneHz / sr));
+    const float dropoutToneHz = modulation.getDropoutToneHz();
+    dropoutCoeff = (float) (1.0 - std::exp (-2.0 * juce::MathConstants<double>::pi
+                                            * (double) dropoutToneHz / sr));
+    const bool dropoutActive = modulation.getDropoutGain() < 0.9995f;
+
+    std::array<float, 4> blockPeaks {};
+
     if (snapPending)
     {
         smoothedBaseSamples = baseTargetSamples;
@@ -160,21 +185,24 @@ void MultiHeadDelayLine::readHeadsBlock (juce::AudioBuffer<float>& wetPanned,
     {
         const auto modSamples = modulation.advance();
         const float amplitudeModulation = modulation.getAmplitudeModulation();
+        const float spliceChirp = modulation.getSpliceVisual() * 0.0006f * (float) sr;
         const juce::int64 base = writePos + (juce::int64) i;
         std::array<std::array<float, 2>, 4> headSamples {};
 
         for (int h = 0; h < 4; ++h)
         {
             const double delay = (double) smoothedBaseSamples[(size_t) h]
-                               + (double) modSamples[(size_t) h];
-            const double clamped = juce::jlimit (2.0, (double) ringSize - 4.0, delay);
-            const juce::int64 integerDelay = (juce::int64) std::floor (clamped);
-            const float frac = (float) (clamped - (double) integerDelay);
-            const auto c = lagrangeCoefficients (frac);
+                               + (double) modSamples[(size_t) h]
+                               + (double) spliceChirp;
 
             for (int ch = 0; ch < ringChannels; ++ch)
             {
                 const int dst = juce::jmin (ch, 1);
+                const double chDelay = juce::jlimit (2.0, (double) ringSize - 4.0,
+                                                     delay + (ch == 1 ? (double) azSamples : 0.0));
+                const juce::int64 integerDelay = (juce::int64) std::floor (chDelay);
+                const float frac = (float) (chDelay - (double) integerDelay);
+                const auto c = lagrangeCoefficients (frac);
 
                 // readAt(base, offset) = x[base - offset]
                 const float xm1 = readSampleAt (ch, base, integerDelay + 1);
@@ -182,8 +210,25 @@ void MultiHeadDelayLine::readHeadsBlock (juce::AudioBuffer<float>& wetPanned,
                 const float xp1 = readSampleAt (ch, base, integerDelay - 1);
                 const float xp2 = readSampleAt (ch, base, integerDelay - 2);
 
-                headSamples[(size_t) h][(size_t) dst] =
-                    c[0] * xm1 + c[1] * x0 + c[2] * xp1 + c[3] * xp2;
+                float sample = c[0] * xm1 + c[1] * x0 + c[2] * xp1 + c[3] * xp2;
+
+                // Azimuth: the right channel loses highs as the head tilts.
+                if (ch == 1 && azimuth > 0.001f)
+                {
+                    azimuthState[0] += azimuthCoeff * (sample - azimuthState[0]);
+                    sample = azimuthState[0];
+                }
+
+                // Random dropout: high frequencies vanish before the level dip.
+                if (dropoutActive)
+                {
+                    hfState[(size_t) h][(size_t) dst] += dropoutCoeff
+                        * (sample - hfState[(size_t) h][(size_t) dst]);
+                    sample = hfState[(size_t) h][(size_t) dst];
+                }
+
+                headSamples[(size_t) h][(size_t) dst] = sample;
+                blockPeaks[(size_t) h] = juce::jmax (blockPeaks[(size_t) h], std::abs (sample));
             }
 
             const auto& tap = taps[(size_t) h];
@@ -231,6 +276,10 @@ void MultiHeadDelayLine::readHeadsBlock (juce::AudioBuffer<float>& wetPanned,
     }
 
     previousBaseTargetSamples = baseTargetSamples;
+
+    for (int h = 0; h < 4; ++h)
+        headPeaks[(size_t) h].store (blockPeaks[(size_t) h], std::memory_order_relaxed);
+    spliceVisual.store (modulation.getSpliceVisual(), std::memory_order_relaxed);
 }
 
 void MultiHeadDelayLine::writeBlock (const juce::dsp::AudioBlock<const float>& record)

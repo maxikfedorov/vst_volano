@@ -3,6 +3,7 @@
 #include "dsp/IMultiHeadDelayLine.h"
 #include "dsp/HeadMatrix.h"
 #include "dsp/TapeModulation.h"
+#include <atomic>
 
 namespace volante
 {
@@ -30,6 +31,15 @@ public:
     void setHeadOffsets (const std::array<float, 4>& offsetsMs) override;
     void setMechanism (float mech, float wowDepth, float wowRate,
                        float flutterDepth, float crinkle) override;
+    void setAzimuth (float azimuth01) override;
+    float getHeadPeak (int head) const noexcept override
+    {
+        return head >= 0 && head < 4 ? headPeaks[(size_t) head].load (std::memory_order_relaxed) : 0.0f;
+    }
+    float getSpliceVisual() const noexcept override
+    {
+        return spliceVisual.load (std::memory_order_relaxed);
+    }
 
     void readHeadsBlock (juce::AudioBuffer<float>& wetPanned,
                          juce::AudioBuffer<float>& feedbackPrePan,
@@ -60,6 +70,14 @@ private:
 
     double timeMs = 500.0;
     std::array<float, 4> headOffsetsMs {};
+    float azimuth = 0.0f;
+
+    std::array<std::atomic<float>, 4> headPeaks { { 0.0f, 0.0f, 0.0f, 0.0f } };
+    std::atomic<float> spliceVisual { 0.0f };
+    std::array<std::array<float, 2>, 4> hfState {};
+    std::array<float, 2> azimuthState {};
+    float azimuthCoeff = 1.0f;
+    float dropoutCoeff = 1.0f;
 
     double smoothingCoeff = 0.0;
     std::array<float, 4> baseTargetSamples {};

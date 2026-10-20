@@ -31,11 +31,11 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
     setOpaque (true);
     setWantsKeyboardFocus (true);
     setSize (870, 637); // 100 % of the new 870 x 637 design surface.
-    // The host must not freely stretch a fixed-aspect pedal artwork. Window
-    // size changes come from the Settings > Window Scale menu, always keeping
-    // the exact 870:637 ratio.
+    // The pedal artwork has a fixed aspect. The host must never be allowed to
+    // drag a free system frame: window scale changes only through Settings >
+    // Window Scale.
+    setConstrainer (nullptr);
     setResizable (false, false);
-    setResizeLimits (740, 541, 1305, 956);
     addAndMakeVisible (mainContent);
     mainContent.setBounds (0, 0, designWidth, designHeight);
 
@@ -71,12 +71,13 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
 
     for (auto* b : { &presetPrevButton, &presetNextButton,
                      &aButton, &bButton,
-                     &warpButton, &advancedButton, &helpButton })
+                     &warpButton, &advancedButton, &helpButton, &tapeButton })
         setupButton (*b);
 
     helpButton.setClickingTogglesState (true);
     warpButton.setClickingTogglesState (true);
     advancedButton.setClickingTogglesState (true);
+    tapeButton.setClickingTogglesState (true);
     warpButton.setVisible (false); // Time Warp now lives on the pedal, left of TIME.
 
     presetBox.setColour (juce::ComboBox::backgroundColourId, juce::Colour (0xff181c21));
@@ -151,6 +152,13 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
         resized();
     };
     helpButton.onClick = [this] { toggleHelpMode(); };
+    tapeButton.onClick = [this]
+    {
+        tapeOpen = tapeButton.getToggleState();
+        if (tapeVisualizer != nullptr)
+            tapeVisualizer->setVisible (tapeOpen);
+        setStatus (tapeOpen ? "Tape visualiser open" : "Tape visualiser hidden");
+    };
     settingsButton.onClick = [this] { showSettingsMenu(); };
 
     mixKnob = std::make_unique<KnobComponent> (processor.getApvts(), params::P_MIX, "Mix", " %");
@@ -165,6 +173,9 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
     mixLabel.setJustificationType (juce::Justification::centred);
     mainContent.addAndMakeVisible (mixLabel);
 
+    levelMeter = std::make_unique<LevelMeterComponent>();
+    mainContent.addAndMakeVisible (*levelMeter);
+
     advancedPanel = std::make_unique<AdvancedPanel> (processor.getApvts());
     mainContent.addChildComponent (*advancedPanel);
     advancedButton.setVisible (false);
@@ -174,6 +185,10 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
     mainContent.addAndMakeVisible (*canvas);
     canvas->setOnTap ([this] { handleTapTempo(); });
     canvas->setOnStatus ([this] (const juce::String& text) { setStatus (text); });
+
+    tapeVisualizer = std::make_unique<TapeVisualizerComponent> (processor);
+    mainContent.addAndMakeVisible (*tapeVisualizer);
+    tapeVisualizer->setVisible (false);
 
     tooltipWindow = std::make_unique<juce::TooltipWindow> (this, 520);
     tooltipWindow->setLookAndFeel (&lookAndFeel);
@@ -363,13 +378,20 @@ void VolanteAudioProcessorEditor::resized()
     helpButton.setBounds (540, 10, 26, 28);
 
     if (mixKnob != nullptr)
-        mixKnob->setBounds (628, 10, 19, 19);
-    mixLabel.setBounds (622, 31, 32, 11);
+        mixKnob->setBounds (578, 10, 19, 19);
+    mixLabel.setBounds (572, 31, 32, 11);
     mixLabel.setFont (juce::Font (9.5f, juce::Font::bold));
 
-    statusLabel.setBounds (662, 10, 144, 28);
-    statusLabel.setFont (juce::Font (10.5f));
+    if (levelMeter != nullptr)
+        levelMeter->setBounds (608, 8, 64, 32);
+
+    tapeButton.setBounds (678, 10, 38, 28);
+    statusLabel.setBounds (722, 10, 78, 28);
+    statusLabel.setFont (juce::Font (9.5f));
     settingsButton.setBounds (814, 10, 30, 28);
+
+    if (tapeVisualizer != nullptr)
+        tapeVisualizer->setBounds (160, designTopBar + 6, 550, 68);
 
     if (canvas != nullptr)
         canvas->setBounds (0, designTopBar, designWidth, designHeight - designTopBar);
@@ -489,6 +511,23 @@ void VolanteAudioProcessorEditor::setKnobShadowForTest (bool shouldBeVisible)
 {
     if (canvas != nullptr)
         canvas->setKnobShadowForTest (shouldBeVisible);
+}
+
+void VolanteAudioProcessorEditor::setMeterDemoForTest (bool enabled)
+{
+    if (levelMeter != nullptr)
+        levelMeter->setLevelsForTest (enabled);
+}
+
+void VolanteAudioProcessorEditor::setTapeVisualizerForTest (bool open, bool demo)
+{
+    tapeOpen = open;
+    tapeButton.setToggleState (open, juce::dontSendNotification);
+    if (tapeVisualizer != nullptr)
+    {
+        tapeVisualizer->setVisible (open);
+        tapeVisualizer->setDemoMode (demo);
+    }
 }
 
 void VolanteAudioProcessorEditor::setSwitchStatesForTest (int typeValue, int speedValue)
@@ -618,6 +657,7 @@ void VolanteAudioProcessorEditor::toggleHelpMode()
     tip (warpButton, "WARP - Time Warp / Whammy\nEnables the slow pitch-dive time modulator.");
     tip (advancedButton, "ADVANCED\nOpens quick access to Time Warp and saturation controls.");
     tip (helpButton, "HELP MODE\nHover any control to see a short English description.");
+    tip (tapeButton, "TAPE VISUALISER\nShows the four head positions, their live levels, Wow/Flutter and the splice marker.");
     tip (settingsButton, "SETTINGS\nOversampling, window scale, Kill Dry and F12 layout editor.");
     tip (*mixKnob, "MIX - Dry/Wet Balance\n0% is pure dry, 100% is pure wet.");
 
@@ -897,6 +937,9 @@ void VolanteAudioProcessorEditor::timerCallback()
     updateTapLed();
     updateSyncUi();
     updateUndoRedoButtons();
+
+    if (levelMeter != nullptr)
+        levelMeter->setLevels (processor.getInputMeterDb(), processor.getOutputMeterDb());
 }
 
 } // namespace volante

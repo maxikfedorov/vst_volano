@@ -59,7 +59,7 @@ private:
     std::function<void()> onShiftDrag;
     bool hovered = false;
     bool minimalStyle = false;
-    bool contactShadowVisible = true;
+    bool contactShadowVisible = false;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> attachment;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (KnobComponent)

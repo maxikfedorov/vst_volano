@@ -35,6 +35,13 @@ public:
     /** Amplitude modulation produced by the same crinkle process (1.0 = unity). */
     float getAmplitudeModulation() const noexcept { return amplitudeModulation; }
 
+    /** Physical tape transport artefacts for the visualiser / delay line. */
+    void setTransport (float delayTimeMs, int speed) noexcept;
+    float getSpliceGain() const noexcept { return spliceGain; }
+    float getDropoutGain() const noexcept { return dropoutGain; }
+    float getDropoutToneHz() const noexcept { return dropoutToneHz; }
+    float getSpliceVisual() const noexcept { return spliceVisual; }
+
 private:
     double sampleRate = 48000.0;
 
@@ -60,6 +67,21 @@ private:
     float noiseCoeff = 0.01f;
     float crinkleCoeff = 0.002f;
     float amplitudeModulation = 1.0f;
+
+    // Splice / dropout transport state.
+    double loopPhase = 0.0;
+    double loopPeriodSeconds = 1.0;
+    int spliceRemaining = 0;
+    int spliceLength = 1;
+    float spliceDepth = 0.0f;
+    float spliceGain = 1.0f;
+    float spliceVisual = 0.0f;
+    double dropoutCountdown = 2.0;
+    int dropoutRemaining = 0;
+    int dropoutLength = 1;
+    float dropoutDepth = 0.0f;
+    float dropoutGain = 1.0f;
+    float dropoutToneHz = 16000.0f;
 
     juce::Random random { 0x5EED1234 };
 };

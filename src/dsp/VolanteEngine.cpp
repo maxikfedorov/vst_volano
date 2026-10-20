@@ -35,6 +35,27 @@ float VolanteEngine::getEffectiveTimeMs() const noexcept
     return parameters.timeMs;
 }
 
+float VolanteEngine::getHeadDelayMs (int head) const noexcept
+{
+    if (head < 0 || head >= 4)
+        return 0.0f;
+
+    const auto ratios = HeadMatrix::ratiosForSpacing (parameters.spacing);
+    const float speedScale = HeadMatrix::speedScaleFor (parameters.speed);
+    return getEffectiveTimeMs() * ratios[(size_t) head] * speedScale
+         + parameters.headOffsetMs[(size_t) head];
+}
+
+float VolanteEngine::getHeadPeak (int head) const noexcept
+{
+    return delayLine != nullptr ? delayLine->getHeadPeak (head) : 0.0f;
+}
+
+float VolanteEngine::getSpliceVisual() const noexcept
+{
+    return delayLine != nullptr ? delayLine->getSpliceVisual() : 0.0f;
+}
+
 void VolanteEngine::prepare (double sampleRate, int maxBlockSize, int numChannels)
 {
     context.sampleRate = sampleRate > 0.0 ? sampleRate : 48000.0;
@@ -45,6 +66,7 @@ void VolanteEngine::prepare (double sampleRate, int maxBlockSize, int numChannel
     delayLine->prepare (context, 5000.0);
     loopFilters.prepare (context);
     space->prepare (context);
+    energyGuard.prepare (context.sampleRate);
 
     const int bufferSize = juce::jmax (internalBlockSize, context.blockSize);
 
@@ -52,22 +74,26 @@ void VolanteEngine::prepare (double sampleRate, int maxBlockSize, int numChannel
     feedbackBuffer.setSize (context.numChannels, bufferSize, false, true, false);
     recordBuffer.setSize (context.numChannels, bufferSize, false, true, false);
     delayBuffer.setSize (context.numChannels, bufferSize, false, true, false);
+    subFeedbackBuffer.setSize (context.numChannels, bufferSize, false, true, false);
     wetBuffer.clear();
     feedbackBuffer.clear();
     recordBuffer.clear();
     delayBuffer.clear();
+    subFeedbackBuffer.clear();
 
     inputSend.reset (context.sampleRate, 0.02);
     echoGain.reset (context.sampleRate, 0.02);
     mixSmoothed.reset (context.sampleRate, 0.02);
     repeatsGain.reset (context.sampleRate, 0.02);
     holdRamp.reset (context.sampleRate, 0.40);
+    wetMakeupSmoothed.reset (context.sampleRate, 0.03);
 
     inputSend.setCurrentAndTargetValue (parameters.fsOn ? 1.0f : 0.0f);
     echoGain.setCurrentAndTargetValue (echoLevelToGain (parameters.echoLevel));
     mixSmoothed.setCurrentAndTargetValue (juce::jlimit (0.0f, 1.0f, parameters.mixPct / 100.0f));
     repeatsGain.setCurrentAndTargetValue (juce::jlimit (0.0f, 1.2f, parameters.repeatsPct / 100.0f));
     holdRamp.setCurrentAndTargetValue (parameters.fsFav ? 1.0f : 0.0f);
+    wetMakeupSmoothed.setCurrentAndTargetValue (1.0f);
     warpPhase = 0.0;
     warpEnvelope = 0.0f;
 
@@ -87,12 +113,15 @@ void VolanteEngine::reset()
     feedbackBuffer.clear();
     recordBuffer.clear();
     delayBuffer.clear();
+    subFeedbackBuffer.clear();
 
     inputSend.setCurrentAndTargetValue (inputSend.getTargetValue());
     echoGain.setCurrentAndTargetValue (echoGain.getTargetValue());
     mixSmoothed.setCurrentAndTargetValue (mixSmoothed.getTargetValue());
     repeatsGain.setCurrentAndTargetValue (repeatsGain.getTargetValue());
     holdRamp.setCurrentAndTargetValue (holdRamp.getTargetValue());
+    wetMakeupSmoothed.setCurrentAndTargetValue (1.0f);
+    energyGuard.reset();
     warpPhase = 0.0;
     warpEnvelope = 0.0f;
 }
@@ -118,6 +147,7 @@ void VolanteEngine::setParameters (const ParameterSnapshot& snapshot)
     delayLine->setHeadOffsets (parameters.headOffsetMs);
     delayLine->setMechanism (parameters.mech, parameters.wowDepth, parameters.wowRate,
                              parameters.flutterDepth, parameters.crinkle);
+    delayLine->setAzimuth (juce::jlimit (0.0f, 1.0f, parameters.azimuth / 10.0f));
 
     loopFilters.setParameters (parameters.lowCut, parameters.wear, parameters.speed);
     space->setMode (parameters.spaceMode);
@@ -137,6 +167,7 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
         feedbackBuffer.setSize (numChannels, numSamples, false, true, false);
         recordBuffer.setSize (numChannels, numSamples, false, true, false);
         delayBuffer.setSize (numChannels, numSamples, false, true, false);
+        subFeedbackBuffer.setSize (numChannels, numSamples, false, true, false);
     }
 
     std::array<HeadTap, 4> taps {};
@@ -216,6 +247,13 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
                                                numChannels, 0, n);
         delayLine->readHeadsBlock (wetView, feedbackView, taps);
 
+        // The Dark Sub-Shimmer return generated in the previous internal block
+        // is mixed into the delay feedback at a deliberately low level.
+        for (int i = 0; i < n; ++i)
+            for (int ch = 0; ch < numChannels; ++ch)
+                feedbackBuffer.addSample (ch, i, subFeedbackBuffer.getSample (ch, i));
+        subFeedbackBuffer.clear (0, n);
+
         // 3. input + feedback -> magnetic record chain -> write.
         for (int i = 0; i < n; ++i)
         {
@@ -242,27 +280,46 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
         saturation->process (recordBlock, sat);
         loopFilters.process (recordBlock);
 
+        // Emergency guard lives inside the feedback loop, after saturation and
+        // loop EQ but before the ring-buffer write. It can never affect the dry
+        // path; it only catches a runaway or a non-finite sample.
+        energyGuard.process (recordBuffer, n);
+
+        // The musical makeup is deliberately outside the loop: it is applied
+        // to the wet tap below, after the feedback has already been taken.
+        wetMakeupSmoothed.setTargetValue (saturation->getWetMakeupGain());
+
         juce::dsp::AudioBlock<const float> constRecord = recordBlock;
         delayLine->writeBlock (constRecord);
 
         // 4. Space on the panned head output, then dry + echo-level mix.
         auto delayBlock = juce::dsp::AudioBlock<float> (delayBuffer).getSubBlock (0, (size_t) n);
         auto dryBlock = juce::dsp::AudioBlock<const float> (buffer).getSubBlock ((size_t) start, (size_t) n);
-        space->process (delayBlock, dryBlock, spring, smear, ducking);
+        juce::AudioBuffer<float> subFbView (subFeedbackBuffer.getArrayOfWritePointers(),
+                                            numChannels, 0, n);
+        space->process (delayBlock, dryBlock, spring, smear, ducking, &subFbView);
 
         for (int i = 0; i < n; ++i)
         {
             const float mix = mixSmoothed.getNextValue();
+            const float makeup = wetMakeupSmoothed.getNextValue();
             const float dryGain = parameters.killDry ? 0.0f
                                                       : std::cos (mix * juce::MathConstants<float>::halfPi);
             const float wetGain = std::sin (mix * juce::MathConstants<float>::halfPi)
-                                * echoGain.getNextValue();
+                                * echoGain.getNextValue() * makeup;
 
             for (int ch = 0; ch < numChannels; ++ch)
             {
                 const float dry = buffer.getSample (ch, start + i);
                 const float wet = delayBuffer.getSample (ch, i);
-                buffer.setSample (ch, start + i, dry * dryGain + wet * wetGain);
+                float out = dry * dryGain + wet * wetGain;
+
+                // Final emergency ceiling. Normal musical peaks stay untouched;
+                // only a runaway wet-makeup event hits the +6 dBFS soft knee.
+                if (std::abs (out) > 1.0f)
+                    out = 1.9952623f * std::tanh (out / 1.9952623f);
+
+                buffer.setSample (ch, start + i, out);
             }
         }
     }

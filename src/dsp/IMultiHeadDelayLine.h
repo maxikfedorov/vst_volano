@@ -33,6 +33,9 @@ public:
     virtual void setHeadOffsets (const std::array<float, 4>& offsetsMs) = 0;
     virtual void setMechanism (float mech, float wowDepth, float wowRate,
                                float flutterDepth, float crinkle) = 0;
+    virtual void setAzimuth (float azimuth01) = 0;
+    virtual float getHeadPeak (int head) const noexcept = 0;
+    virtual float getSpliceVisual() const noexcept = 0;
 
     /**
         Reads the four heads for a block without advancing the write pointer.

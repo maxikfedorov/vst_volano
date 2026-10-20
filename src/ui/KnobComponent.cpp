@@ -1,4 +1,5 @@
 #include "ui/KnobComponent.h"
+#include "ui/SpriteMipCache.h"
 #include "BinaryData.h"
 #include <cmath>
 
@@ -84,8 +85,8 @@ void KnobComponent::paint (juce::Graphics& g)
     const double angleDeg = -135.0 + juce::jlimit (0.0, 1.0, normalised) * 270.0;
     const double rad = juce::degreesToRadians (angleDeg);
 
-    auto image = juce::ImageCache::getFromMemory (BinaryData::knob_clean_png,
-                                                  BinaryData::knob_clean_pngSize);
+    auto image = SpriteMipCache::getInstance().getKnobImageForSize (
+        bounds.getWidth() * juce::jmax (1.0f, getApproximateScaleFactorForComponent (this)));
 
     // The metal body and the pointer rotate together around the same centre.
     g.saveState();
@@ -94,6 +95,7 @@ void KnobComponent::paint (juce::Graphics& g)
     if (image.isValid())
     {
         g.setOpacity (1.0f);
+        g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
         g.drawImage (image, bounds, juce::RectanglePlacement::stretchToFit);
     }
 

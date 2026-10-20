@@ -79,22 +79,24 @@ void ToggleComponent::paint (juce::Graphics& g)
                                     (int) std::lround (valueSlider.getValue()));
     const int position = spritePositionForChoice (controlId, value);
 
-    const auto* data = position <= 0 ? BinaryData::switch_down_clean_png
-                     : position == 1 ? BinaryData::switch_mid_clean_png
-                                     : BinaryData::switch_up_clean_png;
-    const auto size = position <= 0 ? BinaryData::switch_down_clean_pngSize
-                     : position == 1 ? BinaryData::switch_mid_clean_pngSize
-                                     : BinaryData::switch_up_clean_pngSize;
+    // Two prepared sprites only: down and mid. The Up position is the down
+    // sprite mirrored around the hex-nut centre (384, 384 in sprite space).
+    const bool flipped = position >= 2;
+    const auto* data = position == 1 ? BinaryData::switch_mid_clean_png
+                                     : BinaryData::switch_down_clean_png;
+    const auto size = position == 1 ? BinaryData::switch_mid_clean_pngSize
+                                     : BinaryData::switch_down_clean_pngSize;
 
     auto image = juce::ImageCache::getFromMemory (data, size);
     if (image.isValid())
     {
-        // The prepared sprites share the same base centre (384, 384) and the
-        // same normalised base diameter. The component is square and its centre
-        // is the mounting ring centre, so the hex nut stays motionless while
-        // only the lever changes position.
         g.setOpacity (pressed ? 0.94f : 1.0f);
+        g.saveState();
+        if (flipped)
+            g.addTransform (juce::AffineTransform::verticalFlip ((float) getHeight()));
+        g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
         g.drawImage (image, bounds, juce::RectanglePlacement::stretchToFit);
+        g.restoreState();
         g.setOpacity (1.0f);
     }
 }
