@@ -53,8 +53,8 @@
     {
       "tab": 4,
       "std": 25.54,
-      "grid_px": 3619,
-      "green_px": 1765
+      "grid_px": 3618,
+      "green_px": 1774
     }
   ],
   "plot_pair_diff": {
@@ -142,7 +142,7 @@
       "pass": true,
       "detail": {
         "smooth_vs_snap_rms": 0.097508,
-        "snap_vs_random_rms": 0.058774
+        "snap_vs_random_rms": 0.084049
       }
     },
     {
@@ -213,8 +213,8 @@
       "detail": {
         "tab": 4,
         "std": 25.54,
-        "grid_px": 3619,
-        "green_px": 1765
+        "grid_px": 3618,
+        "green_px": 1774
       }
     },
     {

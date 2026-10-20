@@ -8,7 +8,7 @@
   read directly from the pedal buttons again.
 - Added `P_WARP_MODE` (`Smooth LFO / Snap Back / Random Snap`). Snap modes make
   a sudden delay-time jump followed by a smooth exponential return; Random Snap
-  randomizes interval and direction.
+  randomizes direction and occasionally skips grid steps.
 - Enlarged the About / Credits typography (21 px title, 13.5 px subtitle,
   14 px body, 12 px build plate) and the card itself.
 - Added `P_WARP_SYNC_DIV`: with the TIME note icon active, Snap Back / Random

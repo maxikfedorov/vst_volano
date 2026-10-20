@@ -96,7 +96,7 @@ y(x) = shaper(x, G, b) − shaper(0, G, b)
 | Warp mode Snap Back vs Smooth / Random | RMS diff 0.0975 / 0.0588, без NaN |
 | Warp note grid: sync 1/8 vs 1/2 | RMS diff 0.0980 на 1/8 vs 1/2; при sync off ровно 0 (PPQ-сетка) |
 | Валидация | **33/33 PASS** |
-| Windows VST3 | 21 MB, MD5 `d89ae13512426f08bf7539bf7d62087a` |
+| Windows VST3 | 21 MB, MD5 `8d6f3de22fa8481c488cb847a8d71e65` |
 | Deployed per-user VST3 | MD5 совпадает с артефактом сборки |
 | Коллаж | `reports/iter_5b_plots/visual_summary_collage.png` (1300×6336, 4.1 MB) |
 

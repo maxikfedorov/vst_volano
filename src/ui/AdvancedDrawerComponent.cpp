@@ -173,7 +173,7 @@ void AdvancedDrawerComponent::buildPages()
                 348, 2, 340, 44,
                 "WARP MODE\nSmooth LFO: the classic slow Whammy sine.\n"
                 "Snap Back: sudden delay-time jumps followed by a smooth exponential return.\n"
-                "Random Snap: the same jump/return gesture at randomized intervals and directions.");
+                "Random Snap: random direction plus occasional skipped grid steps (or randomized intervals in free mode).");
     addKnob (3, params::ADV_SMEAR, "SMEAR DIFFUSION", "", 0, 56, 150, 132,
              "SMEAR DIFFUSION\nTimeline Smear diffusion depth. 0 is dry; 10 dissolves picks "
              "and keys into a dense velvet texture while keeping the tail short.",

@@ -273,6 +273,15 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
                     {
                         warpLastGridIndex = gridIndex;
                         trigger = true;
+
+                        // Random Snap stays on the musical grid but may skip a
+                        // step, producing syncopated jumps without drifting.
+                        if (mode == 2)
+                        {
+                            warpRandomState = warpRandomState * 1664525u + 1013904223u;
+                            const float chance = (float) ((warpRandomState >> 8) & 0xffffu) / 65535.0f;
+                            trigger = chance > 0.25f;
+                        }
                     }
                 }
                 else
@@ -302,6 +311,13 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
                     const float jumpMs = juce::jlimit (3.0f, 180.0f,
                         getEffectiveTimeMs() * (0.02f + 0.030f * amount));
                     warpSnapOffsetMs = warpSnapSign * jumpMs;
+
+                    if (mode == 2 && ! (synced && parameters.hostPpqValid))
+                    {
+                        warpRandomState = warpRandomState * 1664525u + 1013904223u;
+                        const float jitter = (float) ((warpRandomState >> 8) & 0xffffu) / 65535.0f;
+                        warpSnapTimer -= interval * 0.45 * (double) jitter;
+                    }
                 }
 
                 const double returnMs = juce::jlimit (80.0, 950.0,
