@@ -115,6 +115,26 @@ check("warp_snap_back_modes_are_distinct",
       {"smooth_vs_snap_rms": round(warp_diff_1, 6),
        "snap_vs_random_rms": round(warp_diff_2, 6)})
 
+# Tempo-synced warp: the note icon (SYS_TEMPO_SYNC) must switch the warp
+# grid. Different divisions change the render; when sync is off the division
+# parameter is ignored.
+sync_render = {}
+for label, sync, division in (("sync_1_8", 1, 2), ("sync_1_2", 1, 8),
+                              ("free_1_8", 0, 2), ("free_1_2", 0, 8)):
+    path = VALID / f"iter5b_warp_{label}.wav"
+    render(path, ["P_WARP_ON=1", "P_WARP_MODE=1", "P_WARP_AMOUNT=8",
+                  "P_WARP_SPEED=0.5", f"SYS_TEMPO_SYNC={sync}",
+                  f"P_WARP_SYNC_DIV={division}", "P_SYNC_DIV=5",
+                  "P_MIX=100", "P_REPEATS=35", "P_SPRING=2"], None, noise)
+    y, _ = load(path)
+    sync_render[label] = y
+sync_grid_diff = float(np.sqrt(np.mean((sync_render["sync_1_8"] - sync_render["sync_1_2"]) ** 2)))
+free_grid_diff = float(np.sqrt(np.mean((sync_render["free_1_8"] - sync_render["free_1_2"]) ** 2)))
+check("warp_note_grid_follows_tempo_sync",
+      sync_grid_diff > 1.0e-4 and free_grid_diff < 1.0e-7,
+      {"sync_division_rms_diff": round(sync_grid_diff, 6),
+       "free_mode_division_rms_diff": round(free_grid_diff, 9)})
+
 # Topology transitions must also be exactly silent (Tape / Drum / Studio).
 topology_sweep = {}
 for topology, label in ((0, "tape_ja"), (1, "moog_fat"), (2, "thall_tight")):
@@ -275,6 +295,15 @@ static_checks = {
     "warp_snap_back_mode": "warpMode" in (ROOT / "src/dsp/VolanteEngine.cpp").read_text()
                             and "warpSnapOffsetMs" in (ROOT / "src/dsp/VolanteEngine.cpp").read_text()
                             and "P_WARP_MODE" in (ROOT / "src/processor/ParameterIDs.h").read_text(),
+    "warp_knob_rebinds_on_note_mode": "updateWarpSpeedBinding" in drawer_cpp
+                                      and "P_WARP_SYNC_DIV" in drawer_cpp
+                                      and "WARP DIV" in drawer_cpp,
+    "utf8_ui_literals_safe": all(
+        "fromUTF8" in line
+        for path in (ROOT / "src/ui/AboutOverlayComponent.cpp",
+                     ROOT / "src/ui/AdvancedDrawerComponent.cpp")
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if any(token in line for token in ("\\xe2", "\\xc3", "\\xc2"))),
     "exact_zero_compensation": "shapeTapeRaw (0.0f" in sat_cpp
                                and "shapeDrumRaw (0.0f" in sat_cpp
                                and "biasGateFor" in sat_cpp,

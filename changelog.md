@@ -11,7 +11,13 @@
   randomizes interval and direction.
 - Enlarged the About / Credits typography (21 px title, 13.5 px subtitle,
   14 px body, 12 px build plate) and the card itself.
-- Validation `validate_iter_5b.py`: **30/30 PASS**. Windows binaries archived in
+- Added `P_WARP_SYNC_DIV`: with the TIME note icon active, Snap Back / Random
+  Snap jumps follow the host beat grid (PPQ-aligned); the WARP SPEED knob becomes
+  WARP DIV and shows note values. Jump depth is 2–32 % of the current delay time,
+  capped at 180 ms.
+- Fixed mojibake in UI strings: em dash, `×` and `µs` are now built with
+  `juce::String::fromUTF8` instead of raw high-byte `const char*` literals.
+- Validation `validate_iter_5b.py`: **33/33 PASS**. Windows binaries archived in
   `backups/v1.1.1/`.
 
 ## v1.1.0 — Iteration 5B “Golden Master” (2026-10-20)

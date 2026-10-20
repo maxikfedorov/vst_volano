@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "ui/WaveformPreviewComponent.h"
+#include "ui/ModernKnobComponent.h"
 
 namespace volante
 {
@@ -51,12 +52,15 @@ private:
     void timerCallback() override;
     void buildPages();
     void updateAnimationBounds();
+    void updateWarpSpeedBinding (bool tempoSynced);
     int drawerHeight() const noexcept { return juce::jmax (120, 637 - closedTop); }
 
     juce::AudioProcessorValueTreeState& state;
     std::array<juce::TextButton, numTabs> tabs;
     juce::OwnedArray<juce::Component> pages;
     std::unique_ptr<WaveformPreviewComponent> preview;
+    ModernKnobComponent* warpSpeedKnob = nullptr;
+    std::unique_ptr<juce::ParameterAttachment> tempoSyncAttachment;
     std::vector<std::pair<juce::Component*, juce::String>> helpEntries;
 
     int selectedTab = 0;

@@ -2,6 +2,7 @@
 #include "ui/ModernKnobComponent.h"
 #include "ui/SegmentedControl.h"
 #include "processor/ParameterIDs.h"
+#include "dsp/TempoSync.h"
 
 #include <cmath>
 
@@ -19,7 +20,7 @@ juce::String panText (double v)
     if (p == 0) return "C";
     return p < 0 ? ("L " + juce::String (-p)) : ("R " + juce::String (p));
 }
-juce::String azimuthText (double v) { return juce::String (v * 4.5, 1) + " \xc2\xb5s"; }
+juce::String azimuthText (double v) { return juce::String (v * 4.5, 1) + juce::String::fromUTF8 (" \xc2\xb5s"); }
 juce::String oneDecimal (double v) { return juce::String (v, 1); }
 
 } // namespace
@@ -50,6 +51,13 @@ AdvancedDrawerComponent::AdvancedDrawerComponent (juce::AudioProcessorValueTreeS
     buildPages();
     setTab (0);
     setVisible (false);
+
+    if (auto* p = state.getParameter (params::SYS_TEMPO_SYNC))
+    {
+        tempoSyncAttachment = std::make_unique<juce::ParameterAttachment> (
+            *p, [this] (float v) { updateWarpSpeedBinding (v > 0.5f); });
+        tempoSyncAttachment->sendInitialUpdate();
+    }
 }
 
 void AdvancedDrawerComponent::buildPages()
@@ -70,6 +78,8 @@ void AdvancedDrawerComponent::buildPages()
             knob->setValueFormatter (std::move (formatter));
         knob->setBounds (x, y, w, h);
         pages[pageIndex]->addAndMakeVisible (knob);
+        if (juce::String (id) == params::P_WARP_SPEED)
+            warpSpeedKnob = knob;
         helpEntries.push_back ({ knob, tooltip });
     };
 
@@ -127,8 +137,7 @@ void AdvancedDrawerComponent::buildPages()
              "micro level dips and high-frequency loss as the tape loses contact.",
              false, oneDecimal);
     addKnob (1, params::ADV_AZIMUTH, "STEREO AZIMUTH", "", 544, 8, 128, 182,
-             "STEREO AZIMUTH\nTilts the magnetic head: up to 45 \xc2\xb5s of L/R time offset plus a "
-             "sinc-like high-frequency shelf. 0 is perfectly aligned; 45 \xc2\xb5s is wide and dark.",
+             juce::String::fromUTF8 ("STEREO AZIMUTH\nTilts the magnetic head: up to 45 \xc2\xb5s of L/R time offset plus a sinc-like high-frequency shelf. 0 is perfectly aligned; 45 \xc2\xb5s is wide and dark."),
              false, azimuthText);
 
     // ------------------------------------------------------ HEAD MATRIX
@@ -178,9 +187,30 @@ void AdvancedDrawerComponent::buildPages()
              "the tape dramatically and bends the repeats down in pitch.",
              false, oneDecimal);
     addKnob (3, params::P_WARP_SPEED, "WARP SPEED", "", 474, 56, 150, 132,
-             "WARP SPEED\nLFO rate of the Time Warp, 0.05-2.0 Hz. Slow is a long tape dive; "
-             "fast becomes a wobbly pitch modulation.",
+             "WARP SPEED / DIV\nFree mode: LFO or snap rate in Hz, 0.05-2.0 Hz. "
+             "When the note icon next to TIME is active this knob becomes WARP DIV and locks "
+             "the warp grid to a musical note value (1/16 ... 1/1) at the host BPM.",
              false, hz);
+}
+
+void AdvancedDrawerComponent::updateWarpSpeedBinding (bool tempoSynced)
+{
+    if (warpSpeedKnob == nullptr)
+        return;
+
+    if (tempoSynced)
+    {
+        // The note icon next to TIME also puts WARP SPEED on the musical grid.
+        warpSpeedKnob->setDisplayName ("WARP DIV");
+        warpSpeedKnob->rebindTo (params::P_WARP_SYNC_DIV, {},
+            [] (double v) { return juce::String (tempo::nameForDivision (juce::roundToInt (v))); });
+    }
+    else
+    {
+        warpSpeedKnob->setDisplayName ("WARP SPEED");
+        warpSpeedKnob->rebindTo (params::P_WARP_SPEED, " Hz",
+            [] (double v) { return juce::String (v, 1); });
+    }
 }
 
 void AdvancedDrawerComponent::setTab (int index)

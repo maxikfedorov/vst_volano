@@ -81,7 +81,7 @@ def main() -> None:
          "Four glowing heads on the spacing grid · gain bars · pan markers · decay echoes (pedal controls head state)",
          load("ui_5_advanced_3.png")),
         ("06", "Advanced Drawer · SPACE & TIME",
-         "Echo cloud / smear bells · dark sub-shimmer · ducking · Smooth LFO / Snap Back / Random Snap warp",
+         "Echo cloud / smear bells · ducking · Smooth LFO / Snap Back / Random Snap · tempo-locked WARP DIV",
          load("ui_5_advanced_4.png")),
     ]
 

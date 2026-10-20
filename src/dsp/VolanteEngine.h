@@ -3,6 +3,7 @@
 #include <juce_audio_basics/juce_audio_basics.h>
 #include <juce_dsp/juce_dsp.h>
 #include <array>
+#include <limits>
 #include <memory>
 
 #include "dsp/ParameterSnapshot.h"
@@ -77,6 +78,7 @@ private:
     double warpSnapTimer = 0.0;
     float warpSnapOffsetMs = 0.0f;
     float warpSnapSign = 1.0f;
+    juce::int64 warpLastGridIndex = std::numeric_limits<juce::int64>::min();
     juce::uint32 warpRandomState = 0x9e3779b9u;
     bool prepared = false;
 };

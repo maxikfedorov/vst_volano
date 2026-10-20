@@ -41,8 +41,8 @@
     {
       "tab": 2,
       "std": 30.1,
-      "grid_px": 4714,
-      "green_px": 1730
+      "grid_px": 4718,
+      "green_px": 1734
     },
     {
       "tab": 3,
@@ -53,13 +53,13 @@
     {
       "tab": 4,
       "std": 25.54,
-      "grid_px": 3618,
-      "green_px": 1774
+      "grid_px": 3619,
+      "green_px": 1765
     }
   ],
   "plot_pair_diff": {
     "min": 7.919,
-    "max": 11.496
+    "max": 11.493
   },
   "spotlight_labels": {
     "P_LOW_CUT": {
@@ -141,8 +141,16 @@
       "check": "warp_snap_back_modes_are_distinct",
       "pass": true,
       "detail": {
-        "smooth_vs_snap_rms": 0.097175,
-        "snap_vs_random_rms": 0.083461
+        "smooth_vs_snap_rms": 0.097508,
+        "snap_vs_random_rms": 0.058774
+      }
+    },
+    {
+      "check": "warp_note_grid_follows_tempo_sync",
+      "pass": true,
+      "detail": {
+        "sync_division_rms_diff": 0.098023,
+        "free_mode_division_rms_diff": 0.0
       }
     },
     {
@@ -185,8 +193,8 @@
       "detail": {
         "tab": 2,
         "std": 30.1,
-        "grid_px": 4714,
-        "green_px": 1730
+        "grid_px": 4718,
+        "green_px": 1734
       }
     },
     {
@@ -205,8 +213,8 @@
       "detail": {
         "tab": 4,
         "std": 25.54,
-        "grid_px": 3618,
-        "green_px": 1774
+        "grid_px": 3619,
+        "green_px": 1765
       }
     },
     {
@@ -214,7 +222,7 @@
       "pass": true,
       "detail": {
         "min_pair_diff": 7.919,
-        "max_pair_diff": 11.496
+        "max_pair_diff": 11.493
       }
     },
     {
@@ -299,7 +307,7 @@
       "check": "about_card_visible_over_dimmed_ui",
       "pass": true,
       "detail": {
-        "card_mean_rgb": 44.65,
+        "card_mean_rgb": 44.5,
         "dim_corner_rgb": 15.08,
         "default_corner_rgb": 37.29,
         "card": [
@@ -375,6 +383,20 @@
     },
     {
       "check": "warp_snap_back_mode",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "warp_knob_rebinds_on_note_mode",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "utf8_ui_literals_safe",
       "pass": true,
       "detail": {
         "source": "static"

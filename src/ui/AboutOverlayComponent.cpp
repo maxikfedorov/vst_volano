@@ -89,7 +89,7 @@ void AboutOverlayComponent::paint (juce::Graphics& g)
     auto title = area.removeFromTop (28.0f);
     g.setColour (juce::Colour (0xfff1e8cc));
     g.setFont (juce::Font (21.0f, juce::Font::bold));
-    g.drawText ("FEDOROV AUDIO LABS  \xe2\x80\x94  VOLANTE v1.1.1 (Golden Master)",
+    g.drawText (juce::String::fromUTF8 ("FEDOROV AUDIO LABS  \xe2\x80\x94  VOLANTE v1.1.1 (Golden Master)"),
                 title, juce::Justification::centredLeft, false);
 
     auto subtitle = area.removeFromTop (23.0f);
@@ -138,7 +138,7 @@ void AboutOverlayComponent::paint (juce::Graphics& g)
     g.fillEllipse (close);
     g.setColour (closeHovered ? juce::Colour (0xffd7ffb0) : juce::Colour (0xffaeb7b0));
     g.setFont (juce::Font (18.0f, juce::Font::bold));
-    g.drawText ("\xc3\x97", close, juce::Justification::centred, false);
+    g.drawText (juce::String::fromUTF8 ("\xc3\x97"), close, juce::Justification::centred, false);
 }
 
 void AboutOverlayComponent::mouseMove (const juce::MouseEvent& e)

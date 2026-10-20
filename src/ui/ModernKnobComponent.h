@@ -27,7 +27,13 @@ public:
     }
 
     void setCompact (bool shouldBeCompact) { compact = shouldBeCompact; repaint(); }
+    void setDisplayName (juce::String n) { displayName = std::move (n); repaint(); }
     juce::String getControlId() const { return controlId; }
+
+    /** Rebind to another APVTS parameter (used for Hz <-> note division). */
+    void rebindTo (const juce::String& parameterID,
+                   const juce::String& newSuffix,
+                   std::function<juce::String (double)> formatter);
 
 private:
     juce::AudioProcessorValueTreeState& state;

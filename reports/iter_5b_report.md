@@ -14,10 +14,11 @@
 - Добавлено модальное окно **About / Credits** по клику на логотип (увеличенная типографика).
 - `F12 Debug Layout` удалён полностью; добавлены hover-курсоры и double-click reset крутилок.
 - Новый `P_WARP_MODE`: `Smooth LFO / Snap Back / Random Snap` — резкий скачок времени
-  задержки с плавным экспоненциальным возвратом.
+  задержки с плавным экспоненциальным возвратом. При активной нотке у `TIME`
+  скачки идут по сетке `P_WARP_SYNC_DIV`, а `WARP SPEED` перестраивается в `WARP DIV`.
 - Windows VST3/Standalone и Linux CLI/snapshot собраны; per-user VST3
   задеплоен и совпадает по MD5 с артефактом сборки.
-- `validate_iter_5b.py`: **30/30 PASS** (включая новый Snap Back / Random Snap warp).
+- `validate_iter_5b.py`: **33/33 PASS** (включая tempo-sync сетку и Snap Back / Random Snap warp).
 
 ## 2. Архитектурные и технические решения
 
@@ -92,9 +93,10 @@ y(x) = shaper(x, G, b) − shaper(0, G, b)
 | Spotlight ring pixels (LOW CUT / WEAR / REPEATS / SPRING) | 923 / 909 / 947 / 894 |
 | Зелёные пиксели в полосе подписи под кольцом | **0** для всех четырёх |
 | About overlay | click logo open + close PASS, card 690×438, крупная типографика |
-| Warp mode Snap Back vs Smooth / Random | RMS diff 0.0972 / 0.0835, без NaN |
-| Валидация | **30/30 PASS** |
-| Windows VST3 | 21 MB, MD5 `09168e21c78168821e5c974da38a8b69` |
+| Warp mode Snap Back vs Smooth / Random | RMS diff 0.0975 / 0.0588, без NaN |
+| Warp note grid: sync 1/8 vs 1/2 | RMS diff 0.0980 на 1/8 vs 1/2; при sync off ровно 0 (PPQ-сетка) |
+| Валидация | **33/33 PASS** |
+| Windows VST3 | 21 MB, MD5 `d89ae13512426f08bf7539bf7d62087a` |
 | Deployed per-user VST3 | MD5 совпадает с артефактом сборки |
 | Коллаж | `reports/iter_5b_plots/visual_summary_collage.png` (1300×6336, 4.1 MB) |
 

@@ -169,8 +169,8 @@
 - [x] **AboutOverlayComponent:** кликабельный логотип, карточка Credits, закрытие `[ × ]` / вне карточки / `Esc`.
 - [x] **F12 Debug Layout удалён:** клавиша, меню, отрисовка, drag/wheel, layout save helpers и `SYS_UI_DEBUG`.
 - [x] **UX polish:** hover-курсоры, double-click reset всех крутилок; кнопки `OFF/HALF/FULL + FB` из HEAD MATRIX удалены.
-- [x] **Time Warp modes:** `Smooth LFO / Snap Back / Random Snap` (`P_WARP_MODE`).
-- [x] **Валидация/коллаж:** `validate_iter_5b.py` — **30/30 PASS**, `reports/iter_5b_plots/visual_summary_collage.png`.
+- [x] **Time Warp modes:** `Smooth LFO / Snap Back / Random Snap` (`P_WARP_MODE`); при нотке у `TIME` сетка скачков синхронизируется с темпом (`P_WARP_SYNC_DIV`) по PPQ хоста, глубина 2–32 % delay time, а `WARP SPEED` перестраивается в `WARP DIV`.
+- [x] **Валидация/коллаж:** `validate_iter_5b.py` — **33/33 PASS**, `reports/iter_5b_plots/visual_summary_collage.png`.
 - [x] **Versions:** git tag `v1.0.0`, `backups/v1.0.0/`, `changelog.md`; v1.1.0 в CMake/About/deploy.
 - [x] **Сборка/деплой:** Linux CLI + snapshot, Windows VST3/Standalone; per-user deploy (system заблокирован, Ableton запущен).
 - [x] **Отчёт:** `reports/iter_5b_report.md`.

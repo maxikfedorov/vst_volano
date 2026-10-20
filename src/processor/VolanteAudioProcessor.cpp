@@ -52,8 +52,16 @@ void VolanteAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     auto snapshot = readParameterSnapshot();
     if (auto* playHead = getPlayHead())
         if (auto position = playHead->getPosition())
+        {
             if (auto bpm = position->getBpm())
                 snapshot.hostBpm = (float) juce::jlimit (20.0, 400.0, *bpm);
+
+            if (auto ppq = position->getPpqPosition())
+            {
+                snapshot.hostPpq = *ppq;
+                snapshot.hostPpqValid = position->getIsPlaying();
+            }
+        }
 
     engine.setParameters (snapshot);
 
@@ -173,6 +181,7 @@ ParameterSnapshot VolanteAudioProcessor::readParameterSnapshot() const
     s.warpAmount = getParameterValue (P_WARP_AMOUNT);
     s.warpSpeed  = getParameterValue (P_WARP_SPEED);
     s.warpMode   = juce::roundToInt (getParameterValue (P_WARP_MODE));
+    s.warpSyncDivision = juce::roundToInt (getParameterValue (P_WARP_SYNC_DIV));
 
     s.speed = juce::roundToInt (getParameterValue (P_SPEED));
     s.type  = juce::roundToInt (getParameterValue (P_TYPE));

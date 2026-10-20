@@ -101,6 +101,7 @@ void VolanteEngine::prepare (double sampleRate, int maxBlockSize, int numChannel
     warpSnapTimer = 0.0;
     warpSnapOffsetMs = 0.0f;
     warpSnapSign = 1.0f;
+    warpLastGridIndex = std::numeric_limits<juce::int64>::min();
     warpRandomState = 0x9e3779b9u;
 
     prepared = true;
@@ -134,6 +135,7 @@ void VolanteEngine::reset()
     warpSnapTimer = 0.0;
     warpSnapOffsetMs = 0.0f;
     warpSnapSign = 1.0f;
+    warpLastGridIndex = std::numeric_limits<juce::int64>::min();
 }
 
 void VolanteEngine::setParameters (const ParameterSnapshot& snapshot)
@@ -232,10 +234,19 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
             const float amount = juce::jlimit (0.0f, 10.0f, parameters.warpAmount) / 10.0f;
             const float depthMs = (15.0f + 6.5f * parameters.warpAmount) * 1.35f;
             const int mode = juce::jlimit (0, 2, parameters.warpMode);
+            const bool synced = parameters.tempoSync;
+            const int division = juce::jlimit (0, tempo::numDivisions - 1,
+                                               parameters.warpSyncDivision);
+            const double divisionMs = tempo::millisecondsForDivision (division,
+                                                                      (double) parameters.hostBpm);
+            const double effectiveRate = synced ? (1000.0 / juce::jmax (10.0, divisionMs))
+                                                : speed;
 
             if (mode == 0)
             {
-                warpPhase += 2.0 * juce::MathConstants<double>::pi * speed * blockSeconds;
+                // In note mode the LFO completes exactly one cycle per selected
+                // division, so the dive lands on the same grid as TIME.
+                warpPhase += 2.0 * juce::MathConstants<double>::pi * effectiveRate * blockSeconds;
                 if (warpPhase >= 2.0 * juce::MathConstants<double>::pi)
                     warpPhase -= 2.0 * juce::MathConstants<double>::pi;
 
@@ -245,13 +256,37 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
             }
             else
             {
-                const double interval = 1.0 / juce::jmax (0.05, speed);
-                warpSnapTimer += blockSeconds;
+                bool trigger = false;
+                double interval = 1.0 / juce::jmax (0.05, effectiveRate);
 
-                if (warpSnapTimer >= interval)
+                if (synced && parameters.hostPpqValid)
                 {
-                    warpSnapTimer -= interval;
+                    // Host-locked grid: jump exactly when a new note division
+                    // starts, so every strong beat is aligned with the DAW.
+                    const double beatsPerDivision = tempo::divisionBeats[division];
+                    const auto gridIndex = (juce::int64) std::floor (
+                        parameters.hostPpq / beatsPerDivision);
 
+                    if (warpLastGridIndex == std::numeric_limits<juce::int64>::min())
+                        warpLastGridIndex = gridIndex;
+                    else if (gridIndex != warpLastGridIndex)
+                    {
+                        warpLastGridIndex = gridIndex;
+                        trigger = true;
+                    }
+                }
+                else
+                {
+                    warpSnapTimer += blockSeconds;
+                    if (warpSnapTimer >= interval)
+                    {
+                        warpSnapTimer -= interval;
+                        trigger = true;
+                    }
+                }
+
+                if (trigger)
+                {
                     if (mode == 1)
                     {
                         warpSnapSign = -warpSnapSign;
@@ -260,16 +295,17 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
                     {
                         warpRandomState = warpRandomState * 1664525u + 1013904223u;
                         warpSnapSign = (warpRandomState & 0x80000000u) != 0 ? 1.0f : -1.0f;
-                        const float jitter = (float) ((warpRandomState >> 8) & 0xffffu) / 65535.0f;
-                        warpSnapTimer -= interval * 0.45 * (double) jitter;
                     }
 
-                    // The jump is deliberately much larger than the LFO depth:
-                    // a fast tape-speed lurch, then the return is exponential.
-                    warpSnapOffsetMs = warpSnapSign * depthMs * (0.75f + 0.75f * amount);
+                    // Jump depth is a fraction of the current delay time:
+                    // 2 % at Amount 0 up to 32 % at Amount 10, capped at 180 ms.
+                    const float jumpMs = juce::jlimit (3.0f, 180.0f,
+                        getEffectiveTimeMs() * (0.02f + 0.030f * amount));
+                    warpSnapOffsetMs = warpSnapSign * jumpMs;
                 }
 
-                const double returnMs = juce::jlimit (140.0, 950.0, interval * 1000.0 * 0.42);
+                const double returnMs = juce::jlimit (80.0, 950.0,
+                                                      interval * 1000.0 * (synced ? 0.34 : 0.42));
                 const float decay = (float) std::exp (-blockSeconds * 1000.0 / returnMs);
                 warpSnapOffsetMs *= decay;
 

@@ -29,6 +29,28 @@ ModernKnobComponent::ModernKnobComponent (juce::AudioProcessorValueTreeState& ap
                                                 ranged->getDefaultValue()));
 }
 
+void ModernKnobComponent::rebindTo (const juce::String& parameterID,
+                                    const juce::String& newSuffix,
+                                    std::function<juce::String (double)> formatter)
+{
+    attachment.reset();
+    controlId = parameterID;
+    suffix = newSuffix;
+    setTextValueSuffix (suffix);
+    textFromValueFunction = std::move (formatter);
+
+    attachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (
+        state, parameterID, *this);
+
+    if (auto* p = state.getParameter (parameterID))
+        if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (p))
+            setDoubleClickReturnValue (true, ranged->getNormalisableRange().convertFrom0to1 (
+                                                ranged->getDefaultValue()));
+
+    setValue (getValue(), juce::dontSendNotification);
+    repaint();
+}
+
 void ModernKnobComponent::mouseEnter (const juce::MouseEvent& e)
 {
     hovered = true;
