@@ -9,7 +9,7 @@ namespace volante
 class GlyphButton final : public juce::Button
 {
 public:
-    enum class Glyph { Undo, Redo, CopyRight, CopyLeft, SettingsDots };
+    enum class Glyph { Undo, Redo, CopyRight, CopyLeft, SettingsDots, Save };
 
     explicit GlyphButton (Glyph glyphToUse);
     void setGlyph (Glyph newGlyph) { glyph = newGlyph; repaint(); }

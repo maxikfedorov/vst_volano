@@ -36,6 +36,11 @@ public:
     }
     void setStepSize (double step) { stepSize = step; }
     void setMinimalStyle (bool shouldBeMinimal) { minimalStyle = shouldBeMinimal; repaint(); }
+    void setContactShadowVisible (bool shouldBeVisible)
+    {
+        contactShadowVisible = shouldBeVisible;
+        repaint();
+    }
     void setShiftDragCallback (std::function<void()> callback)
     {
         onShiftDrag = std::move (callback);
@@ -54,6 +59,7 @@ private:
     std::function<void()> onShiftDrag;
     bool hovered = false;
     bool minimalStyle = false;
+    bool contactShadowVisible = true;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> attachment;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (KnobComponent)

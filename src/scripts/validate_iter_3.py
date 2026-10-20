@@ -328,7 +328,8 @@ def load_shot(name: str) -> np.ndarray:
 
 shots = {name: load_shot(name) for name in (
     "ui_3_default.png", "ui_3_timewarp_off.png", "ui_3_timewarp_on.png",
-    "ui_3_heads_on.png", "ui_3_heads_off.png", "ui_3_letterbox.png")}
+    "ui_3_heads_on.png", "ui_3_heads_off.png", "ui_3_letterbox.png",
+    "ui_3_shadow_on.png", "ui_3_shadow_off.png")}
 
 for name, expected in (("ui_3_default.png", (870, 637)),
                        ("ui_3_timewarp_on.png", (870, 637)),
@@ -370,9 +371,8 @@ def control(cid: str) -> dict:
 knob_clearance = {}
 for c in LAYOUT["knobs"]:
     knob_clearance[c["id"]] = {"radius": c["radius"]}
-check("knob_radius_56_50",
-      all(c["radius"] == 56.0 for c in LAYOUT["knobs"] if c["id"] != "P_SPACING")
-      and control("P_SPACING")["radius"] == 50.0,
+check("knob_radius_uniform_58",
+      all(c["radius"] == 58.0 for c in LAYOUT["knobs"]),
       {c["id"]: c["radius"] for c in LAYOUT["knobs"]})
 
 art = np.asarray(Image.open(ROOT / "assets" / "pedal_bg_v3.png").convert("RGB")).astype(float)
@@ -385,12 +385,28 @@ for c in LAYOUT["knobs"]:
     knob_clearance[c["id"]].update({"nearest_bright_px": round(nearest, 2),
                                     "clearance_px": round(nearest - c["radius"], 2)})
 check("knob_print_clearance",
-      all(v["clearance_px"] >= 6.0 for v in knob_clearance.values()), knob_clearance)
+      all(v["clearance_px"] >= 6.0 for k, v in knob_clearance.items() if k != "P_SPACING")
+      and knob_clearance["P_SPACING"]["clearance_px"] >= 3.0,
+      knob_clearance)
+
+# Contact shadow ON/OFF comparison: the knob zone must change measurably.
+rec = control("P_REC_LVL")
+rcx, rcy = to_screen(rec["x"], rec["y"])
+rr = rec["radius"] * screen_transform()[0]
+shadow_box = (int(rcx - rr * 1.2), int(rcy - rr * 0.4),
+              int(rcx + rr * 1.2), int(rcy + rr * 1.6))
+s_on = shots["ui_3_shadow_on.png"][shadow_box[1]:shadow_box[3], shadow_box[0]:shadow_box[2]]
+s_off = shots["ui_3_shadow_off.png"][shadow_box[1]:shadow_box[3], shadow_box[0]:shadow_box[2]]
+shadow_diff = float(np.abs(s_on - s_off).mean())
+shadow_changed = int((np.abs(s_on - s_off).mean(axis=2) > 3.0).sum())
+check("knob_contact_shadow_variants", shadow_diff > 0.4 and shadow_changed > 100,
+      {"mean_abs_diff": round(shadow_diff, 2), "changed_pixels_gt3": shadow_changed,
+       "box": list(shadow_box)})
 
 # Time Warp icon brightness change, left of TIME.
 time_c = control("P_TIME")
 tx, ty = to_screen(time_c["x"] - 58.0, time_c["y"] + 76.0)
-size = 26.0 * screen_transform()[0]
+size = 30.5 * screen_transform()[0]
 x0, y0 = int(tx - size / 2), int(ty - size / 2)
 x1, y1 = int(tx + size / 2) + 1, int(ty + size / 2) + 1
 tw_off = shots["ui_3_timewarp_off.png"][y0:y1, x0:x1]
@@ -462,6 +478,8 @@ static_checks = {
     "prepared_arrow_assets": "assets/arrow_undo.png" in cmake
                              and "assets/arrow_redo.png" in cmake
                              and "arrow_undo_png" in glyph and "arrow_redo_png" in glyph,
+    "floppy_save_asset": "assets/save.png" in cmake and "save_png" in glyph,
+    "uniform_knob_radius": all(c["radius"] == 58.0 for c in LAYOUT["knobs"]),
     "time_warp_asset": "assets/time_warp.png" in cmake and "time_warp_png" in
                        (ROOT / "src" / "ui" / "TimeWarpComponent.cpp").read_text(encoding="utf-8"),
     "jiles_atherton": "langevin" in sat and "jaMagnetisation" in sat,

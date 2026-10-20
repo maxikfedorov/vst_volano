@@ -126,6 +126,8 @@ def main() -> None:
     heads = load("ui_3_heads_on.png")
     warp_on = load("ui_3_timewarp_on.png")
     warp_off = load("ui_3_timewarp_off.png")
+    shadow_on = load("ui_3_shadow_on.png")
+    shadow_off = load("ui_3_shadow_off.png")
     hyst = load("hysteresis_loops.png")
 
     # 1. Full 100 % window.
@@ -142,19 +144,27 @@ def main() -> None:
     time_off = zoom(warp_off, time_box, 3.0)
     time_pair = side_by_side(time_on, time_off, "P_WARP_ON = 1  (100 %)", "P_WARP_ON = 0  (28 %)")
 
-    # 4. Top-Bar strip: undo/redo arrows and small MIX knob.
+    # 4. Top-Bar strip: Undo/Redo arrows, floppy save and small MIX knob.
     top_bar = default.crop((90, 0, 690, 48))
     top_bar = top_bar.resize((int(top_bar.width * 2.0), int(top_bar.height * 2.0)),
                              Image.Resampling.LANCZOS)
 
-    # 5. Hysteresis plot.
+    # 5. Knob contact-shadow comparison.
+    shadow_box = screen_box(110, 320, 230, 430)
+    shadow_pair = side_by_side(
+        zoom(shadow_on, shadow_box, 4.0),
+        zoom(shadow_off, shadow_box, 4.0),
+        "CONTACT SHADOW ON", "CONTACT SHADOW OFF")
+    shadow_pair.save(PLOTS / "knob_shadow_compare.png", optimize=True)
+
+    # 6. Hysteresis plot.
     hyst_w = CONTENT
     hyst_h = round(hyst.height * hyst_w / hyst.width)
     hyst_img = hyst.resize((hyst_w, hyst_h), Image.Resampling.LANCZOS)
 
     # Estimate total height first.
     heights = [full.height, heads_zoom.height, time_pair.height,
-               top_bar.height, hyst_img.height]
+               top_bar.height, shadow_pair.height, hyst_img.height]
     total = MARGIN + 86 + sum(20 + 68 + h + 20 + GAP for h in heights) + 110
     canvas = Image.new("RGB", (WIDTH, total), BG)
     draw = ImageDraw.Draw(canvas)
@@ -173,11 +183,13 @@ def main() -> None:
     top = card(draw, canvas, top, "02", "Head buttons 1–4: no green square halo",
                "3·r_lens bounds · halo 2.2·r_lens · measured diag/axis = 1.03–1.05",
                heads_zoom)
-    top = card(draw, canvas, top, "03", "TIME: Time Warp left · note right · R = 56 px",
-               "PNG icon opacity 1.0 / 0.28 · knob print clearance 8.6–11.9 px", time_pair)
-    top = card(draw, canvas, top, "04", "Top-Bar: prepared Undo/Redo arrows · MIX R = 8.75 px",
-               "White-on-transparent assets · MIX reduced and clear of the label", top_bar)
-    top = card(draw, canvas, top, "05", "Tape Jiles-Atherton hysteresis loop",
+    top = card(draw, canvas, top, "03", "TIME: Time Warp left · note right · all knobs R = 58 px",
+               "Time Warp icon +17 % · opacity 1.0 / 0.28 · uniform knob size", time_pair)
+    top = card(draw, canvas, top, "04", "Top-Bar: PNG arrows · floppy Save · MIX R = 8.75 px",
+               "Prepared white assets · one contextual Save button · MIX clear of the label", top_bar)
+    top = card(draw, canvas, top, "05", "Knob contact shadow: with / without",
+               "Same R = 58 px in both variants · choose the preferred look", shadow_pair)
+    top = card(draw, canvas, top, "06", "Tape Jiles-Atherton hysteresis loop",
                "Loop area 0.0206 @ Rec 2 · 0.0024 @ Rec 7 · 0.0 for linear bypass",
                hyst_img)
 
@@ -185,7 +197,7 @@ def main() -> None:
     footer_y = top + 8
     draw.line([(MARGIN, footer_y), (WIDTH - MARGIN, footer_y)], fill=CARD_EDGE, width=1)
     draw.text((MARGIN, footer_y + 16),
-              "validate_iter_3.py: 40/40 PASS · Zero-Fizz +74.7…80.7 dB @ 100 Hz · "
+              "validate_iter_3.py: 43/43 PASS · Zero-Fizz +74.7…80.7 dB @ 100 Hz · "
               "+2.29 dB drive density · 0 NaN / 0 clips",
               fill=TEXT, font=F_MONO)
     draw.text((MARGIN, footer_y + 42),

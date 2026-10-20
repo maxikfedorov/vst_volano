@@ -209,7 +209,7 @@ void PedalCanvas::updateControlBounds()
         {
             // Symmetric twin of the music note on the other side of TIME.
             const auto centre = transform.toScreen ({ c->x - 58.0f, c->y + 76.0f });
-            const int size = juce::jmax (10, juce::roundToInt (26.0f * transform.scale));
+            const int size = juce::jmax (10, juce::roundToInt (30.5f * transform.scale));
             timeWarpIcon->setBounds (juce::roundToInt (centre.x) - size / 2,
                                      juce::roundToInt (centre.y) - size / 2, size, size);
         }
@@ -551,6 +551,12 @@ void PedalCanvas::setAllLedsForTest (bool shouldBeOn)
 {
     for (auto* led : leds)
         led->setOn (shouldBeOn);
+}
+
+void PedalCanvas::setKnobShadowForTest (bool shouldBeVisible)
+{
+    for (auto* knob : knobs)
+        knob->setContactShadowVisible (shouldBeVisible);
 }
 
 } // namespace volante

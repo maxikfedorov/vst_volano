@@ -27,8 +27,8 @@
         "block_size": 512,
         "bits": 32,
         "bypass": false,
-        "render_ms": 339.164,
-        "realtime_factor": 0.1131,
+        "render_ms": 358.001,
+        "realtime_factor": 0.1193,
         "latency_samples": 61,
         "host_bpm": 120.0,
         "effective_time_ms": 100.0,
@@ -60,8 +60,8 @@
         "block_size": 512,
         "bits": 32,
         "bypass": false,
-        "render_ms": 270.915,
-        "realtime_factor": 0.0903,
+        "render_ms": 294.921,
+        "realtime_factor": 0.0983,
         "latency_samples": 61,
         "host_bpm": 120.0,
         "effective_time_ms": 100.0,
@@ -93,8 +93,8 @@
         "block_size": 512,
         "bits": 32,
         "bypass": false,
-        "render_ms": 248.136,
-        "realtime_factor": 0.0827,
+        "render_ms": 263.053,
+        "realtime_factor": 0.0877,
         "latency_samples": 61,
         "host_bpm": 120.0,
         "effective_time_ms": 100.0,
@@ -126,8 +126,8 @@
         "block_size": 512,
         "bits": 32,
         "bypass": false,
-        "render_ms": 325.672,
-        "realtime_factor": 0.1086,
+        "render_ms": 345.015,
+        "realtime_factor": 0.115,
         "latency_samples": 61,
         "host_bpm": 120.0,
         "effective_time_ms": 100.0,
@@ -159,8 +159,8 @@
         "block_size": 512,
         "bits": 32,
         "bypass": false,
-        "render_ms": 283.107,
-        "realtime_factor": 0.0944,
+        "render_ms": 295.408,
+        "realtime_factor": 0.0985,
         "latency_samples": 61,
         "host_bpm": 120.0,
         "effective_time_ms": 100.0,
@@ -192,8 +192,8 @@
         "block_size": 512,
         "bits": 32,
         "bypass": false,
-        "render_ms": 246.96,
-        "realtime_factor": 0.0823,
+        "render_ms": 270.372,
+        "realtime_factor": 0.0901,
         "latency_samples": 61,
         "host_bpm": 120.0,
         "effective_time_ms": 100.0,
@@ -220,9 +220,9 @@
   },
   "ui": {
     "time_warp": {
-      "mean_abs_diff": 31.23,
-      "luminance_off": 51.68,
-      "luminance_on": 82.58
+      "mean_abs_diff": 30.78,
+      "luminance_off": 51.56,
+      "luminance_on": 81.99
     },
     "head_halo": {
       "H_PB_1": {
@@ -249,49 +249,49 @@
     "mix_radius_px": 8.75,
     "knob_clearance": {
       "P_REC_LVL": {
-        "radius": 56.0,
+        "radius": 58.0,
         "nearest_bright_px": 65.59,
-        "clearance_px": 9.59
+        "clearance_px": 7.59
       },
       "P_MECH": {
-        "radius": 56.0,
+        "radius": 58.0,
         "nearest_bright_px": 65.59,
-        "clearance_px": 9.59
+        "clearance_px": 7.59
       },
       "P_TIME": {
-        "radius": 56.0,
+        "radius": 58.0,
         "nearest_bright_px": 64.59,
-        "clearance_px": 8.59
+        "clearance_px": 6.59
       },
       "P_REPEATS": {
-        "radius": 56.0,
+        "radius": 58.0,
         "nearest_bright_px": 64.59,
-        "clearance_px": 8.59
+        "clearance_px": 6.59
       },
       "P_ECHO_LVL": {
-        "radius": 56.0,
+        "radius": 58.0,
         "nearest_bright_px": 64.59,
-        "clearance_px": 8.59
+        "clearance_px": 6.59
       },
       "P_LOW_CUT": {
-        "radius": 56.0,
+        "radius": 58.0,
         "nearest_bright_px": 66.87,
-        "clearance_px": 10.87
+        "clearance_px": 8.87
       },
       "P_WEAR": {
-        "radius": 56.0,
+        "radius": 58.0,
         "nearest_bright_px": 66.86,
-        "clearance_px": 10.86
+        "clearance_px": 8.86
       },
       "P_SPACING": {
-        "radius": 50.0,
+        "radius": 58.0,
         "nearest_bright_px": 61.19,
-        "clearance_px": 11.19
+        "clearance_px": 3.19
       },
       "P_SPRING": {
-        "radius": 56.0,
+        "radius": 58.0,
         "nearest_bright_px": 67.86,
-        "clearance_px": 11.86
+        "clearance_px": 9.86
       }
     }
   },
@@ -318,8 +318,8 @@
       "latency_samples": 61
     },
     "iter3_guitar_time_warp_enhanced.wav": {
-      "peak_dbfs": -7.63,
-      "rms_dbfs": -25.982,
+      "peak_dbfs": -7.37,
+      "rms_dbfs": -26.059,
       "non_finite_samples": 0,
       "clipped_samples": 0,
       "latency_samples": 61
@@ -464,8 +464,8 @@
       "check": "musical_iter3_guitar_time_warp_enhanced.wav",
       "pass": true,
       "detail": {
-        "peak_dbfs": -7.63,
-        "rms_dbfs": -25.982,
+        "peak_dbfs": -7.37,
+        "rms_dbfs": -26.059,
         "non_finite_samples": 0,
         "clipped_samples": 0,
         "latency_samples": 61
@@ -514,18 +514,18 @@
       }
     },
     {
-      "check": "knob_radius_56_50",
+      "check": "knob_radius_uniform_58",
       "pass": true,
       "detail": {
-        "P_REC_LVL": 56.0,
-        "P_MECH": 56.0,
-        "P_TIME": 56.0,
-        "P_REPEATS": 56.0,
-        "P_ECHO_LVL": 56.0,
-        "P_LOW_CUT": 56.0,
-        "P_WEAR": 56.0,
-        "P_SPACING": 50.0,
-        "P_SPRING": 56.0
+        "P_REC_LVL": 58.0,
+        "P_MECH": 58.0,
+        "P_TIME": 58.0,
+        "P_REPEATS": 58.0,
+        "P_ECHO_LVL": 58.0,
+        "P_LOW_CUT": 58.0,
+        "P_WEAR": 58.0,
+        "P_SPACING": 58.0,
+        "P_SPRING": 58.0
       }
     },
     {
@@ -533,50 +533,64 @@
       "pass": true,
       "detail": {
         "P_REC_LVL": {
-          "radius": 56.0,
+          "radius": 58.0,
           "nearest_bright_px": 65.59,
-          "clearance_px": 9.59
+          "clearance_px": 7.59
         },
         "P_MECH": {
-          "radius": 56.0,
+          "radius": 58.0,
           "nearest_bright_px": 65.59,
-          "clearance_px": 9.59
+          "clearance_px": 7.59
         },
         "P_TIME": {
-          "radius": 56.0,
+          "radius": 58.0,
           "nearest_bright_px": 64.59,
-          "clearance_px": 8.59
+          "clearance_px": 6.59
         },
         "P_REPEATS": {
-          "radius": 56.0,
+          "radius": 58.0,
           "nearest_bright_px": 64.59,
-          "clearance_px": 8.59
+          "clearance_px": 6.59
         },
         "P_ECHO_LVL": {
-          "radius": 56.0,
+          "radius": 58.0,
           "nearest_bright_px": 64.59,
-          "clearance_px": 8.59
+          "clearance_px": 6.59
         },
         "P_LOW_CUT": {
-          "radius": 56.0,
+          "radius": 58.0,
           "nearest_bright_px": 66.87,
-          "clearance_px": 10.87
+          "clearance_px": 8.87
         },
         "P_WEAR": {
-          "radius": 56.0,
+          "radius": 58.0,
           "nearest_bright_px": 66.86,
-          "clearance_px": 10.86
+          "clearance_px": 8.86
         },
         "P_SPACING": {
-          "radius": 50.0,
+          "radius": 58.0,
           "nearest_bright_px": 61.19,
-          "clearance_px": 11.19
+          "clearance_px": 3.19
         },
         "P_SPRING": {
-          "radius": 56.0,
+          "radius": 58.0,
           "nearest_bright_px": 67.86,
-          "clearance_px": 11.86
+          "clearance_px": 9.86
         }
+      }
+    },
+    {
+      "check": "knob_contact_shadow_variants",
+      "pass": true,
+      "detail": {
+        "mean_abs_diff": 0.79,
+        "changed_pixels_gt3": 497,
+        "box": [
+          47,
+          145,
+          149,
+          230
+        ]
       }
     },
     {
@@ -584,14 +598,14 @@
       "pass": true,
       "detail": {
         "box": [
-          381,
-          208,
-          401,
-          228
+          379,
+          206,
+          402,
+          229
         ],
-        "mean_abs_diff": 31.23,
-        "luminance_off": 51.68,
-        "luminance_on": 82.58
+        "mean_abs_diff": 30.78,
+        "luminance_off": 51.56,
+        "luminance_on": 81.99
       }
     },
     {
@@ -643,7 +657,7 @@
       "detail": {
         "left_mean": 26.33,
         "right_mean": 26.33,
-        "top_bar_mean": 33.89
+        "top_bar_mean": 31.88
       }
     },
     {
@@ -676,6 +690,20 @@
     },
     {
       "check": "prepared_arrow_assets",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "floppy_save_asset",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "uniform_knob_radius",
       "pass": true,
       "detail": {
         "source": "static"

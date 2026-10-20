@@ -88,6 +88,22 @@ void GlyphButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
         g.strokePath (icon, juce::PathStrokeType (1.8f, juce::PathStrokeType::curved,
                                                   juce::PathStrokeType::rounded));
     }
+    else if (glyph == Glyph::Save)
+    {
+        // Prepared white floppy artwork from assets/save.png.
+        auto save = juce::ImageCache::getFromMemory (BinaryData::save_png,
+                                                     BinaryData::save_pngSize);
+        if (save.isValid())
+        {
+            const auto iconRect = getLocalBounds().toFloat().reduced (1.5f);
+            g.setOpacity (isEnabled() ? 1.0f : 0.45f);
+            g.drawImage (save, iconRect,
+                         juce::RectanglePlacement::centred
+                             | juce::RectanglePlacement::onlyReduceInSize);
+            g.setOpacity (1.0f);
+            return;
+        }
+    }
     else if (glyph == Glyph::SettingsDots)
     {
         const float radius = juce::jmax (1.15f, r * 0.20f);

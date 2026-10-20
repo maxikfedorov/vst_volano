@@ -66,11 +66,11 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
         mainContent.addAndMakeVisible (button);
     };
 
-    for (auto* b : { &undoButton, &redoButton, &copyButton, &settingsButton })
+    for (auto* b : { &undoButton, &redoButton, &copyButton, &settingsButton, &saveButton })
         mainContent.addAndMakeVisible (*b);
 
     for (auto* b : { &presetPrevButton, &presetNextButton,
-                     &savePresetButton, &saveAsPresetButton, &aButton, &bButton,
+                     &aButton, &bButton,
                      &warpButton, &advancedButton, &helpButton })
         setupButton (*b);
 
@@ -126,8 +126,12 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
             presetBox.setSelectedItemIndex (index, juce::sendNotificationSync);
         }
     };
-    savePresetButton.onClick = [this] { savePreset (false); };
-    saveAsPresetButton.onClick = [this] { savePreset (true); };
+    saveButton.onClick = [this]
+    {
+        // Floppy = contextual save. Shift-click forces Save As.
+        const auto mods = juce::ModifierKeys::getCurrentModifiers();
+        savePreset (mods.isShiftDown() || mods.isRightButtonDown());
+    };
 
     aButton.onClick = [this] { switchAB (true); };
     bButton.onClick = [this] { switchAB (false); };
@@ -349,8 +353,7 @@ void VolanteAudioProcessorEditor::resized()
     presetPrevButton.setBounds (178, 10, 20, 28);
     presetBox.setBounds (200, 10, 116, 28);
     presetNextButton.setBounds (318, 10, 20, 28);
-    savePresetButton.setBounds (342, 10, 36, 28);
-    saveAsPresetButton.setBounds (382, 10, 64, 28);
+    saveButton.setBounds (380, 10, 28, 28);
 
     aButton.setBounds (454, 10, 22, 28);
     copyButton.setBounds (480, 10, 26, 28);
@@ -482,6 +485,12 @@ void VolanteAudioProcessorEditor::setLedDemoForTest (bool allOn)
         canvas->setAllLedsForTest (allOn);
 }
 
+void VolanteAudioProcessorEditor::setKnobShadowForTest (bool shouldBeVisible)
+{
+    if (canvas != nullptr)
+        canvas->setKnobShadowForTest (shouldBeVisible);
+}
+
 void VolanteAudioProcessorEditor::setSwitchStatesForTest (int typeValue, int speedValue)
 {
     setParameterValue (params::P_TYPE, (float) typeValue);
@@ -601,8 +610,7 @@ void VolanteAudioProcessorEditor::toggleHelpMode()
     tip (presetPrevButton, "PREVIOUS PRESET\nSteps backward through the factory and user preset list.");
     tip (presetNextButton, "NEXT PRESET\nSteps forward through the factory and user preset list.");
     tip (presetBox, "PRESET\nSelect a factory voice or a user preset XML.");
-    tip (savePresetButton, "SAVE\nOverwrites the current user preset or opens Save As for a factory voice.");
-    tip (saveAsPresetButton, "SAVE AS...\nStores the complete APVTS state in Documents/VolanteClone/Presets.");
+    tip (saveButton, "SAVE - Floppy\nClick: overwrite the current user preset (or Save As for a factory voice). Shift-click: Save As...");
     tip (aButton, "A SLOT\nInstant recall of the first A/B comparison state.");
     tip (bButton, "B SLOT\nInstant recall of the second A/B comparison state.");
     tip (copyButton, slotA ? "Copy A to B\nCopies the active A slot into B."

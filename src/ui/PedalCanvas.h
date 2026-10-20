@@ -49,6 +49,7 @@ public:
     void updateTapLeds();
     void setTapLed (bool shouldBeOn);
     void setAllLedsForTest (bool shouldBeOn);
+    void setKnobShadowForTest (bool shouldBeVisible);
 
     std::function<void()> onTap;
     std::function<void (const juce::String&)> onStatus;

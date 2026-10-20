@@ -191,7 +191,7 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
                 warpPhase -= 2.0 * juce::MathConstants<double>::pi;
 
             const float amount = juce::jlimit (0.0f, 10.0f, parameters.warpAmount) / 10.0f;
-            const float depthMs = (15.0f + 6.5f * parameters.warpAmount) * 1.5f;
+            const float depthMs = (15.0f + 6.5f * parameters.warpAmount) * 1.35f;
             const float lfo = (float) std::sin (warpPhase);
             const float offset = depthMs * amount * (0.65f * lfo + 0.35f * warpEnvelope);
             delayLine->setTimeMs ((double) (getEffectiveTimeMs() + offset));

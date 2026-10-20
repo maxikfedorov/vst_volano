@@ -122,6 +122,18 @@ int main (int argc, char** argv)
     writeSnap ("ui_2e_default.png");
     writeSnap ("ui_3_default.png");
 
+    // --- Iteration 3: knob contact shadow comparison --------------------
+    pedalEditor->setKnobShadowForTest (true);
+    pumpMessages (60);
+    writeSnap ("ui_3_shadow_on.png");
+
+    pedalEditor->setKnobShadowForTest (false);
+    pumpMessages (60);
+    writeSnap ("ui_3_shadow_off.png");
+
+    pedalEditor->setKnobShadowForTest (true);
+    pumpMessages (40);
+
     // --- Iteration 3: Time Warp icon on the pedal ------------------------
     pedalEditor->setTimeWarpForTest (false);
     pumpMessages (80);

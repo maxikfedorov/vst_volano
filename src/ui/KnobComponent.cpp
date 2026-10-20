@@ -65,15 +65,18 @@ void KnobComponent::paint (juce::Graphics& g)
     }
 
     // Static, non-rotating contact shadow on the pedal surface.
-    auto shadow = juce::Rectangle<float> (radius * 2.05f, radius * 1.55f)
-                      .withCentre (centre.translated (0.0f, radius * 0.16f));
-    juce::ColourGradient shadowGradient (juce::Colours::black.withAlpha (0.42f),
-                                         centre.x, shadow.getCentreY(),
-                                         juce::Colours::transparentBlack,
-                                         centre.x, shadow.getBottom(), false);
-    shadowGradient.addColour (0.55, juce::Colours::black.withAlpha (0.20f));
-    g.setGradientFill (shadowGradient);
-    g.fillEllipse (shadow);
+    if (contactShadowVisible)
+    {
+        auto shadow = juce::Rectangle<float> (radius * 2.05f, radius * 1.55f)
+                          .withCentre (centre.translated (0.0f, radius * 0.16f));
+        juce::ColourGradient shadowGradient (juce::Colours::black.withAlpha (0.42f),
+                                             centre.x, shadow.getCentreY(),
+                                             juce::Colours::transparentBlack,
+                                             centre.x, shadow.getBottom(), false);
+        shadowGradient.addColour (0.55, juce::Colours::black.withAlpha (0.20f));
+        g.setGradientFill (shadowGradient);
+        g.fillEllipse (shadow);
+    }
 
     const double normalised = getMaximum() > getMinimum()
         ? (getValue() - getMinimum()) / (getMaximum() - getMinimum())

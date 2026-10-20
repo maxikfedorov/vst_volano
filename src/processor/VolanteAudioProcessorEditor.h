@@ -47,6 +47,7 @@ public:
     juce::String getTimeKnobTextForTest() const;
     void setTempoSyncForTest (bool sync);
     void setLedDemoForTest (bool allOn);
+    void setKnobShadowForTest (bool shouldBeVisible);
 
     /** Test hook: force P_TYPE / P_SPEED choices (0=down, 1=mid, 2=up). */
     void setSwitchStatesForTest (int typeValue, int speedValue);
@@ -104,8 +105,7 @@ private:
     GlyphButton redoButton { GlyphButton::Glyph::Redo };
     juce::TextButton presetPrevButton { "<" };
     juce::TextButton presetNextButton { ">" };
-    juce::TextButton savePresetButton { "Save" };
-    juce::TextButton saveAsPresetButton { "Save As..." };
+    GlyphButton saveButton { GlyphButton::Glyph::Save };
     juce::ComboBox presetBox;
     juce::TextButton aButton { "A" };
     juce::TextButton bButton { "B" };

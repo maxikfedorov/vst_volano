@@ -1,7 +1,7 @@
 # VolanteClone — Iteration 3 report
 
 **Date:** 2026-10-20  
-**Status:** COMPLETE — Zero-Fizz Fat Saturation engine, UI/UX hotfix, 40/40 numeric checks, Linux + Windows artifacts built and deployed.  
+**Status:** COMPLETE — Zero-Fizz Fat Saturation engine, UI/UX hotfix, 43/43 numeric checks, Linux + Windows artifacts built and deployed.  
 **Baseline commit:** `2E` (CV-calibrated v3 pedal, committed at the start of this session)  
 **Previous report:** `reports/iter_2E_report.md`
 
@@ -15,9 +15,9 @@ Iteration 3 объединила 3A (математика/калибровка) 
 2. **`Tape`** использует Jiles-Atherton / Langevin модель магнитного домена с bias и реальной петлёй гистерезиса; **`Drum`** — двухкаскадный асимметричный tube/diode waveshaper с усиленными `2f/4f`; **`Studio`** — Thall-кроссовер 160 Hz, компрессия низа + октавная плотность и плотный верх.
 3. **Zero-Fizz доказан цифрами:** отношение `Low+Even / Fizz >7 kHz` выросло против наивного hard-clipper на **74.8…80.7 dB** на 100 Hz и на **13.5…24.8 dB** на 1 kHz.
 4. **Auto-gain:** при `P_REC_LVL 3 → 10` субъективная плотность выросла на **+2.29 dB** без клиппинга и без NaN.
-5. **UI/UX:** убраны зелёные квадраты вокруг линз, увеличены bounds до `3·r_lens`; крутилки `56/50 px`; `MIX` уменьшен до радиуса `8.75 px`; Undo/Redo используют подготовленные PNG-стрелки из `assets/`; `WARP` убран из Top-Bar, `time_warp.png` стоит слева от `TIME`; нативный ресайз отключён, поля леттербокса тёмные, Top-Bar на всю ширину.
-6. **Mechanics / Time Warp усилены:** Wow до `±6.3 ms`, Flutter до `±0.85 ms`, Crinkle с амплитудной модуляцией; `P_WARP_AMOUNT` default `6.5`, глубина `×1.5`, envelope отзывчивее.
-7. **Валидатор:** `src/scripts/validate_iter_3.py` — **40/40 PASS** (`reports/iter_3_plots/ui_3_validation.json`).
+5. **UI/UX:** убраны зелёные квадраты вокруг линз, увеличены bounds до `3·r_lens`; все 9 крутилок унифицированы до `R = 58 px`; `MIX` уменьшен до радиуса `8.75 px`; Undo/Redo используют подготовленные PNG-стрелки из `assets/`; две кнопки Save заменены одной дискетой `assets/save.png`; `WARP` убран из Top-Bar, `time_warp.png` (+17 %) стоит слева от `TIME`; нативный ресайз отключён, поля леттербокса тёмные, Top-Bar на всю ширину. Подготовлены варианты контактной тени ON/OFF.
+6. **Mechanics / Time Warp усилены:** Wow до `±6.3 ms`, Flutter до `±0.85 ms`, Crinkle с амплитудной модуляцией; `P_WARP_AMOUNT` default `6.5`, глубина `×1.35` (до `≈108 ms`), envelope отзывчивее.
+7. **Валидатор:** `src/scripts/validate_iter_3.py` — **43/43 PASS** (`reports/iter_3_plots/ui_3_validation.json`).
 8. **Сборка/деплой:** Linux VST3 + Standalone + CLI + snapshot; Windows VST3 + Standalone (21 MB), `moduleinfo.json`, per-user deploy.
 9. **Post-report micro-fixes:** подготовленные PNG-стрелки Undo/Redo подключены из `assets/`, Jiles-Atherton инициализируется по первому сэмплу (устранён холодный НЧ-транзиент), собран вертикальный коллаж `reports/iter_3_plots/visual_summary_collage.png`.
 10. **Отчётность:** обновлены `README.md`, `TODO.md`, `assets/layout.json`, сделан git-коммит.
@@ -69,8 +69,10 @@ Pre-Tight HPF 12 dB/oct, 85..130 Hz
 - Halo: `addColour(0.75, …)`, `addColour(0.95, transparentBlack)`, диаметр `4.4·r_lens`; `Graphics` unclipped.
 - `PedalCanvas` выставляет `lensRadiusFraction = 1/3`, поэтому lens radius вычисляется из bounds корректно.
 - Окно: `setResizable(false, false)`; размеры только через `Window Scale`; `paint()` заливает `#181A1D`, `drawTopBar()` работает в физических координатах и растягивается на `getWidth()`.
-- `GlyphButton`: Undo/Redo используют подготовленные белые PNG-стрелки из `assets/arrow_undo.png` и `assets/arrow_redo.png` (256×256, white-on-transparent); предусмотрен векторный Lucide-fallback. Иконки вписываются в кнопку с сохранением пропорций; disabled-состояние — opacity 0.45.
-- `TimeWarpComponent`: PNG из `BinaryData::time_warp_png`, opacity `1.0 / 0.28`, клик пишет `P_WARP_ON`, таймер 12 Hz синхронизирует состояние с пресетами.
+- `GlyphButton`: Undo/Redo используют подготовленные белые PNG-стрелки из `assets/arrow_undo.png` и `assets/arrow_redo.png` (256×256, white-on-transparent); Save — белая дискета `assets/save.png`. Предусмотрен векторный Lucide-fallback. Иконки вписываются в кнопку с сохранением пропорций; disabled-состояние — opacity 0.45.
+- `TimeWarpComponent`: PNG из `BinaryData::time_warp_png`, размер увеличен на `17 %` (30.5 px design space), opacity `1.0 / 0.28`, клик пишет `P_WARP_ON`, таймер 12 Hz синхронизирует состояние с пресетами.
+- `KnobComponent`: единый радиус `58 px`; контактная тень вынесена в переключаемый флаг `setContactShadowVisible()` — для сравнения ON/OFF без изменения остальной геометрии.
+- `VolanteEngine`: базовая глубина Time Warp снижена с `×1.5` до `×1.35` (максимум `≈108 ms` вместо `120 ms`).
 - `TapeModulation`: Wow `6.3 ms`, Flutter `0.85 ms`, Crinkle `0.55 ms` + amplitude modulation; `MultiHeadDelayLine` применяет амплитудную модуляцию к wet и feedback.
 
 ---
@@ -136,10 +138,12 @@ Studio намеренно оставлен более «tight low-dist»: чёт
 | Проверка | Результат |
 |---|---|
 | Квадратный ореол головок | green delta на `1.2·r`: axis 15.5…16.3, diag 16.0…16.75; `diag/axis = 1.03…1.05` |
-| Time Warp icon | luminance off `51.68` → on `82.58`, mean abs diff `31.23` |
+| Time Warp icon | luminance off `51.56` → on `81.99`, mean abs diff `30.78` |
 | MIX radius | `8.75 px` (белое кольцо в Top-Bar) |
-| Крутилки | 8 × `56 px`, `P_SPACING = 50 px` |
-| Воздух до white ring / dots | `8.59…11.86 px` |
+| Крутилки | все 9 × `58 px`, включая `P_SPACING` |
+| Воздух до white ring / dots | основные `6.59…9.86 px`; `SPACING` до пунктирного кольца `3.19 px` |
+| Контактная тень ON/OFF | mean abs diff `0.79`, изменено `497` px (`>3`) вокруг `REC LEVEL` |
+| Save | белая дискета `assets/save.png` в Top-Bar, одна кнопка вместо `Save` + `Save As…` |
 | Воздух до надписей | ≥ `11 px` |
 | Letterbox `1100×637` | левая/правая полосы mean `25.8`, Top-Bar на всю ширину |
 | Undo/Redo assets | `arrow_undo.png` / `arrow_redo.png`, 256×256 RGBA, белые, alpha bbox `176×125` |
@@ -178,7 +182,7 @@ Studio намеренно оставлен более «tight low-dist»: чёт
 ## 4. Проблемы и обходные пути (Edge Cases)
 
 1. **Квадратное гало.** Простое `setPaintingIsUnclipped` не помогало, потому что клиппинг происходил по bounds компонента. Решение: bounds `3·r_lens`, lens radius через `setLensRadiusFraction(1/3)`, круговой hit-test. Проверка изотропии на `1.2·r` доказывает отсутствие квадрата.
-2. **Просвечивающие посадочные кольца.** При `R=56` ближайший белый элемент artwork находится на `64.6…67.9 px`; зазор `8.6…11.9 px`. Для `SPACING` пунктирное кольцо на `61.2 px`, зазор `11.2 px`. Компромисс между перекрытием белого и сохранением воздуха соблюдён.
+2. **Просвечивающие посадочные кольца.** При унифицированном `R=58` ближайший белый элемент artwork для основных ручек находится на `64.6…67.9 px`; зазор `6.6…9.9 px`. Для `SPACING` пунктирное кольцо на `61.2 px`, поэтому зазор `3.2 px` — сознательный компромисс ради единого и большего размера; печатная надпись `SPACING` не перекрывается (она дальше).
 3. **Чётные гармоники при высоком драйве.** Первоначальная модель `tanh(G·x + b)` при `G ≫ b` давала почти 50 % duty cycle и слабый `2f` (`2f` на 15 dB ниже `3f`). Решение: bias внесён внутрь драйва (`G·(x + k·b)`), что сохраняет асимметрию на любом гейне. Для Drum/Tape получено `2f` выше `3f` на ~10 dB.
 4. **Просадка низа на резонансе ladder.** 4-pole ladder с feedback снижал DC-усиление на `~2.5 dB`. Добавлена компенсация `1 + 0.8·k`, низ остался монолитным.
 5. **Fizz на 1 kHz.** После первого замера улучшение было всего `6 dB`; снижен потолок ladder для Drum/Tape (`0.61/0.55`) и Studio (`5.2 kHz`). Итог — `13.5…24.8 dB`.
@@ -193,9 +197,9 @@ Studio намеренно оставлен более «tight low-dist»: чёт
 
 - [x] `SaturationModule` 3 режима + pre/post каскад + ladder + auto-gain.
 - [x] `TapeModulation` усилен, Crinkle и amplitude modulation добавлены.
-- [x] Time Warp усилен, default `6.5`, иконка на педали.
-- [x] UI hotfix: линзы, окно, крутилки, MIX, Undo/Redo, Time Warp.
-- [x] `validate_iter_3.py` — 40/40 pass.
+- [x] Time Warp усилен, default `6.5`, глубина `×1.35`, иконка +17 % на педали.
+- [x] UI hotfix: линзы, окно, единые крутилки `R=58`, MIX, PNG Undo/Redo, дискета Save, Time Warp, варианты тени.
+- [x] `validate_iter_3.py` — 43/43 pass.
 - [x] Linux + Windows сборки, `moduleinfo.json`, per-user deploy.
 - [x] `README.md`, `TODO.md`, `reports/iter_3_report.md`.
 - [x] Git-коммит.
@@ -211,7 +215,7 @@ Studio намеренно оставлен более «tight low-dist»: чёт
 - `assets/arrow_undo.png` и `assets/arrow_redo.png` — 256×256 RGBA, чисто белые (`RGB = 255,255,255`) с прозрачным фоном; alpha bbox `176×125`.
 - Оба файла добавлены в `VolanteAssets` и подключены в `GlyphButton::paintButton`. Рисуются с сохранением пропорций, белым цветом; disabled-состояние — opacity `0.45`.
 - Векторный Lucide-путь оставлен как fallback на случай отсутствия BinaryData.
-- Валидатор получил отдельную проверку `prepared_arrow_assets`; итог — **40/40 PASS**.
+- Валидатор получил отдельную проверку `prepared_arrow_assets`; итог — **43/43 PASS**.
 
 ### 6.2. Низкочастотный стартовый «кик»
 
@@ -222,17 +226,27 @@ Studio намеренно оставлен более «tight low-dist»: чёт
 ### 6.3. Сводный коллаж
 
 - Новый скрипт: `src/scripts/compose_iter3_collage.py` (Pillow, запуск через `.venv/bin/python`, без vision).
-- Склеивает 5 панелей в один вертикальный лист:
+- Склеивает 6 панелей в один вертикальный лист:
   1. общий вид окна `870×637`;
   2. увеличенный кроп головок 1–4 (доказательство отсутствия квадратов);
-  3. `TIME` в состояниях ON/OFF — `time_warp` слева, нота справа, увеличенные крутилки;
-  4. Top-Bar с PNG-стрелками Undo/Redo и уменьшенным MIX;
-  5. график петли гистерезиса Tape.
-- Результат: **`reports/iter_3_plots/visual_summary_collage.png`** (`1300×3123`).
+  3. `TIME` в состояниях ON/OFF — `time_warp` (+17 %) слева, нота справа, единые крутилки `R=58`;
+  4. Top-Bar с PNG-стрелками Undo/Redo, дискетой Save и уменьшенным MIX;
+  5. сравнение контактной тени ON/OFF на одном и том же кропе;
+  6. график петли гистерезиса Tape.
+- Результат: **`reports/iter_3_plots/visual_summary_collage.png`** (`1300×3605`). Отдельное сравнение тени: **`reports/iter_3_plots/knob_shadow_compare.png`**.
+
+### 6.4. Второй проход полировки (по свежему просмотру)
+
+- **Единый размер крутилок:** все 9 ручек, включая `P_SPACING`, переведены на `R = 58 px` (было 56 / 50). Для основных ручек зазор до белых элементов artwork `6.6…9.9 px`; для `SPACING` до пунктирного кольца `3.2 px` — цена единого большего размера, текст не перекрывается.
+- **Контактная тень:** добавлен переключаемый флаг `KnobComponent::setContactShadowVisible()`; в коллаж включено прямое сравнение ON/OFF (`mean abs diff 0.79`, 497 изменённых пикселей), отдельный файл `knob_shadow_compare.png`. По умолчанию тень остаётся включённой до решения Архитектора.
+- **Иконка Warp:** увеличена на `17 %` (`30.5 px` design space). Замер яркости зоны: OFF `51.56`, ON `81.99`, mean abs diff `30.78`.
+- **Save:** две текстовые кнопки (`Save`, `Save As…`) заменены одной иконкой дискеты `assets/save.png`; клик — контекстное сохранение, Shift-click — принудительный Save As.
+- **Time Warp:** базовая глубина уменьшена с `×1.5` до `×1.35` (максимум `≈108 ms`); `P_WARP_AMOUNT` остаётся `6.5`.
+- Валидатор расширен до **43/43 PASS**; коллаж пересобран (6 панелей, `1300×3605`).
 
 **Вопросы к Архитектору:**
 
 1. `Tape` при `Rec 7` намеренно тёмный (`ladder ≈ 4.5 kHz`). Оставить такую «винтажную» плотность или поднять до `5.2…5.5 kHz` для чуть большего воздуха?
-2. `P_WARP_AMOUNT = 6.5` по умолчанию даёт очень выразительный Whammy. Оставить или снизить до `5.0`, чтобы первый клик по иконке был деликатнее?
-3. В `Studio` чётные гармоники сознательно лёгкие (`2f ≈ −36 dB` от фундамента) ради tight Thall-характера. Нужно ли усилить октаву низа ещё?
-4. Оставить `MIX` радиус `8.75 px` или ещё уменьшить до `8.5 px` для большего воздуха под подписью?
+2. Контактная тень крутилок: оставить включённой, выключить совсем или сделать переключателем в Settings?
+3. `SPACING` при `R=58` оставляет `3.2 px` до пунктирного кольца. Оставить единый размер или вернуть `SPACING` к `56` для большего воздуха?
+4. `MIX` радиус `8.75 px` — оставить или ещё уменьшить до `8.5 px`?
