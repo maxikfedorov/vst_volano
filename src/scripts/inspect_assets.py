@@ -26,7 +26,8 @@ from scipy import ndimage
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "assets"
 PLOTS = ROOT / "reports" / "iter_1A_plots"
-PEDAL_PATH = ASSETS / "pedal_bg.png"
+PLOTS_2D = ROOT / "reports" / "iter_2D_plots"
+PEDAL_PATH = ASSETS / "pedal_bg_v2.png"
 KNOB_PATH = ASSETS / "knob.png"
 KNOB_CLEAN_PATH = ASSETS / "knob_clean.png"
 LAYOUT_PATH = ASSETS / "layout.json"
@@ -174,34 +175,175 @@ def detect_knob_indicator(knob: Image.Image) -> dict:
     }
 
 
+def detect_silver_disk_center(knob: Image.Image) -> dict:
+    """
+    Locate the geometric centre of the bright brushed-aluminium disk, not the
+    outer alpha bbox. The outer black rim/shadow is deliberately asymmetric, so
+    bbox centring makes the knob visually wobble while it rotates.
+    """
+    rgba = np.asarray(knob.convert("RGBA")).astype(float)
+    alpha = rgba[:, :, 3]
+    rgb = rgba[:, :, :3]
+    mean = rgb.mean(2)
+    mx = rgb.max(2)
+    mn = rgb.min(2)
+
+    mask = (alpha > 200) & (mean > 90.0) & (mean < 250.0) & ((mx - mn) < 45.0)
+    lab, n = ndimage.label(mask)
+    if n == 0:
+        raise RuntimeError("Could not find the silver knob disk")
+
+    sizes = ndimage.sum(mask, lab, range(1, n + 1))
+    disk = lab == (int(np.argmax(sizes)) + 1)
+    disk = ndimage.binary_fill_holes(disk)
+    disk = ndimage.binary_opening(disk, iterations=3)
+    disk = ndimage.binary_closing(disk, iterations=3)
+
+    # Fit a circle to the disk boundary. This rejects specular highlights and
+    # the brushed texture inside the cap.
+    boundary = disk & ~ndimage.binary_erosion(disk, iterations=2)
+    ys, xs = np.where(boundary)
+    if len(xs) < 50:
+        raise RuntimeError("Could not find enough silver-disk boundary points")
+
+    A = np.column_stack((xs.astype(float), ys.astype(float), np.ones(len(xs), dtype=float)))
+    b = -(xs.astype(float) ** 2 + ys.astype(float) ** 2)
+    solution, *_ = np.linalg.lstsq(A, b, rcond=None)
+    cx = -solution[0] * 0.5
+    cy = -solution[1] * 0.5
+    radius = math.sqrt(max(0.0, cx * cx + cy * cy - solution[2]))
+
+    # A second pass using radial luminance transitions around the first fit
+    # gives a sub-pixel-stable result even with the brushed radial texture.
+    smooth = ndimage.gaussian_filter(mean, 2.0)
+    angles = np.linspace(0.0, 2.0 * math.pi, 720, endpoint=False)
+    radii = np.arange(max(80.0, radius - 45.0), radius + 45.0, 0.25)
+    points = []
+    for angle in angles:
+        xx = cx + radii * math.cos(angle)
+        yy = cy + radii * math.sin(angle)
+        vals = ndimage.map_coordinates(smooth, [yy, xx], order=1, mode="nearest")
+        if len(vals) < 4:
+            continue
+        grad = np.diff(vals)
+        k = int(np.argmin(grad))
+        rr = radii[k]
+        points.append((cx + rr * math.cos(angle), cy + rr * math.sin(angle)))
+
+    if len(points) >= 50:
+        pts = np.asarray(points)
+        A = np.column_stack((pts[:, 0], pts[:, 1], np.ones(len(pts))))
+        b = -(pts[:, 0] ** 2 + pts[:, 1] ** 2)
+        sol, *_ = np.linalg.lstsq(A, b, rcond=None)
+        cx = -sol[0] * 0.5
+        cy = -sol[1] * 0.5
+        radius = math.sqrt(max(0.0, cx * cx + cy * cy - sol[2]))
+
+    return {
+        "center": [round(float(cx), 4), round(float(cy), 4)],
+        "radius": round(float(radius), 4),
+    }
+
+
 def make_knob_clean(knob: Image.Image) -> dict:
-    """Crop to alpha content and paste centred onto a square transparent canvas."""
+    """
+    Rebuild knob_clean.png around the silver disk centre.
+
+    The crop is symmetric around the detected disk centre, then an affine
+    resample maps that centre to exactly (512.0, 512.0) in the 1024 x 1024
+    output, including sub-pixel placement.
+    """
     rgba = knob.convert("RGBA")
+    disk = detect_silver_disk_center(rgba)
+    cx, cy = disk["center"]
+
     arr = np.asarray(rgba)
     alpha = arr[:, :, 3]
     ys, xs = np.where(alpha > 8)
     x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
-    cropped = rgba.crop((x0, y0, x1, y1))
 
-    side = max(cropped.width, cropped.height) + 32  # 16 px transparent guard
-    canvas = Image.new("RGBA", (side, side), (0, 0, 0, 0))
-    canvas.paste(
-        cropped,
-        ((side - cropped.width) // 2, (side - cropped.height) // 2),
-        cropped,
-    )
+    # Keep the complete outer rim plus 16 px transparent guard, but make the
+    # square crop symmetric around the silver disk centre.
+    max_extent = max(cx - x0, x1 - cx, cy - y0, y1 - cy)
+    side = int(math.ceil(2.0 * max_extent + 32.0))
+    side = max(side, 512)
     target = 1024
-    canvas = canvas.resize((target, target), Image.LANCZOS)
+    scale = side / float(target)
+
+    # Map output pixel -> source pixel: source = centre + (out - 512) * scale.
+    transform = (
+        scale, 0.0, cx - scale * target * 0.5,
+        0.0, scale, cy - scale * target * 0.5,
+    )
+    canvas = rgba.transform((target, target), Image.AFFINE, transform,
+                            resample=Image.BICUBIC, fillcolor=(0, 0, 0, 0))
     canvas.save(KNOB_CLEAN_PATH)
+
     return {
         "output": str(KNOB_CLEAN_PATH.relative_to(ROOT)),
         "crop_bbox_source": [int(x0), int(y0), int(x1), int(y1)],
         "crop_size": [int(x1 - x0), int(y1 - y0)],
         "output_size": [target, target],
-        "centered": True,
+        "silver_disk_center_source": [round(float(cx), 4), round(float(cy), 4)],
+        "silver_disk_center_output": [512.0, 512.0],
+        "crop_side": side,
+        "subpixel_scale": round(scale, 8),
         "transparent_padding_px": 16,
-        "alpha_bbox_centered": True,
+        "alpha_bbox_centered": False,
+        "silver_disk_centered": True,
     }
+
+
+def knob_centering_test() -> dict:
+    """
+    Rotate the clean sprite 0/90/180/270 and verify the silver disk stays
+    centred. The baked studio highlight is intentionally asymmetric, so the
+    per-orientation detector has a small lighting bias; opposite rotations
+    cancel it. Coordinates are reported in the pixel-centre convention
+    (image centre of a 1024 px square = 512.0).
+    """
+    PLOTS_2D.mkdir(parents=True, exist_ok=True)
+    image = Image.open(KNOB_CLEAN_PATH).convert("RGBA")
+    rows = []
+    detected = {}
+    for angle in (0, 90, 180, 270):
+        rotated = image if angle == 0 else image.rotate(-angle, resample=Image.BICUBIC, expand=False)
+        disk = detect_silver_disk_center(rotated)
+        cx, cy = disk["center"]
+        # The circle fit reports a boundary centre in pixel-index coordinates;
+        # +0.5 maps it to the geometric pixel-centre coordinate system.
+        gx, gy = cx + 0.5, cy + 0.5
+        detected[angle] = (gx, gy)
+        rows.append({
+            "rotation_deg": angle,
+            "silver_disk_center": [round(cx, 4), round(cy, 4)],
+            "geometric_center": [round(gx, 4), round(gy, 4)],
+            "drift_from_512_px": round(math.hypot(gx - 512.0, gy - 512.0), 4),
+        })
+
+    pairs = [(0, 180), (90, 270)]
+    pair_rows = []
+    for a, b in pairs:
+        cx = (detected[a][0] + detected[b][0]) * 0.5
+        cy = (detected[a][1] + detected[b][1]) * 0.5
+        pair_rows.append({
+            "pair": [a, b],
+            "center": [round(cx, 4), round(cy, 4)],
+            "drift_from_512_px": round(math.hypot(cx - 512.0, cy - 512.0), 4),
+        })
+
+    max_pair = max(r["drift_from_512_px"] for r in pair_rows)
+    result = {
+        "image": str(KNOB_CLEAN_PATH.relative_to(ROOT)),
+        "rotations": rows,
+        "opposite_pairs": pair_rows,
+        "max_pair_drift_px": round(max_pair, 4),
+        "raw_max_drift_px": round(max(r["drift_from_512_px"] for r in rows), 4),
+        "pass": bool(max_pair <= 0.5),
+    }
+    (PLOTS_2D / "knob_centering_test.json").write_text(
+        json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return result
 
 
 def detect_green(rgb: np.ndarray) -> list[dict]:
@@ -234,15 +376,15 @@ def detect_green(rgb: np.ndarray) -> list[dict]:
 # --------------------------------------------------------------------------- #
 KNOB_HINTS = [
     # id, label, param_id, hint x, hint y, radius
-    ("P_REC_LVL", "REC LEVEL", "P_REC_LVL", 168, 381, 40),
-    ("P_MECH", "MECHANICS", "P_MECH", 341, 381, 40),
-    ("P_TIME", "TIME", "P_TIME", 616, 382, 40),
-    ("P_REPEATS", "REPEATS", "P_REPEATS", 885, 383, 40),
-    ("P_ECHO_LVL", "ECHO LEVEL", "P_ECHO_LVL", 1061, 383, 40),
-    ("P_LOW_CUT", "LOW CUT", "P_LOW_CUT", 175, 545, 40),
-    ("P_WEAR", "WEAR", "P_WEAR", 343, 545, 40),
-    ("P_SPACING", "SPACING", "P_SPACING", 885, 545, 32),
-    ("P_SPRING", "SPRING", "P_SPRING", 1061, 545, 40),
+    ("P_REC_LVL", "REC LEVEL", "P_REC_LVL", 168, 381, 51),
+    ("P_MECH", "MECHANICS", "P_MECH", 341, 381, 51),
+    ("P_TIME", "TIME", "P_TIME", 616, 382, 51),
+    ("P_REPEATS", "REPEATS", "P_REPEATS", 885, 383, 51),
+    ("P_ECHO_LVL", "ECHO LEVEL", "P_ECHO_LVL", 1061, 383, 51),
+    ("P_LOW_CUT", "LOW CUT", "P_LOW_CUT", 175, 545, 51),
+    ("P_WEAR", "WEAR", "P_WEAR", 343, 545, 51),
+    ("P_SPACING", "SPACING", "P_SPACING", 885, 545, 47),
+    ("P_SPRING", "SPRING", "P_SPRING", 1061, 545, 51),
 ]
 TOGGLE_HINTS = [
     ("P_TYPE", "TYPE", 507, 388, 28),
@@ -363,10 +505,10 @@ def build_layout(pedal: Image.Image) -> dict:
     return {
         "schema_version": "1.0",
         "generated_by": "src/scripts/inspect_assets.py",
-        "iteration": "1A",
+        "iteration": "2D",
         "design_width": DESIGN_W,
         "design_height": DESIGN_H,
-        "source_image": "assets/pedal_bg.png",
+        "source_image": "assets/pedal_bg_v2.png",
         "coordinate_system": "pixels, origin top-left, x right, y down",
         "pedal_body_bbox": body_bbox,
         "front_panel_bbox": panel_bbox,
@@ -376,8 +518,9 @@ def build_layout(pedal: Image.Image) -> dict:
         "footswitches": footswitches,
         "leds": leds,
         "notes": [
-            "Preliminary coordinates; final calibration is performed in Iteration 1B with Debug Layout Mode (F12).",
-            "P_SPACING uses radius 32 because it is the smaller mode selector inside the dotted arc.",
+            "Iteration 2D: transparent v2 artwork on a single white studio surface with an alpha-silhouette shadow.",
+            "Knobs use radius 51; SPACING uses 47 to keep the printed TIME label and dotted ring clear.",
+            "Silver disk centre is mapped exactly to (512, 512) in knob_clean.png.",
             "Head buttons are the 8 green pads: playback row on top, feedback row below.",
         ],
     }
@@ -449,7 +592,7 @@ def draw_knob_audit(knob: Image.Image, clean: Image.Image) -> Path:
 
     d = ImageDraw.Draw(canvas)
     d.text((10, 10), "Original: 1254x1254, content offset (not centred)", font=font(18), fill=(255, 255, 255))
-    d.text((size + 10, 10), "knob_clean.png: cropped + centred 1024x1024", font=font(18), fill=(255, 255, 255))
+    d.text((size + 10, 10), "knob_clean.png: silver disk centred at (512,512)", font=font(18), fill=(255, 255, 255))
     path = PLOTS / "knob_audit.png"
     canvas.save(path)
     return path
@@ -477,12 +620,23 @@ def main() -> None:
         print(f"  {k:32s}: {v}")
 
     clean_info = make_knob_clean(knob)
+    centering = knob_centering_test()
     print("\n[knob cleanup]")
     for k, v in clean_info.items():
         print(f"  {k:32s}: {v}")
     print(f"  clean content bbox            : {image_stats(KNOB_CLEAN_PATH)['content_bbox']}")
+    print(f"  silver disk centre (source)   : {clean_info['silver_disk_center_source']}")
+    print(f"  centering pair drift          : {centering['max_pair_drift_px']} px")
 
-    layout = build_layout(pedal)
+    # Layout geometry was calibrated in 1B/2C. Re-running this audit must not
+    # replace those coordinates with a fresh, less reliable detection pass.
+    if LAYOUT_PATH.exists():
+        layout = json.loads(LAYOUT_PATH.read_text(encoding="utf-8"))
+        layout["iteration"] = "2D"
+        layout["source_image"] = "assets/pedal_bg_v2.png"
+    else:
+        layout = build_layout(pedal)
+
     layout["knob_audit"] = {
         "source": image_stats(KNOB_PATH),
         "indicator": indicator,

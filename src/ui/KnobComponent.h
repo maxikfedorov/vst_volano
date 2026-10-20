@@ -2,6 +2,7 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_gui_basics/juce_gui_basics.h>
+#include <functional>
 
 namespace volante
 {
@@ -15,6 +16,7 @@ public:
                    const juce::String& suffix = {});
 
     void paint (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent&) override;
     void mouseEnter (const juce::MouseEvent&) override;
     void mouseExit (const juce::MouseEvent&) override;
     void parentHierarchyChanged() override;
@@ -33,6 +35,10 @@ public:
         snapTolerance = tolerance;
     }
     void setStepSize (double step) { stepSize = step; }
+    void setShiftDragCallback (std::function<void()> callback)
+    {
+        onShiftDrag = std::move (callback);
+    }
 
     juce::String getDisplayName() const { return displayName; }
     juce::String getControlId() const { return controlId; }
@@ -44,6 +50,7 @@ private:
     bool snapEnabled = false;
     double snapTolerance = 0.05;
     double stepSize = 0.0;
+    std::function<void()> onShiftDrag;
     bool hovered = false;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> attachment;
 

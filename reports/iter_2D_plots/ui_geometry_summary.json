@@ -1,0 +1,54 @@
+{
+  "iteration": "2D",
+  "sizes": {
+    "ui_2d_default.png": {
+      "size": [
+        986,
+        716
+      ],
+      "expected": [
+        986,
+        716
+      ],
+      "pass": true
+    },
+    "ui_2d_resized_75pct.png": {
+      "size": [
+        870,
+        632
+      ],
+      "expected": [
+        870,
+        632
+      ],
+      "pass": true
+    },
+    "ui_2d_resized_125pct.png": {
+      "size": [
+        1450,
+        1053
+      ],
+      "expected": [
+        1450,
+        1053
+      ],
+      "pass": true
+    }
+  },
+  "background_strip": {
+    "min_channel": 255,
+    "mean": 255.0,
+    "pass": true
+  },
+  "knob_centering": {
+    "max_pair_drift_px": 0.0014,
+    "raw_max_drift_px": 0.9385,
+    "pass": true
+  },
+  "time_label": {
+    "sync_display": "1/4",
+    "free_display": "500.0 ms",
+    "pass": true
+  },
+  "all_pass": true
+}

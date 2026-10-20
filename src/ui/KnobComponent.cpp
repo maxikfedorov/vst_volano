@@ -95,6 +95,13 @@ void KnobComponent::paint (juce::Graphics& g)
     }
 }
 
+void KnobComponent::mouseDown (const juce::MouseEvent& e)
+{
+    if (e.mods.isShiftDown() && onShiftDrag)
+        onShiftDrag();
+    juce::Slider::mouseDown (e);
+}
+
 void KnobComponent::mouseEnter (const juce::MouseEvent& e)
 {
     hovered = true;

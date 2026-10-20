@@ -54,6 +54,8 @@ add_library(volante_ui STATIC
     src/ui/HeadButtonComponent.cpp
     src/ui/FootswitchComponent.cpp
     src/ui/LedComponent.cpp
+    src/ui/GlyphButton.cpp
+    src/ui/MusicNoteComponent.cpp
     src/ui/AdvancedPanel.cpp
     src/ui/PedalCanvas.cpp
     src/processor/VolanteAudioProcessorEditor.cpp

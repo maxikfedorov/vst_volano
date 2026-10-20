@@ -20,6 +20,7 @@ FootswitchComponent::FootswitchComponent (juce::AudioProcessorValueTreeState& ap
         apvts, parameterID, valueSlider);
 
     setMouseCursor (juce::MouseCursor::PointingHandCursor);
+    setPaintingIsUnclipped (true);
 }
 
 FootswitchComponent::FootswitchComponent (juce::String displayName,
@@ -30,6 +31,7 @@ FootswitchComponent::FootswitchComponent (juce::String displayName,
       clickAction (std::move (action))
 {
     setMouseCursor (juce::MouseCursor::PointingHandCursor);
+    setPaintingIsUnclipped (true);
 }
 
 void FootswitchComponent::resized()
@@ -86,35 +88,21 @@ void FootswitchComponent::paint (juce::Graphics& g)
     const auto centre = visual.getCentre();
     const float radius = juce::jmin (visual.getWidth(), visual.getHeight()) * 0.5f;
 
-    const bool on = isOn();
-    const auto glow = juce::Colour (0xffb8f06a);
-
-    // The photo already contains the metal footswitch. We only overlay a soft
-    // organic glow (On) or a pressed-in shadow; no vector outline in normal mode.
-    if (on)
-    {
-        juce::ColourGradient halo (glow.withAlpha (0.36f), centre.x, centre.y,
-                                   glow.withAlpha (0.0f), centre.x + radius * 2.4f, centre.y, false);
-        halo.addColour (0.45, glow.withAlpha (0.14f));
-        g.setGradientFill (halo);
-        g.fillEllipse (juce::Rectangle<float> (radius * 3.0f, radius * 3.0f).withCentre (centre));
-        g.setColour (glow.withAlpha (0.38f));
-        g.fillEllipse (juce::Rectangle<float> (radius * 1.55f, radius * 1.55f).withCentre (centre));
-    }
-
+    // The metal footswitch lives in the photo. Do not paint a green body glow:
+    // the separate LED above the switch is the only active indicator.
     if (pressed)
     {
-        g.setColour (juce::Colours::black.withAlpha (0.32f));
-        g.fillEllipse (juce::Rectangle<float> (radius * 1.62f, radius * 1.62f).withCentre (centre));
-        g.setColour (juce::Colours::white.withAlpha (0.06f));
-        g.fillEllipse (juce::Rectangle<float> (radius * 1.30f, radius * 0.55f)
-                           .withCentre (centre.translated (0.0f, -radius * 0.35f)));
+        g.setColour (juce::Colours::black.withAlpha (0.34f));
+        g.fillEllipse (juce::Rectangle<float> (radius * 1.60f, radius * 1.60f).withCentre (centre));
+        g.setColour (juce::Colours::white.withAlpha (0.075f));
+        g.fillEllipse (juce::Rectangle<float> (radius * 1.25f, radius * 0.50f)
+                           .withCentre (centre.translated (0.0f, -radius * 0.36f)));
     }
 
     if (hovered)
     {
-        g.setColour (juce::Colours::white.withAlpha (0.10f));
-        g.fillEllipse (juce::Rectangle<float> (radius * 1.75f, radius * 1.75f).withCentre (centre));
+        g.setColour (juce::Colours::white.withAlpha (0.08f));
+        g.fillEllipse (juce::Rectangle<float> (radius * 1.70f, radius * 1.70f).withCentre (centre));
     }
 }
 

@@ -10,7 +10,7 @@ namespace volante
 namespace
 {
 constexpr int designWidth = 1160;
-constexpr int designHeight = 780;
+constexpr int designHeight = 842;
 constexpr int designTopBar = 58;
 
 juce::String dbSuffix (float value)
@@ -30,16 +30,18 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
     setLookAndFeel (&lookAndFeel);
     setOpaque (true);
     setWantsKeyboardFocus (true);
-    setSize (986, 663); // 85 % of the 1160 x 780 design surface.
+    setSize (986, 716); // 85 % of the 1160 x 842 design surface.
     setResizable (true, true);
-    setResizeLimits (696, 468, 1740, 1170);
+    setResizeLimits (696, 516, 1740, 1263);
+    addAndMakeVisible (mainContent);
+    mainContent.setBounds (0, 0, designWidth, designHeight);
 
     juce::String layoutError;
     if (! layoutManager.loadFromJson (LayoutManager::getEmbeddedJson(), layoutError))
         setStatus ("Layout load error: " + layoutError);
 
     resizeConstrainer = std::make_unique<juce::ComponentBoundsConstrainer>();
-    resizeConstrainer->setSizeLimits (696, 468, 1740, 1170);
+    resizeConstrainer->setSizeLimits (696, 516, 1740, 1263);
     resizeConstrainer->setFixedAspectRatio ((double) designWidth / (double) designHeight);
     resizeCorner = std::make_unique<juce::ResizableCornerComponent> (this, resizeConstrainer.get());
     addAndMakeVisible (*resizeCorner);
@@ -47,16 +49,16 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
     brandLabel.setText ("FEDOROV", juce::dontSendNotification);
     brandLabel.setColour (juce::Label::textColourId, juce::Colour (0xfff1e8cc));
     brandLabel.setJustificationType (juce::Justification::centredLeft);
-    addAndMakeVisible (brandLabel);
+    mainContent.addAndMakeVisible (brandLabel);
 
     brandSubLabel.setText ("V O L A N T E", juce::dontSendNotification);
     brandSubLabel.setColour (juce::Label::textColourId, juce::Colour (0xffa9e36b));
     brandSubLabel.setJustificationType (juce::Justification::centredLeft);
-    addAndMakeVisible (brandSubLabel);
+    mainContent.addAndMakeVisible (brandSubLabel);
 
     statusLabel.setJustificationType (juce::Justification::centredRight);
     statusLabel.setColour (juce::Label::textColourId, juce::Colour (0xff7f878d));
-    addAndMakeVisible (statusLabel);
+    mainContent.addAndMakeVisible (statusLabel);
 
     auto setupButton = [this] (juce::TextButton& button)
     {
@@ -64,24 +66,25 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
         button.setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xffa9e36b));
         button.setColour (juce::TextButton::textColourOffId, juce::Colour (0xffd8d2c2));
         button.setColour (juce::TextButton::textColourOnId, juce::Colour (0xff141619));
-        addAndMakeVisible (button);
+        mainContent.addAndMakeVisible (button);
     };
 
-    for (auto* b : { &undoButton, &redoButton, &presetPrevButton, &presetNextButton,
+    for (auto* b : { &undoButton, &redoButton, &copyButton, &settingsButton })
+        mainContent.addAndMakeVisible (*b);
+
+    for (auto* b : { &presetPrevButton, &presetNextButton,
                      &savePresetButton, &saveAsPresetButton, &aButton, &bButton,
-                     &copyButton, &syncButton, &warpButton, &advancedButton,
-                     &helpButton, &settingsButton })
+                     &warpButton, &advancedButton, &helpButton })
         setupButton (*b);
 
     helpButton.setClickingTogglesState (true);
-    syncButton.setClickingTogglesState (true);
     warpButton.setClickingTogglesState (true);
     advancedButton.setClickingTogglesState (true);
 
     presetBox.setColour (juce::ComboBox::backgroundColourId, juce::Colour (0xff181c21));
     presetBox.setColour (juce::ComboBox::outlineColourId, juce::Colour (0xff4b535a));
     presetBox.setColour (juce::ComboBox::textColourId, juce::Colour (0xffe8e3d6));
-    addAndMakeVisible (presetBox);
+    mainContent.addAndMakeVisible (presetBox);
 
     presetBox.onChange = [this]
     {
@@ -132,12 +135,6 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
     bButton.onClick = [this] { switchAB (false); };
     copyButton.onClick = [this] { copyAB(); };
 
-    syncButton.onClick = [this]
-    {
-        const bool on = syncButton.getToggleState();
-        setParameterValue (params::SYS_TEMPO_SYNC, on ? 1.0f : 0.0f);
-        updateSyncUi();
-    };
     warpButton.onClick = [this]
     {
         setParameterValue (params::P_WARP_ON, warpButton.getToggleState() ? 1.0f : 0.0f);
@@ -156,24 +153,20 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
 
     mixKnob = std::make_unique<KnobComponent> (processor.getApvts(), params::P_MIX, "Mix", " %");
     mixKnob->setStepSize (1.0);
-    mixKnob->setValueFormatter ([] (double v) { return juce::String (juce::roundToInt (v)) + " %"; });
+    mixKnob->setValueFormatter ([] (double v) { return juce::String (juce::roundToInt (v)); });
     mixKnob->setPopupDisplayEnabled (true, true, this);
-    addAndMakeVisible (*mixKnob);
+    mainContent.addAndMakeVisible (*mixKnob);
 
     mixLabel.setText ("MIX", juce::dontSendNotification);
     mixLabel.setColour (juce::Label::textColourId, juce::Colour (0xffa9e36b));
     mixLabel.setJustificationType (juce::Justification::centred);
-    addAndMakeVisible (mixLabel);
-
-    syncLabel.setColour (juce::Label::textColourId, juce::Colour (0xffc8c2b3));
-    syncLabel.setJustificationType (juce::Justification::centred);
-    addAndMakeVisible (syncLabel);
+    mainContent.addAndMakeVisible (mixLabel);
 
     advancedPanel = std::make_unique<AdvancedPanel> (processor.getApvts());
-    addChildComponent (*advancedPanel);
+    mainContent.addChildComponent (*advancedPanel);
 
     canvas = std::make_unique<PedalCanvas> (processor, layoutManager);
-    addAndMakeVisible (*canvas);
+    mainContent.addAndMakeVisible (*canvas);
     canvas->setOnTap ([this] { handleTapTempo(); });
     canvas->setOnStatus ([this] (const juce::String& text) { setStatus (text); });
 
@@ -242,7 +235,10 @@ VolanteAudioProcessorEditor::~VolanteAudioProcessorEditor()
 void VolanteAudioProcessorEditor::paint (juce::Graphics& g)
 {
     g.fillAll (juce::Colours::white);
+    g.saveState();
+    g.addTransform (mainContent.getTransform());
     drawTopBar (g);
+    g.restoreState();
 }
 
 void VolanteAudioProcessorEditor::paintOverChildren (juce::Graphics& g)
@@ -253,19 +249,17 @@ void VolanteAudioProcessorEditor::paintOverChildren (juce::Graphics& g)
 
 void VolanteAudioProcessorEditor::drawTopBar (juce::Graphics& g)
 {
-    const int topH = juce::roundToInt (designTopBar * (double) getWidth() / designWidth);
+    const int topH = designTopBar;
 
     juce::ColourGradient bar (juce::Colour (0xff15181d), 0.0f, 0.0f,
                               juce::Colour (0xff0b0d10), 0.0f, (float) topH, false);
     g.setGradientFill (bar);
-    g.fillRect (0, 0, getWidth(), topH);
+    g.fillRect (0, 0, designWidth, topH);
 
     g.setColour (juce::Colour (0xff2b3137));
-    g.drawHorizontalLine (juce::jmax (0, topH - 1), 0.0f, (float) getWidth());
+    g.drawHorizontalLine (topH - 1, 0.0f, (float) designWidth);
     g.setColour (juce::Colour (0xffa9e36b).withAlpha (0.75f));
-    g.fillRect (juce::roundToInt (14.0 * getWidth() / designWidth),
-                juce::jmax (0, topH - 3),
-                juce::roundToInt (104.0 * getWidth() / designWidth), 2);
+    g.fillRect (14, topH - 3, 104, 2);
 }
 
 void VolanteAudioProcessorEditor::drawSnapshotDemo (juce::Graphics& g)
@@ -322,58 +316,54 @@ void VolanteAudioProcessorEditor::drawSnapshotDemo (juce::Graphics& g)
 
 void VolanteAudioProcessorEditor::resized()
 {
-    const double s = (double) getWidth() / (double) designWidth;
-    auto scaled = [s] (int x, int y, int w, int h)
-    {
-        return juce::Rectangle<int> (juce::roundToInt (x * s), juce::roundToInt (y * s),
-                                     juce::jmax (1, juce::roundToInt (w * s)),
-                                     juce::jmax (1, juce::roundToInt (h * s)));
-    };
+    const double sx = (double) getWidth() / (double) designWidth;
+    const double sy = (double) getHeight() / (double) designHeight;
+    const double scale = juce::jmin (sx, sy);
+    const float offsetX = (float) ((getWidth() - designWidth * scale) * 0.5);
+    const float offsetY = (float) ((getHeight() - designHeight * scale) * 0.5);
 
-    const int topH = juce::roundToInt (designTopBar * s);
+    mainContent.setBounds (0, 0, designWidth, designHeight);
+    mainContent.setTransform (juce::AffineTransform ((float) scale, 0.0f, offsetX,
+                                                     0.0f, (float) scale, offsetY));
 
-    brandLabel.setBounds (scaled (14, 5, 118, 26));
-    brandLabel.setFont (juce::Font (juce::jmax (11.0f, 19.0f * (float) s), juce::Font::bold));
-    brandSubLabel.setBounds (scaled (14, 31, 118, 15));
-    brandSubLabel.setFont (juce::Font (juce::jmax (7.0f, 9.0f * (float) s), juce::Font::bold));
+    // All coordinates below are in the fixed 1160 x 842 design space.
+    brandLabel.setBounds (14, 5, 118, 26);
+    brandLabel.setFont (juce::Font (19.0f, juce::Font::bold));
+    brandSubLabel.setBounds (14, 31, 118, 15);
+    brandSubLabel.setFont (juce::Font (9.0f, juce::Font::bold));
 
-    undoButton.setBounds (scaled (140, 14, 34, 28));
-    redoButton.setBounds (scaled (178, 14, 34, 28));
+    undoButton.setBounds (140, 14, 34, 28);
+    redoButton.setBounds (178, 14, 34, 28);
 
-    presetPrevButton.setBounds (scaled (220, 14, 22, 28));
-    presetBox.setBounds (scaled (246, 14, 144, 28));
-    presetNextButton.setBounds (scaled (394, 14, 22, 28));
-    savePresetButton.setBounds (scaled (420, 14, 40, 28));
-    saveAsPresetButton.setBounds (scaled (464, 14, 62, 28));
+    presetPrevButton.setBounds (220, 14, 22, 28);
+    presetBox.setBounds (246, 14, 144, 28);
+    presetNextButton.setBounds (394, 14, 22, 28);
+    savePresetButton.setBounds (420, 14, 40, 28);
+    saveAsPresetButton.setBounds (464, 14, 62, 28);
 
-    aButton.setBounds (scaled (534, 14, 22, 28));
-    bButton.setBounds (scaled (560, 14, 22, 28));
-    copyButton.setBounds (scaled (586, 14, 44, 28));
+    aButton.setBounds (534, 14, 22, 28);
+    copyButton.setBounds (560, 14, 28, 28);
+    bButton.setBounds (592, 14, 22, 28);
 
-    syncButton.setBounds (scaled (638, 14, 44, 28));
-    syncLabel.setBounds (scaled (686, 14, 38, 28));
-    syncLabel.setFont (juce::Font (juce::jmax (8.0f, 9.5f * (float) s), juce::Font::bold));
-    warpButton.setBounds (scaled (732, 14, 44, 28));
-    advancedButton.setBounds (scaled (784, 14, 82, 28));
-    helpButton.setBounds (scaled (874, 14, 26, 28));
+    warpButton.setBounds (650, 14, 44, 28);
+    advancedButton.setBounds (702, 14, 82, 28);
+    helpButton.setBounds (792, 14, 26, 28);
 
     if (mixKnob != nullptr)
-        mixKnob->setBounds (scaled (910, 7, 36, 36));
-    mixLabel.setBounds (scaled (910, 44, 36, 12));
-    mixLabel.setFont (juce::Font (juce::jmax (6.5f, 8.0f * (float) s), juce::Font::bold));
+        mixKnob->setBounds (830, 7, 36, 36);
+    mixLabel.setBounds (830, 44, 36, 12);
+    mixLabel.setFont (juce::Font (8.0f, juce::Font::bold));
 
-    statusLabel.setBounds (scaled (956, 14, 138, 28));
-    statusLabel.setFont (juce::Font (juce::jmax (7.0f, 9.0f * (float) s)));
-    settingsButton.setBounds (scaled (1100, 14, 36, 28));
+    statusLabel.setBounds (876, 14, 218, 28);
+    statusLabel.setFont (juce::Font (9.0f));
+    settingsButton.setBounds (1100, 14, 36, 28);
 
-    auto area = getLocalBounds();
-    area.removeFromTop (topH);
     if (canvas != nullptr)
-        canvas->setBounds (area);
+        canvas->setBounds (0, designTopBar, designWidth, designHeight - designTopBar);
 
     if (advancedPanel != nullptr)
     {
-        advancedPanel->setBounds (scaled (120, designTopBar + 10, 520, 116));
+        advancedPanel->setBounds (320, designTopBar + 6, 520, 104);
         advancedPanel->setVisible (advancedOpen && ! debugMode);
         if (advancedOpen && ! debugMode)
             advancedPanel->toFront (false);
@@ -465,6 +455,20 @@ void VolanteAudioProcessorEditor::prepareSnapshotDemo (bool showHelpAndMenu)
         if (advancedPanel != nullptr) advancedPanel->setHelpMode (true);
     }
     repaint();
+}
+
+juce::String VolanteAudioProcessorEditor::getTimeKnobTextForTest() const
+{
+    if (canvas != nullptr)
+        if (auto* knob = canvas->getKnob (params::P_TIME))
+            return knob->getTextFromValue (knob->getValue());
+    return {};
+}
+
+void VolanteAudioProcessorEditor::setTempoSyncForTest (bool sync)
+{
+    if (canvas != nullptr)
+        canvas->setTempoSync (sync);
 }
 
 void VolanteAudioProcessorEditor::setStatus (const juce::String& text)
@@ -564,8 +568,8 @@ void VolanteAudioProcessorEditor::toggleHelpMode()
     tip (saveAsPresetButton, "SAVE AS...\nStores the complete APVTS state in Documents/VolanteClone/Presets.");
     tip (aButton, "A SLOT\nInstant recall of the first A/B comparison state.");
     tip (bButton, "B SLOT\nInstant recall of the second A/B comparison state.");
-    tip (copyButton, "COPY A/B\nCopies the active slot into the other slot.");
-    tip (syncButton, "SYNC - Tempo Lock\nLocks Time to the host BPM. The Time knob then selects note divisions.");
+    tip (copyButton, slotA ? "Copy A to B\nCopies the active A slot into B."
+                           : "Copy B to A\nCopies the active B slot into A.");
     tip (warpButton, "WARP - Time Warp / Whammy\nEnables the slow pitch-dive time modulator.");
     tip (advancedButton, "ADVANCED\nOpens quick access to Time Warp and saturation controls.");
     tip (helpButton, "HELP MODE\nHover any control to see a short English description.");
@@ -599,16 +603,16 @@ void VolanteAudioProcessorEditor::updateABButtons()
                        slotA ? juce::Colour (0xff141619) : juce::Colour (0xffd8d2c2));
     bButton.setColour (juce::TextButton::textColourOffId,
                        slotA ? juce::Colour (0xffd8d2c2) : juce::Colour (0xff141619));
+    copyButton.setGlyph (slotA ? GlyphButton::Glyph::CopyRight : GlyphButton::Glyph::CopyLeft);
+    if (helpMode)
+        copyButton.setTooltip (slotA ? "Copy A to B" : "Copy B to A");
 }
 
 void VolanteAudioProcessorEditor::updateSyncUi()
 {
     const bool sync = processor.getParameterValue (params::SYS_TEMPO_SYNC) > 0.5f;
-    syncButton.setToggleState (sync, juce::dontSendNotification);
     warpButton.setToggleState (processor.getParameterValue (params::P_WARP_ON) > 0.5f,
                                juce::dontSendNotification);
-    const int division = juce::roundToInt (processor.getParameterValue (params::P_SYNC_DIV));
-    syncLabel.setText (sync ? tempo::nameForDivision (division) : "FREE", juce::dontSendNotification);
     if (canvas != nullptr)
         canvas->setTempoSync (sync);
 }

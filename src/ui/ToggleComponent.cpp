@@ -20,6 +20,7 @@ ToggleComponent::ToggleComponent (juce::AudioProcessorValueTreeState& apvts,
         apvts, parameterID, valueSlider);
 
     setMouseCursor (juce::MouseCursor::PointingHandCursor);
+    setPaintingIsUnclipped (true);
 }
 
 void ToggleComponent::resized()
@@ -67,19 +68,17 @@ void ToggleComponent::paint (juce::Graphics& g)
     g.setColour (juce::Colour (0xff111316).withAlpha (0.55f));
     g.fillEllipse (juce::Rectangle<float> (radius * 0.95f, radius * 0.95f).withCentre (centre));
 
-    g.setColour (juce::Colour (0xff5c6268));
+    g.setColour (juce::Colour (0xff7d848b));
     g.drawLine (centre.x, centre.y, tip.x, tip.y, 5.0f);
-    g.setColour (juce::Colour (0xffe1dac8));
+    g.setColour (juce::Colour (0xfff1f1f1));
     g.drawLine (centre.x, centre.y, tip.x, tip.y, 2.0f);
     g.fillEllipse (juce::Rectangle<float> (radius * 0.48f, radius * 0.48f).withCentre (centre));
 
-    const auto active = juce::Colour (0xffa9e36b);
-    juce::ColourGradient glow (active.withAlpha (0.38f), tip.x, tip.y,
-                               active.withAlpha (0.0f), tip.x + radius * 0.9f, tip.y, false);
-    g.setGradientFill (glow);
-    g.fillEllipse (juce::Rectangle<float> (radius * 1.8f, radius * 1.8f).withCentre (tip));
-    g.setColour (active);
-    g.fillEllipse (juce::Rectangle<float> (radius * 0.30f, radius * 0.30f).withCentre (tip));
+    // Chrome/white lever only. No green halo on the toggles.
+    g.setColour (juce::Colour (0xfff4f4f4).withAlpha (0.85f));
+    g.fillEllipse (juce::Rectangle<float> (radius * 0.42f, radius * 0.42f).withCentre (tip));
+    g.setColour (juce::Colours::black.withAlpha (0.35f));
+    g.drawEllipse (juce::Rectangle<float> (radius * 0.55f, radius * 0.55f).withCentre (tip), 1.0f);
 }
 
 } // namespace volante

@@ -21,6 +21,7 @@ HeadButtonComponent::HeadButtonComponent (juce::AudioProcessorValueTreeState& ap
         apvts, parameterID, valueSlider);
 
     setMouseCursor (juce::MouseCursor::PointingHandCursor);
+    setPaintingIsUnclipped (true);
 }
 
 void HeadButtonComponent::resized()
@@ -87,11 +88,13 @@ void HeadButtonComponent::paint (juce::Graphics& g)
     if (value > 0)
     {
         const float intensity = value == 1 ? 0.45f : 1.0f;
-        juce::ColourGradient glow (lit.withAlpha (0.55f * intensity), centre.x, centre.y,
-                                   lit.withAlpha (0.0f), centre.x + radius * 2.8f, centre.y, false);
-        glow.addColour (0.35, lit.withAlpha (0.20f * intensity));
+        juce::ColourGradient glow (lit.withAlpha (0.46f * intensity), centre.x, centre.y,
+                                   juce::Colours::transparentBlack,
+                                   centre.x + radius * 1.25f, centre.y, true);
+        glow.addColour (0.55, lit.withAlpha (0.16f * intensity));
+        glow.addColour (0.82, lit.withAlpha (0.04f * intensity));
         g.setGradientFill (glow);
-        g.fillEllipse (juce::Rectangle<float> (radius * 3.6f, radius * 3.6f).withCentre (centre));
+        g.fillEllipse (juce::Rectangle<float> (radius * 2.5f, radius * 2.5f).withCentre (centre));
 
         juce::ColourGradient body (lit.withAlpha (0.98f * intensity), centre.x - radius * 0.25f,
                                    centre.y - radius * 0.30f,

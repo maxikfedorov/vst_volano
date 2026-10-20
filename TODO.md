@@ -81,6 +81,21 @@
 
 ---
 
+### Итерация 2D: UI Geometry & Visual Polish (ЗАВЕРШЕНА)
+
+- [x] **Фон и кадрирование:** удалена серая прямоугольная плашка; `pedal_bg_v2.png` композитится на единый белый фон с alpha-silhouette тенью. Bbox педали + ровно 28 px воздуха, design surface `1160 × 842`.
+- [x] **Единый ресайз:** весь UI вынесен в `mainContent` и масштабируется одним `AffineTransform::scale()`; Top-Bar, педаль, шрифты и `layout.json` сохраняют геометрию. Default `986 × 716`, corner, fixed aspect, 60…150 %.
+- [x] **Центрирование крутилок:** `inspect_assets.py` определяет центр серебристого диска по границе, пересобирает `knob_clean.png` с subpixel-центром `(512,512)`. Автотест 0/90/180/270°: pair drift **0.0014 px**, raw **0.9385 px**.
+- [x] **Размер крутилок:** радиус **51** для восьми ручек и **47** для `SPACING`; `TIME` и пунктирное кольцо не перекрываются.
+- [x] **Кнопки/тумблеры/футсвитчи:** убраны зелёные квадраты (unclipped radial glow с alpha→0), тумблеры получили нейтральный хромированный рычажок без зелёного пятна, футсвитчи светятся только LED.
+- [x] **TIME + нота:** кнопка SYNC убрана из Top-Bar. Иконка `♪` справа от `TIME`: яркая = Tempo Sync (default), 25 % opacity = ms. `SYS_TEMPO_SYNC` default `true`; `Shift+Drag` по TIME или клик по ноте переключает режим.
+- [x] **Popup:** `1/4T` / `1/8D` без суффикса `ms`; `ms` только в free-режиме. Автотест `time_label_test.json` pass.
+- [x] **Top-Bar:** Undo/Redo — векторные `↶`/`↷`; A/B — `[A] [>] [B]` с copy-current-to-other; Settings — вертикальные `⋮`; ADVANCED — компактная панель под Top-Bar, не закрывает верхний ряд ручек.
+- [x] **Снапшоты:** `reports/iter_2D_plots/ui_2d_default.png`, `ui_2d_resized_75pct.png`, `ui_2d_resized_125pct.png`, `ui_2d_help_tooltip.png`.
+- [x] **Сборка/деплой/отчет:** Linux + Windows targets, `moduleinfo.json`, per-user deploy, `reports/iter_2D_report.md`, git-коммит.
+
+---
+
 ## Итерация 3: Алгоритмический «Жир» (Zero-Fizz Fat Saturation Engine)
 
 - [ ] **3A (EDA/Калибровка):** Анализ референсных кривых (Saturn 2 / Decapitator / El Capistan / Thall Amp), математическое моделирование каскада `Pre-HPF -> Asymmetric Hysteresis WaveShaper -> Post Sub-Bump + Moog Ladder LPF`.

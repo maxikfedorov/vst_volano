@@ -1,0 +1,6 @@
+{
+  "after_second_click": 500,
+  "after_fourth_click": 500,
+  "after_gap_reset": 500,
+  "pass": true
+}

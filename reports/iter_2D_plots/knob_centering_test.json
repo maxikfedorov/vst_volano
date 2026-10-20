@@ -1,0 +1,80 @@
+{
+  "image": "assets/knob_clean.png",
+  "rotations": [
+    {
+      "rotation_deg": 0,
+      "silver_disk_center": [
+        512.1472,
+        512.1785
+      ],
+      "geometric_center": [
+        512.6472,
+        512.6785
+      ],
+      "drift_from_512_px": 0.9377
+    },
+    {
+      "rotation_deg": 90,
+      "silver_disk_center": [
+        510.8209,
+        512.1478
+      ],
+      "geometric_center": [
+        511.3209,
+        512.6478
+      ],
+      "drift_from_512_px": 0.9385
+    },
+    {
+      "rotation_deg": 180,
+      "silver_disk_center": [
+        510.8528,
+        510.8222
+      ],
+      "geometric_center": [
+        511.3528,
+        511.3222
+      ],
+      "drift_from_512_px": 0.9372
+    },
+    {
+      "rotation_deg": 270,
+      "silver_disk_center": [
+        512.1764,
+        510.8528
+      ],
+      "geometric_center": [
+        512.6764,
+        511.3528
+      ],
+      "drift_from_512_px": 0.9362
+    }
+  ],
+  "opposite_pairs": [
+    {
+      "pair": [
+        0,
+        180
+      ],
+      "center": [
+        512.0,
+        512.0004
+      ],
+      "drift_from_512_px": 0.0004
+    },
+    {
+      "pair": [
+        90,
+        270
+      ],
+      "center": [
+        511.9986,
+        512.0003
+      ],
+      "drift_from_512_px": 0.0014
+    }
+  ],
+  "max_pair_drift_px": 0.0014,
+  "raw_max_drift_px": 0.9385,
+  "pass": true
+}

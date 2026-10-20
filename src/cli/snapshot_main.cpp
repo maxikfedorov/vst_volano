@@ -13,10 +13,12 @@ int main (int argc, char** argv)
 
     const bool listParams = argc > 1 && juce::String (argv[1]) == "--list-params";
     const bool tapTest = argc > 1 && juce::String (argv[1]) == "--tap-test";
+    const bool uiTest = argc > 1 && juce::String (argv[1]) == "--ui-test";
 
     auto outDir = juce::File::getCurrentWorkingDirectory().getChildFile ("reports/iter_1B_plots");
     if (argc > 1 && juce::String (argv[1]) != "--save-layout"
-        && juce::String (argv[1]) != "--tap-test")
+        && juce::String (argv[1]) != "--tap-test"
+        && juce::String (argv[1]) != "--ui-test")
         outDir = juce::File::getCurrentWorkingDirectory().getChildFile (juce::String (argv[1]));
 
     if (! outDir.exists() && ! outDir.createDirectory().wasOk())
@@ -46,8 +48,24 @@ int main (int argc, char** argv)
         return 3;
     }
 
-    pedalEditor->setSize (986, 663);
+    pedalEditor->setSize (986, 716);
     pedalEditor->setVisible (true);
+
+    if (uiTest)
+    {
+        pedalEditor->setTempoSyncForTest (true);
+        const auto syncText = pedalEditor->getTimeKnobTextForTest();
+        pedalEditor->setTempoSyncForTest (false);
+        const auto freeText = pedalEditor->getTimeKnobTextForTest();
+
+        std::cout << "{\n"
+                  << "  \"sync_display\": \"" << syncText << "\",\n"
+                  << "  \"free_display\": \"" << freeText << "\",\n"
+                  << "  \"pass\": " << ((syncText.indexOf ("ms") < 0
+                                           && freeText.contains ("ms")) ? "true" : "false")
+                  << "\n}\n";
+        return 0;
+    }
 
     if (tapTest)
     {
@@ -77,23 +95,35 @@ int main (int argc, char** argv)
         return 0;
     }
 
-    const auto defaultFile = outDir.getChildFile ("ui_2c_default.png");
+    const auto defaultFile = outDir.getChildFile ("ui_2d_default.png");
     pedalEditor->writeSnapshotToFile (defaultFile);
     std::cout << "wrote " << defaultFile.getFullPathName() << "\n";
 
     pedalEditor->prepareSnapshotDemo (true);
-    const auto helpFile = outDir.getChildFile ("ui_2c_help_tooltip.png");
+    const auto helpFile = outDir.getChildFile ("ui_2d_help_tooltip.png");
     pedalEditor->writeSnapshotToFile (helpFile);
     std::cout << "wrote " << helpFile.getFullPathName() << "\n";
     pedalEditor->prepareSnapshotDemo (false);
 
     pedalEditor->setLayoutDebugMode (true);
-    const auto debugFile = outDir.getChildFile ("ui_2c_debug_mode.png");
+    const auto debugFile = outDir.getChildFile ("ui_2d_debug_mode.png");
     pedalEditor->writeSnapshotToFile (debugFile);
     std::cout << "wrote " << debugFile.getFullPathName() << "\n";
 
     pedalEditor->setLayoutDebugMode (false);
-    pedalEditor->setSize (986, 663);
+    pedalEditor->setStatus ("Ready");
+
+    pedalEditor->setSize (870, 632);
+    const auto scaled75 = outDir.getChildFile ("ui_2d_resized_75pct.png");
+    pedalEditor->writeSnapshotToFile (scaled75);
+    std::cout << "wrote " << scaled75.getFullPathName() << "\n";
+
+    pedalEditor->setSize (1450, 1053);
+    const auto scaled125 = outDir.getChildFile ("ui_2d_resized_125pct.png");
+    pedalEditor->writeSnapshotToFile (scaled125);
+    std::cout << "wrote " << scaled125.getFullPathName() << "\n";
+
+    pedalEditor->setSize (986, 716);
 
     for (int i = 1; i + 1 < argc; ++i)
     {

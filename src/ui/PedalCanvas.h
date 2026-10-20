@@ -10,6 +10,7 @@
 #include "ui/HeadButtonComponent.h"
 #include "ui/FootswitchComponent.h"
 #include "ui/LedComponent.h"
+#include "ui/MusicNoteComponent.h"
 
 namespace volante
 {
@@ -78,12 +79,14 @@ private:
     int tempoSyncState = -1;
 
     juce::Image pedalImage;
+    juce::Image pedalShadow;
 
     juce::OwnedArray<KnobComponent> knobs;
     juce::OwnedArray<ToggleComponent> toggles;
     juce::OwnedArray<HeadButtonComponent> headButtons;
     juce::OwnedArray<FootswitchComponent> footswitches;
     juce::OwnedArray<LedComponent> leds;
+    std::unique_ptr<MusicNoteComponent> noteIcon;
 
     juce::String selectedId;
     juce::Point<float> dragStart;
@@ -91,6 +94,7 @@ private:
     float radiusStart = 0.0f;
 
     void createControls();
+    void buildPedalShadow();
     void updateControlBounds();
     ControlLayout* hitTest (juce::Point<float> screenPoint);
     void rebuildTransform();

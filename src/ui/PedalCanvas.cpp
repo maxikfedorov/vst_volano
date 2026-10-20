@@ -13,8 +13,37 @@ PedalCanvas::PedalCanvas (VolanteAudioProcessor& p, LayoutManager& lm)
 {
     pedalImage = juce::ImageCache::getFromMemory (BinaryData::pedal_bg_v2_png,
                                                   BinaryData::pedal_bg_v2_pngSize);
+    buildPedalShadow();
     setOpaque (true);
     createControls();
+}
+
+void PedalCanvas::buildPedalShadow()
+{
+    if (! pedalImage.isValid())
+        return;
+
+    pedalShadow = juce::Image (juce::Image::ARGB, pedalImage.getWidth(),
+                               pedalImage.getHeight(), true);
+    {
+        const juce::Image::BitmapData src (pedalImage, juce::Image::BitmapData::readOnly);
+        juce::Image::BitmapData dst (pedalShadow, juce::Image::BitmapData::writeOnly);
+
+        for (int y = 0; y < pedalImage.getHeight(); ++y)
+        {
+            for (int x = 0; x < pedalImage.getWidth(); ++x)
+            {
+                const auto colour = src.getPixelColour (x, y);
+                const auto alpha = (juce::uint8) juce::jlimit (0, 255,
+                    juce::roundToInt (colour.getAlpha() * 0.30f));
+                dst.setPixelColour (x, y, juce::Colours::black.withAlpha (alpha));
+            }
+        }
+    }
+
+    juce::ImageConvolutionKernel kernel (17);
+    kernel.createGaussianBlur (7.0f);
+    kernel.applyToImage (pedalShadow, pedalShadow, pedalShadow.getBounds());
 }
 
 void PedalCanvas::createControls()
@@ -39,7 +68,33 @@ void PedalCanvas::createControls()
                 knob->setStepSize (1.0);
             }
             else if (c.id == params::P_TIME)
+            {
                 knob->setStepSize (5.0);
+                knob->setShiftDragCallback ([this]
+                {
+                    const float sync = processor.getParameterValue (params::SYS_TEMPO_SYNC);
+                    if (sync <= 0.5f)
+                        return;
+
+                    const int division = juce::roundToInt (processor.getParameterValue (params::P_SYNC_DIV));
+                    double bpm = 120.0;
+                    if (auto* ph = processor.getPlayHead())
+                        if (auto pos = ph->getPosition())
+                            if (auto hostBpm = pos->getBpm())
+                                bpm = juce::jlimit (20.0, 400.0, *hostBpm);
+
+                    const float ms = (float) tempo::millisecondsForDivision (division, bpm);
+                    auto setValue = [this] (const char* id, float value)
+                    {
+                        if (auto* p = processor.getApvts().getParameter (id))
+                            if (auto* r = dynamic_cast<juce::RangedAudioParameter*> (p))
+                                r->setValueNotifyingHost (r->convertTo0to1 (value));
+                    };
+                    setValue (params::P_TIME, ms);
+                    setValue (params::SYS_TEMPO_SYNC, 0.0f);
+                    setTempoSync (false);
+                });
+            }
             else if (c.id == params::P_REPEATS)
                 knob->setStepSize (1.0);
             else
@@ -83,12 +138,17 @@ void PedalCanvas::createControls()
         }
     }
 
+    noteIcon = std::make_unique<MusicNoteComponent> (processor.getApvts());
+    noteIcon->setSynced (processor.getParameterValue (params::SYS_TEMPO_SYNC) > 0.5f);
+    noteIcon->onToggle = [this] (bool synced) { setTempoSync (synced); };
+    addAndMakeVisible (*noteIcon);
+
     updateTapLeds();
 }
 
 void PedalCanvas::rebuildTransform()
 {
-    auto crop = layout.getSourceCrop (24.0f);
+    auto crop = layout.getSourceCrop (28.0f);
     const float w = (float) getWidth();
     const float h = (float) getHeight();
 
@@ -123,6 +183,17 @@ void PedalCanvas::updateControlBounds()
     for (auto* h : headButtons)    place (*h, h->getControlId());
     for (auto* f : footswitches)   place (*f, f->getControlId());
     for (auto* l : leds)           place (*l, l->getControlId());
+
+    if (noteIcon != nullptr)
+    {
+        if (auto* c = layout.find (params::P_TIME))
+        {
+            const auto centre = transform.toScreen ({ c->x + 56.0f, c->y + 44.0f });
+            const int size = juce::jmax (10, juce::roundToInt (28.0f * transform.scale));
+            noteIcon->setBounds (juce::roundToInt (centre.x) - size / 2,
+                                 juce::roundToInt (centre.y) - size / 2, size, size);
+        }
+    }
 }
 
 void PedalCanvas::paint (juce::Graphics& g)
@@ -138,11 +209,18 @@ void PedalCanvas::paint (juce::Graphics& g)
         transform.crop.getWidth() * transform.scale,
         transform.crop.getHeight() * transform.scale);
 
-    // A soft neutral shadow keeps the transparent pedal grounded on white.
-    g.setColour (juce::Colours::black.withAlpha (0.10f));
-    g.fillRoundedRectangle (dest.expanded (8.0f).translated (0.0f, 5.0f), 26.0f);
-
-    g.setOpacity (1.0f);
+    // True alpha-silhouette shadow: no rectangular plate around the pedal.
+    if (pedalShadow.isValid())
+    {
+        const auto shadowDest = dest.translated (3.0f, 6.0f);
+        g.setOpacity (0.72f);
+        g.drawImage (pedalShadow,
+                     juce::roundToInt (shadowDest.getX()), juce::roundToInt (shadowDest.getY()),
+                     juce::roundToInt (shadowDest.getWidth()), juce::roundToInt (shadowDest.getHeight()),
+                     juce::roundToInt (transform.crop.getX()), juce::roundToInt (transform.crop.getY()),
+                     juce::roundToInt (transform.crop.getWidth()), juce::roundToInt (transform.crop.getHeight()));
+        g.setOpacity (1.0f);
+    }
     g.drawImage (pedalImage,
                  (int) std::lround (dest.getX()), (int) std::lround (dest.getY()),
                  (int) std::lround (dest.getWidth()), (int) std::lround (dest.getHeight()),
@@ -313,12 +391,16 @@ void PedalCanvas::setTempoSync (bool sync)
         return;
     tempoSyncState = state;
 
+    if (noteIcon != nullptr)
+        noteIcon->setSynced (sync);
+
     if (auto* timeKnob = getKnob (params::P_TIME))
     {
         if (sync)
         {
             timeKnob->rebindTo (params::P_SYNC_DIV, true);
             timeKnob->setStepSize (1.0);
+            timeKnob->setTextValueSuffix ({});
             timeKnob->setValueFormatter ([] (double v)
             {
                 return juce::String (tempo::nameForDivision (juce::roundToInt (v)));
@@ -328,9 +410,10 @@ void PedalCanvas::setTempoSync (bool sync)
         {
             timeKnob->rebindTo (params::P_TIME, false);
             timeKnob->setStepSize (5.0);
+            timeKnob->setTextValueSuffix (" ms");
             timeKnob->setValueFormatter ([] (double v)
             {
-                return juce::String (v, 1) + " ms";
+                return juce::String (v, 1);
             });
         }
     }
@@ -381,6 +464,11 @@ void PedalCanvas::setHelpMode (bool shouldHelp)
     for (auto* t : toggles)        t->setTooltip (helpMode ? helpFor (t->getControlId()) : juce::String());
     for (auto* h : headButtons)    h->setTooltip (helpMode ? helpFor (h->getControlId()) : juce::String());
     for (auto* f : footswitches)   f->setTooltip (helpMode ? helpFor (f->getControlId()) : juce::String());
+
+    if (noteIcon != nullptr)
+        noteIcon->setTooltip (helpMode
+            ? "TIME NOTE - Tempo Sync\nBright: note divisions locked to host BPM. Dim: free milliseconds. Click or Shift-drag TIME to switch."
+            : juce::String());
 }
 
 void PedalCanvas::setDebugMode (bool shouldBeDebug)

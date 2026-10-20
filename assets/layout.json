@@ -1,16 +1,16 @@
 {
   "schema_version": "1.0",
   "generated_by": "src/scripts/inspect_assets.py",
-  "iteration": "2C",
+  "iteration": "2D",
   "design_width": 1254,
   "design_height": 1254,
   "source_image": "assets/pedal_bg_v2.png",
   "coordinate_system": "pixels, origin top-left, x right, y down",
   "pedal_body_bbox": [
-    40,
-    220,
-    1208,
-    966
+    42,
+    240,
+    1210,
+    1011
   ],
   "front_panel_bbox": [
     96,
@@ -25,7 +25,7 @@
       "param_id": "P_REC_LVL",
       "x": 166.9,
       "y": 380.0,
-      "radius": 58,
+      "radius": 51,
       "normalized": [
         0.13309,
         0.30303
@@ -37,7 +37,7 @@
       "param_id": "P_MECH",
       "x": 340.6,
       "y": 380.7,
-      "radius": 58,
+      "radius": 51,
       "normalized": [
         0.27161,
         0.30359
@@ -49,7 +49,7 @@
       "param_id": "P_TIME",
       "x": 615.5,
       "y": 381.8,
-      "radius": 58,
+      "radius": 51,
       "normalized": [
         0.49083,
         0.30447
@@ -61,7 +61,7 @@
       "param_id": "P_REPEATS",
       "x": 884.6,
       "y": 382.3,
-      "radius": 58,
+      "radius": 51,
       "normalized": [
         0.70542,
         0.30486
@@ -73,7 +73,7 @@
       "param_id": "P_ECHO_LVL",
       "x": 1060.5,
       "y": 382.8,
-      "radius": 58,
+      "radius": 51,
       "normalized": [
         0.84569,
         0.30526
@@ -85,7 +85,7 @@
       "param_id": "P_LOW_CUT",
       "x": 166.8,
       "y": 542.0,
-      "radius": 58,
+      "radius": 51,
       "normalized": [
         0.13301,
         0.43222
@@ -97,7 +97,7 @@
       "param_id": "P_WEAR",
       "x": 340.4,
       "y": 542.7,
-      "radius": 58,
+      "radius": 51,
       "normalized": [
         0.27145,
         0.43278
@@ -109,7 +109,7 @@
       "param_id": "P_SPACING",
       "x": 884.7,
       "y": 543.9,
-      "radius": 58,
+      "radius": 47,
       "normalized": [
         0.7055,
         0.43373
@@ -121,7 +121,7 @@
       "param_id": "P_SPRING",
       "x": 1060.7,
       "y": 544.3,
-      "radius": 58,
+      "radius": 51,
       "normalized": [
         0.84585,
         0.43405
@@ -318,8 +318,9 @@
     }
   ],
   "notes": [
-    "Iteration 2C: pedal_bg_v2.png is transparent; the plugin paints a white studio background.",
-    "All nine knobs share radius 58, just inside the SPACING dotted-ring diameter (~130 design px).",
+    "Iteration 2D: transparent v2 artwork on a single white studio surface with an alpha-silhouette shadow.",
+    "Calibrated 1B/2C coordinates are preserved; knobs use radius 51 and SPACING 47.",
+    "The plug-in uses one root AffineTransform over a fixed 1160 x 820 design surface; Top-Bar, fonts and pedal scale together.",
     "Head buttons are the 8 green pads: playback row on top, feedback row below.",
     "Debug Layout Mode (F12) shows the editable outlines; normal mode has no decorative rings."
   ],
@@ -382,42 +383,52 @@
         1024,
         1024
       ],
-      "centered": true,
+      "silver_disk_center_source": [
+        623.8145,
+        576.4432
+      ],
+      "silver_disk_center_output": [
+        512.0,
+        512.0
+      ],
+      "crop_side": 796,
+      "subpixel_scale": 0.77734375,
       "transparent_padding_px": 16,
-      "alpha_bbox_centered": true
+      "alpha_bbox_centered": false,
+      "silver_disk_centered": true
     },
     "clean_stats": {
       "file": "knob_clean.png",
       "mode": "RGBA",
       "width": 1024,
       "height": 1024,
-      "bytes": 1408763,
+      "bytes": 1311741,
       "has_alpha": true,
       "alpha_min": 0,
       "alpha_max": 255,
-      "transparent_fraction": 0.2965,
-      "opaque_fraction": 0.0011,
+      "transparent_fraction": 0.3682,
+      "opaque_fraction": 0.002,
       "content_bbox": [
-        35,
-        23,
-        987,
+        62,
+        76,
+        964,
         1002
       ],
       "content_center": [
-        511.0,
-        512.5
+        513.0,
+        539.0
       ],
       "content_size": [
-        953,
-        980
+        903,
+        927
       ],
       "canvas_center": [
         512.0,
         512.0
       ],
       "center_offset_px": [
-        -1.0,
-        0.5
+        1.0,
+        27.0
       ]
     }
   }

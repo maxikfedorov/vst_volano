@@ -7,6 +7,7 @@
 #include "ui/LayoutManager.h"
 #include "ui/PedalCanvas.h"
 #include "ui/AdvancedPanel.h"
+#include "ui/GlyphButton.h"
 
 namespace volante
 {
@@ -41,6 +42,10 @@ public:
 
     /** Test hook: feed a synthetic tap timestamp (milliseconds). */
     void handleTapTempoAt (double nowMs);
+
+    /** UI smoke-test hooks used by volante_ui_snapshot --ui-test. */
+    juce::String getTimeKnobTextForTest() const;
+    void setTempoSyncForTest (bool sync);
 
 private:
     struct BuiltInPreset
@@ -77,14 +82,18 @@ private:
     PedalLookAndFeel lookAndFeel;
     LayoutManager layoutManager;
 
+    // All UI children live in this 1160 x 820 design surface. The editor applies
+    // one AffineTransform to the whole surface, so pedal, top-bar, fonts and
+    // controls always scale as one coherent artwork.
+    juce::Component mainContent;
+
     juce::Label brandLabel;
     juce::Label brandSubLabel;
     juce::Label statusLabel;
     juce::Label mixLabel;
-    juce::Label syncLabel;
 
-    juce::TextButton undoButton { "Undo" };
-    juce::TextButton redoButton { "Redo" };
+    GlyphButton undoButton { GlyphButton::Glyph::Undo };
+    GlyphButton redoButton { GlyphButton::Glyph::Redo };
     juce::TextButton presetPrevButton { "<" };
     juce::TextButton presetNextButton { ">" };
     juce::TextButton savePresetButton { "Save" };
@@ -92,12 +101,11 @@ private:
     juce::ComboBox presetBox;
     juce::TextButton aButton { "A" };
     juce::TextButton bButton { "B" };
-    juce::TextButton copyButton { "Copy" };
-    juce::TextButton syncButton { "SYNC" };
+    GlyphButton copyButton { GlyphButton::Glyph::CopyRight };
     juce::TextButton warpButton { "WARP" };
     juce::TextButton advancedButton { "ADVANCED" };
     juce::TextButton helpButton { "?" };
-    juce::TextButton settingsButton { "..." };
+    GlyphButton settingsButton { GlyphButton::Glyph::SettingsDots };
 
     std::unique_ptr<KnobComponent> mixKnob;
     std::unique_ptr<PedalCanvas> canvas;
