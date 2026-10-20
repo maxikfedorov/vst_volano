@@ -44,6 +44,26 @@ void KnobComponent::paint (juce::Graphics& g)
     const auto centre = bounds.getCentre();
     const auto radius = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
 
+    if (minimalStyle)
+    {
+        const auto circle = bounds.reduced (1.6f);
+        g.setColour (juce::Colour (0xff0c1014).withAlpha (0.92f));
+        g.fillEllipse (circle);
+        g.setColour (juce::Colours::white.withAlpha (0.85f));
+        g.drawEllipse (circle.reduced (0.6f), 1.8f);
+
+        const double normalised = getMaximum() > getMinimum()
+            ? (getValue() - getMinimum()) / (getMaximum() - getMinimum()) : 0.0;
+        const double angle = juce::degreesToRadians (-135.0 + juce::jlimit (0.0, 1.0, normalised) * 270.0);
+        const auto p0 = centre.translated (std::sin ((float) angle) * radius * 0.10f,
+                                           -std::cos ((float) angle) * radius * 0.10f);
+        const auto p1 = centre.translated (std::sin ((float) angle) * radius * 0.82f,
+                                           -std::cos ((float) angle) * radius * 0.82f);
+        g.setColour (juce::Colours::white.withAlpha (0.96f));
+        g.drawLine ({ p0, p1 }, 2.0f);
+        return;
+    }
+
     // Static, non-rotating contact shadow on the pedal surface.
     auto shadow = juce::Rectangle<float> (radius * 2.05f, radius * 1.55f)
                       .withCentre (centre.translated (0.0f, radius * 0.16f));

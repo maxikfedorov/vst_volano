@@ -110,7 +110,18 @@
 
 ---
 
-## 4. UI/UX Итераций 2C / 2D (Studio Surface + Geometry Polish)
+## 4. UI/UX Итераций 2C / 2D / 2E (Studio Surface + Geometry Polish)
+
+### Итерация 2E: точная CV-посадка на `pedal_bg_v3.png`
+
+- **Ассеты:** `pedal_bg_v3.png` (1254 × 1254, RGBA) + три фото-спрайта тумблеров, переименованных в латиницу (`switch_up/mid/down.png`). Нормализованные `switch_*_clean.png` — общий холст **768 × 768**, центр гайки строго `(384, 384)`, диаметр гайки **500 px** (`0.65104167` стороны).
+- **CV-калибровка:** `src/scripts/calibrate_v3_layout.py` находит **11** посадочных колец (9 ручек + 2 тумблера), **8** зелёных линз головок + **3** LED, **3** металлических футсвитча. Строгая сетка: `Y_top = 362.5885`, `Y_bottom = 538.1420`, парные колонки совпадают с точностью < `0.01 px`. Доказательство — `reports/iter_2E_plots/v3_calibration_proof.png`, метрики — `v3_calibration.json`.
+- **Design surface:** **870 × 637** = Top-Bar **48 px** + педаль **870 × 589** (crop bbox + 28 px воздуха, aspect `1.4771`). Default = `100 %`, лимиты `740 × 541 … 1305 × 956`; масштабы в Settings: **85 / 100 / 115 / 130 / 150 %**. Один `AffineTransform` на `mainContent`, коэффициент базового рендера **0.729864**.
+- **Тумблеры:** вместо вектора рендерятся PNG-спрайты. Семантика привязана к печатным подписям: `TYPE` — `Studio=down`, `Tape=mid`, `Drum=up`; `SPEED` — `Double=down`, `Norm=mid`, `Half=up`. База неподвижна: измеренный дрейф центра **0.0 px**, ширина **0.0 px**, отклонение от кольца **≤ 0.04 px**.
+- **Линзы/LED:** OFF — только матовый тёмный градиент внутри `r_lens`, без «наклеек». ON — core ignition `#E6FFB8 → #52E038 → alpha 0` на `1.0·r_lens` + halo `#7CFF50` до `2.2·r_lens` с alpha `0.18…0.22`. Измерено: яркость линзы OFF `90…92`, ON `173…177` (`Δ 82.6…84.7`), прирост зелёного в гало `6.8…8.8`.
+- **Top-Bar:** `ADVANCED` и панель скрыты (`setVisible(false)`), `MIX` — белое векторное кольцо 1.8 px с белой подписью, Undo/Redo — `addCentredArc` радиусом 6 px с наконечником. Кнопки 28 px, шрифт 13.5 px.
+- **Снапшоты/валидация:** `ui_2e_default.png`, `ui_2e_switch_down/mid/up.png`, `ui_2e_leds_off/on.png`, `ui_2e_help_tooltip.png`, `ui_2e_debug_mode.png`, `ui_2e_resized_85/150pct.png`, коллаж `ui_2e_switches_states.png`. Числовой валидатор `src/scripts/validate_ui_2e.py` — **27/27 pass** (`ui_2e_validation.json`).
+- **Сборка/деплой:** Linux `volante_ui_snapshot`, Windows VST3 + Standalone (**20 MB** каждый), `moduleinfo.json`, per-user deploy в `%LOCALAPPDATA%\Programs\Common\VST3\VolanteClone.vst3`.
 
 - Педаль `pedal_bg_v2.png` рисуется **на прозрачном фоне**; плагин подкладывает единый белый студийный фон и alpha-silhouette тень без серой прямоугольной плашки.
 - Все 9 крутилок имеют радиус **51** (`SPACING` — **47**), sprite центрирован по серебристому диску с точностью до десятых пикселя. Спрайт `knob_clean.png` и векторная риска **вращаются вместе**, а мягкая контактная тень остаётся статичной.

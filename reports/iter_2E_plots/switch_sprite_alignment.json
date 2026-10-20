@@ -1,0 +1,113 @@
+{
+  "canvas": [
+    768,
+    768
+  ],
+  "target_base_diameter": 500.0,
+  "target_base_radius": 250.0,
+  "base_center_output": [
+    384.0,
+    384.0
+  ],
+  "base_fraction_of_square": 0.65104167,
+  "required_extent": 731.202,
+  "switches": {
+    "up": {
+      "center": [
+        626.0,
+        667.35
+      ],
+      "base_diameter": 533.0,
+      "base_radius": 266.5,
+      "base_rows": [
+        465,
+        869
+      ],
+      "base_height": 405,
+      "object_bbox": [
+        360,
+        307,
+        892,
+        934
+      ],
+      "distance_peak": [
+        626,
+        668
+      ],
+      "source": "assets/switch_up.png",
+      "output": "assets/switch_up_clean.png",
+      "scale": 0.9380863,
+      "normalised_base_diameter": 500.0,
+      "normalised_object_extent": 338.039,
+      "output_center": [
+        384.0,
+        384.0
+      ]
+    },
+    "mid": {
+      "center": [
+        622.325,
+        607.675
+      ],
+      "base_diameter": 446.0,
+      "base_radius": 223.0,
+      "base_rows": [
+        422,
+        793
+      ],
+      "base_height": 372,
+      "object_bbox": [
+        400,
+        360,
+        845,
+        858
+      ],
+      "distance_peak": [
+        622,
+        608
+      ],
+      "source": "assets/switch_mid.png",
+      "output": "assets/switch_mid_clean.png",
+      "scale": 1.12107623,
+      "normalised_base_diameter": 500.0,
+      "normalised_object_extent": 280.633,
+      "output_center": [
+        384.0,
+        384.0
+      ]
+    },
+    "down": {
+      "center": [
+        626.675,
+        577.3
+      ],
+      "base_diameter": 486.0,
+      "base_radius": 243.0,
+      "base_rows": [
+        382,
+        774
+      ],
+      "base_height": 393,
+      "object_bbox": [
+        384,
+        355,
+        869,
+        921
+      ],
+      "distance_peak": [
+        627,
+        576
+      ],
+      "source": "assets/switch_down.png",
+      "output": "assets/switch_down_clean.png",
+      "scale": 1.02880658,
+      "normalised_base_diameter": 500.0,
+      "normalised_object_extent": 353.601,
+      "output_center": [
+        384.0,
+        384.0
+      ]
+    }
+  },
+  "pass": true
+}

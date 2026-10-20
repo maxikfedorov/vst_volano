@@ -1,0 +1,40 @@
+{
+  "source_image": "assets/pedal_bg_v3.png",
+  "body_bbox": [
+    59,
+    234,
+    1195,
+    985
+  ],
+  "crop_bbox": [
+    31,
+    206,
+    1223,
+    1013
+  ],
+  "rings_found": 11,
+  "green_lenses_found": 11,
+  "footswitches_found": 3,
+  "knob_top_y": 362.5885,
+  "knob_bottom_y": 538.142,
+  "paired_columns_x": {
+    "P_REC_LVL": 165.9695,
+    "P_MECH": 343.6089,
+    "P_REPEATS": 908.1545,
+    "P_ECHO_LVL": 1088.0432
+  },
+  "head_columns_x": [
+    488.0953,
+    578.2016,
+    668.31,
+    758.5163
+  ],
+  "head_rows_y": [
+    499.2661,
+    562.8779
+  ],
+  "toggle_control_radius": 34.56,
+  "layout": "assets/layout.json",
+  "proof": "reports/iter_2E_plots/v3_calibration_proof.png",
+  "pass": true
+}

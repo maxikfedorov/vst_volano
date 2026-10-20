@@ -96,6 +96,21 @@
 
 ---
 
+### Итерация 2E: CV-посадка на pedal_bg_v3 и фото-тумблеры (ЗАВЕРШЕНА)
+
+- [x] **Ассеты:** `pedal_bg_v3.png`; `рычаг вверх/середина/вниз.png` → `assets/switch_up/mid/down.png`; добавлены в `VolanteAssets`.
+- [x] **Нормализация спрайтов:** `src/scripts/prepare_switch_sprites.py` — холст 768 × 768, центр гайки `(384, 384)`, диаметр гайки 500 px, drift `pass` (`switch_sprite_alignment.json`).
+- [x] **CV-калибровка:** `calibrate_v3_layout.py` — 11 колец, 11 зелёных линз, 3 футсвитча; строгие строки/парные колонки, ошибка < `0.01 px`; proof `reports/iter_2E_plots/v3_calibration_proof.png`.
+- [x] **Геометрия:** design surface `870 × 637`, Top-Bar `48 px`, default `100 %`, лимиты 740×541…1305×956, масштабы 85/100/115/130/150 %; базовый transform `0.729864`.
+- [x] **Тумблеры:** PNG-спрайты вместо вектора; семантика по подписям `TYPE` Studio/Tape/Drum → down/mid/up, `SPEED` Double/Norm/Half → down/mid/up; дрейф базы `0.0 px`.
+- [x] **Свет:** OFF — матовая линза без наклеек; ON — core + halo `2.2·r_lens`; LED Δ яркости `82.6…84.7`, гало +`6.8…8.8` зелёного.
+- [x] **Top-Bar:** скрыт `ADVANCED`, белая векторная `MIX`, новые `Undo/Redo`, кнопки 28 px / шрифт 13.5 px.
+- [x] **Снапшоты:** `ui_2e_default.png`, `ui_2e_switch_down/mid/up.png`, `ui_2e_leds_off/on.png`, `ui_2e_help_tooltip.png`, `ui_2e_debug_mode.png`, `ui_2e_resized_85/150pct.png`, коллаж `ui_2e_switches_states.png`.
+- [x] **Валидация:** `src/scripts/validate_ui_2e.py` — 27/27 pass, `ui_2e_validation.json`.
+- [x] **Сборка/деплой/отчет:** Linux snapshot + Windows VST3/Standalone (20 MB), `moduleinfo.json`, per-user deploy, `reports/iter_2E_report.md`, git-коммит.
+
+---
+
 ## Итерация 3: Алгоритмический «Жир» (Zero-Fizz Fat Saturation Engine)
 
 - [ ] **3A (EDA/Калибровка):** Анализ референсных кривых (Saturn 2 / Decapitator / El Capistan / Thall Amp), математическое моделирование каскада `Pre-HPF -> Asymmetric Hysteresis WaveShaper -> Post Sub-Bump + Moog Ladder LPF`.

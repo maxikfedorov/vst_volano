@@ -37,7 +37,11 @@ juce_add_binary_data(VolanteAssets SOURCES
     assets/pedal_bg.png
     assets/pedal_bg_dark.png
     assets/pedal_bg_v2.png
+    assets/pedal_bg_v3.png
     assets/knob_clean.png
+    assets/switch_up_clean.png
+    assets/switch_mid_clean.png
+    assets/switch_down_clean.png
     assets/layout.json
 )
 

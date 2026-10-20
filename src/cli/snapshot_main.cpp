@@ -7,6 +7,15 @@
 #include "processor/ParameterIDs.h"
 #include <cmath>
 
+namespace
+{
+void pumpMessages (int ms = 60)
+{
+    if (auto* mm = juce::MessageManager::getInstanceWithoutCreating())
+        mm->runDispatchLoopUntil (ms);
+}
+}
+
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI juceInit;
@@ -15,10 +24,8 @@ int main (int argc, char** argv)
     const bool tapTest = argc > 1 && juce::String (argv[1]) == "--tap-test";
     const bool uiTest = argc > 1 && juce::String (argv[1]) == "--ui-test";
 
-    auto outDir = juce::File::getCurrentWorkingDirectory().getChildFile ("reports/iter_1B_plots");
-    if (argc > 1 && juce::String (argv[1]) != "--save-layout"
-        && juce::String (argv[1]) != "--tap-test"
-        && juce::String (argv[1]) != "--ui-test")
+    auto outDir = juce::File::getCurrentWorkingDirectory().getChildFile ("reports/iter_2E_plots");
+    if (argc > 1 && ! juce::String (argv[1]).startsWith ("--"))
         outDir = juce::File::getCurrentWorkingDirectory().getChildFile (juce::String (argv[1]));
 
     if (! outDir.exists() && ! outDir.createDirectory().wasOk())
@@ -48,7 +55,7 @@ int main (int argc, char** argv)
         return 3;
     }
 
-    pedalEditor->setSize (986, 716);
+    pedalEditor->setSize (870, 637);
     pedalEditor->setVisible (true);
 
     if (uiTest)
@@ -95,35 +102,78 @@ int main (int argc, char** argv)
         return 0;
     }
 
-    const auto defaultFile = outDir.getChildFile ("ui_2d_default.png");
-    pedalEditor->writeSnapshotToFile (defaultFile);
-    std::cout << "wrote " << defaultFile.getFullPathName() << "\n";
+    const auto writeSnap = [&] (const juce::String& name)
+    {
+        const auto file = outDir.getChildFile (name);
+        pedalEditor->writeSnapshotToFile (file);
+        std::cout << "wrote " << file.getFullPathName() << "\n";
+    };
+
+    const auto writeShot = [&] (const juce::String& name)
+    {
+        pumpMessages();
+        writeSnap (name);
+    };
+
+    // --- 2E default state -------------------------------------------------
+    // Requirement: default snapshot shows the native lenses ignited.
+    pumpMessages();
+    pedalEditor->setLedDemoForTest (true);
+    writeSnap ("ui_2e_default.png");
 
     pedalEditor->prepareSnapshotDemo (true);
-    const auto helpFile = outDir.getChildFile ("ui_2d_help_tooltip.png");
-    pedalEditor->writeSnapshotToFile (helpFile);
-    std::cout << "wrote " << helpFile.getFullPathName() << "\n";
+    writeShot ("ui_2e_help_tooltip.png");
     pedalEditor->prepareSnapshotDemo (false);
 
     pedalEditor->setLayoutDebugMode (true);
-    const auto debugFile = outDir.getChildFile ("ui_2d_debug_mode.png");
-    pedalEditor->writeSnapshotToFile (debugFile);
-    std::cout << "wrote " << debugFile.getFullPathName() << "\n";
-
+    writeShot ("ui_2e_debug_mode.png");
     pedalEditor->setLayoutDebugMode (false);
+
+    // --- switches: 0 = down, 1 = mid, 2 = up ------------------------------
+    // Parameter choices must follow the printed artwork labels:
+    //   TYPE  Studio=down, Tape=mid, Drum=up
+    //   SPEED Double=down, Norm=mid, Half=up
+    const auto setSwitchPosition = [&] (int position)
+    {
+        const int typeChoice  = position == 0 ? 0 : position == 1 ? 2 : 1;
+        const int speedChoice = position == 0 ? 2 : position == 1 ? 1 : 0;
+        pedalEditor->setSwitchStatesForTest (typeChoice, speedChoice);
+    };
+
     pedalEditor->setStatus ("Ready");
 
-    pedalEditor->setSize (870, 632);
-    const auto scaled75 = outDir.getChildFile ("ui_2d_resized_75pct.png");
-    pedalEditor->writeSnapshotToFile (scaled75);
-    std::cout << "wrote " << scaled75.getFullPathName() << "\n";
+    setSwitchPosition (0);
+    writeShot ("ui_2e_switch_down.png");
 
-    pedalEditor->setSize (1450, 1053);
-    const auto scaled125 = outDir.getChildFile ("ui_2d_resized_125pct.png");
-    pedalEditor->writeSnapshotToFile (scaled125);
-    std::cout << "wrote " << scaled125.getFullPathName() << "\n";
+    setSwitchPosition (1);
+    writeShot ("ui_2e_switch_mid.png");
 
-    pedalEditor->setSize (986, 716);
+    setSwitchPosition (2);
+    writeShot ("ui_2e_switch_up.png");
+
+    setSwitchPosition (1);
+    pedalEditor->setStatus ("Ready");
+
+    // --- footswitch LEDs --------------------------------------------------
+    // The editor timer rewrites the LED states every 33 ms, so force the demo
+    // state *after* pumping the message loop and snapshot immediately.
+    pumpMessages();
+    pedalEditor->setLedDemoForTest (false);
+    writeSnap ("ui_2e_leds_off.png");
+
+    pumpMessages();
+    pedalEditor->setLedDemoForTest (true);
+    writeSnap ("ui_2e_leds_on.png");
+
+    // --- window scaling ---------------------------------------------------
+    pedalEditor->setSize (740, 541);
+    writeShot ("ui_2e_resized_85pct.png");
+
+    pedalEditor->setSize (1305, 956);
+    writeShot ("ui_2e_resized_150pct.png");
+
+    pedalEditor->setSize (870, 637);
+    pedalEditor->setStatus ("Ready");
 
     for (int i = 1; i + 1 < argc; ++i)
     {

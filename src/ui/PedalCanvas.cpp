@@ -11,8 +11,8 @@ namespace volante
 PedalCanvas::PedalCanvas (VolanteAudioProcessor& p, LayoutManager& lm)
     : processor (p), layout (lm)
 {
-    pedalImage = juce::ImageCache::getFromMemory (BinaryData::pedal_bg_v2_png,
-                                                  BinaryData::pedal_bg_v2_pngSize);
+    pedalImage = juce::ImageCache::getFromMemory (BinaryData::pedal_bg_v3_png,
+                                                  BinaryData::pedal_bg_v3_pngSize);
     buildPedalShadow();
     setOpaque (true);
     createControls();
@@ -131,8 +131,7 @@ void PedalCanvas::createControls()
         }
         else if (c.group == "leds")
         {
-            auto colour = c.id == "FS_TAP_LED" ? juce::Colour (0xff6fe3ff)
-                                               : juce::Colour (0xffb8f06a);
+            auto colour = juce::Colour (0xff52e038);
             auto* led = leds.add (new LedComponent (colour, c.id));
             addAndMakeVisible (led);
         }
@@ -188,8 +187,8 @@ void PedalCanvas::updateControlBounds()
     {
         if (auto* c = layout.find (params::P_TIME))
         {
-            const auto centre = transform.toScreen ({ c->x + 56.0f, c->y + 44.0f });
-            const int size = juce::jmax (10, juce::roundToInt (28.0f * transform.scale));
+            const auto centre = transform.toScreen ({ c->x + 58.0f, c->y + 76.0f });
+            const int size = juce::jmax (10, juce::roundToInt (26.0f * transform.scale));
             noteIcon->setBounds (juce::roundToInt (centre.x) - size / 2,
                                  juce::roundToInt (centre.y) - size / 2, size, size);
         }
@@ -198,7 +197,7 @@ void PedalCanvas::updateControlBounds()
 
 void PedalCanvas::paint (juce::Graphics& g)
 {
-    // v2 pedal artwork is transparent; the studio surface is pure white.
+    // v3 pedal artwork is transparent; the studio surface is pure white.
     g.fillAll (juce::Colours::white);
 
     if (! pedalImage.isValid())
@@ -227,9 +226,6 @@ void PedalCanvas::paint (juce::Graphics& g)
                  (int) std::lround (transform.crop.getX()), (int) std::lround (transform.crop.getY()),
                  (int) std::lround (transform.crop.getWidth()), (int) std::lround (transform.crop.getHeight()));
 
-    // Very light edge shading; keep the pedal photo bright and readable.
-    g.setColour (juce::Colours::black.withAlpha (0.06f));
-    g.drawRoundedRectangle (dest, 18.0f, 1.0f);
 }
 
 void PedalCanvas::paintOverChildren (juce::Graphics& g)
@@ -521,6 +517,12 @@ void PedalCanvas::setTapLed (bool shouldBeOn)
     for (auto* led : leds)
         if (led->getControlId() == "FS_TAP_LED")
             led->setOn (shouldBeOn);
+}
+
+void PedalCanvas::setAllLedsForTest (bool shouldBeOn)
+{
+    for (auto* led : leds)
+        led->setOn (shouldBeOn);
 }
 
 } // namespace volante

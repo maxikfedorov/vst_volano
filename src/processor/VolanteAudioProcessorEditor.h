@@ -46,6 +46,10 @@ public:
     /** UI smoke-test hooks used by volante_ui_snapshot --ui-test. */
     juce::String getTimeKnobTextForTest() const;
     void setTempoSyncForTest (bool sync);
+    void setLedDemoForTest (bool allOn);
+
+    /** Test hook: force P_TYPE / P_SPEED choices (0=down, 1=mid, 2=up). */
+    void setSwitchStatesForTest (int typeValue, int speedValue);
 
 private:
     struct BuiltInPreset
@@ -82,7 +86,7 @@ private:
     PedalLookAndFeel lookAndFeel;
     LayoutManager layoutManager;
 
-    // All UI children live in this 1160 x 820 design surface. The editor applies
+    // All UI children live in this 870 x 637 design surface. The editor applies
     // one AffineTransform to the whole surface, so pedal, top-bar, fonts and
     // controls always scale as one coherent artwork.
     juce::Component mainContent;

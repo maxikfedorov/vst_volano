@@ -9,9 +9,9 @@ namespace volante
 {
 namespace
 {
-constexpr int designWidth = 1160;
-constexpr int designHeight = 842;
-constexpr int designTopBar = 58;
+constexpr int designWidth = 870;
+constexpr int designHeight = 637;
+constexpr int designTopBar = 48;
 
 juce::String dbSuffix (float value)
 {
@@ -30,9 +30,9 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
     setLookAndFeel (&lookAndFeel);
     setOpaque (true);
     setWantsKeyboardFocus (true);
-    setSize (986, 716); // 85 % of the 1160 x 842 design surface.
+    setSize (870, 637); // 100 % of the new 870 x 637 design surface.
     setResizable (true, true);
-    setResizeLimits (696, 516, 1740, 1263);
+    setResizeLimits (740, 541, 1305, 956);
     addAndMakeVisible (mainContent);
     mainContent.setBounds (0, 0, designWidth, designHeight);
 
@@ -41,7 +41,7 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
         setStatus ("Layout load error: " + layoutError);
 
     resizeConstrainer = std::make_unique<juce::ComponentBoundsConstrainer>();
-    resizeConstrainer->setSizeLimits (696, 516, 1740, 1263);
+    resizeConstrainer->setSizeLimits (740, 541, 1305, 956);
     resizeConstrainer->setFixedAspectRatio ((double) designWidth / (double) designHeight);
     resizeCorner = std::make_unique<juce::ResizableCornerComponent> (this, resizeConstrainer.get());
     addAndMakeVisible (*resizeCorner);
@@ -153,17 +153,20 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
 
     mixKnob = std::make_unique<KnobComponent> (processor.getApvts(), params::P_MIX, "Mix", " %");
     mixKnob->setStepSize (1.0);
+    mixKnob->setMinimalStyle (true);
     mixKnob->setValueFormatter ([] (double v) { return juce::String (juce::roundToInt (v)); });
     mixKnob->setPopupDisplayEnabled (true, true, this);
     mainContent.addAndMakeVisible (*mixKnob);
 
     mixLabel.setText ("MIX", juce::dontSendNotification);
-    mixLabel.setColour (juce::Label::textColourId, juce::Colour (0xffa9e36b));
+    mixLabel.setColour (juce::Label::textColourId, juce::Colours::white);
     mixLabel.setJustificationType (juce::Justification::centred);
     mainContent.addAndMakeVisible (mixLabel);
 
     advancedPanel = std::make_unique<AdvancedPanel> (processor.getApvts());
     mainContent.addChildComponent (*advancedPanel);
+    advancedButton.setVisible (false);
+    advancedPanel->setVisible (false);
 
     canvas = std::make_unique<PedalCanvas> (processor, layoutManager);
     mainContent.addAndMakeVisible (*canvas);
@@ -326,47 +329,44 @@ void VolanteAudioProcessorEditor::resized()
     mainContent.setTransform (juce::AffineTransform ((float) scale, 0.0f, offsetX,
                                                      0.0f, (float) scale, offsetY));
 
-    // All coordinates below are in the fixed 1160 x 842 design space.
-    brandLabel.setBounds (14, 5, 118, 26);
-    brandLabel.setFont (juce::Font (19.0f, juce::Font::bold));
-    brandSubLabel.setBounds (14, 31, 118, 15);
-    brandSubLabel.setFont (juce::Font (9.0f, juce::Font::bold));
+    // All coordinates below are in the fixed 870 x 637 design space.
+    brandLabel.setBounds (12, 4, 94, 23);
+    brandLabel.setFont (juce::Font (15.0f, juce::Font::bold));
+    brandSubLabel.setBounds (12, 27, 94, 14);
+    brandSubLabel.setFont (juce::Font (8.5f, juce::Font::bold));
 
-    undoButton.setBounds (140, 14, 34, 28);
-    redoButton.setBounds (178, 14, 34, 28);
+    undoButton.setBounds (110, 10, 28, 28);
+    redoButton.setBounds (142, 10, 28, 28);
 
-    presetPrevButton.setBounds (220, 14, 22, 28);
-    presetBox.setBounds (246, 14, 144, 28);
-    presetNextButton.setBounds (394, 14, 22, 28);
-    savePresetButton.setBounds (420, 14, 40, 28);
-    saveAsPresetButton.setBounds (464, 14, 62, 28);
+    presetPrevButton.setBounds (178, 10, 20, 28);
+    presetBox.setBounds (200, 10, 116, 28);
+    presetNextButton.setBounds (318, 10, 20, 28);
+    savePresetButton.setBounds (342, 10, 36, 28);
+    saveAsPresetButton.setBounds (382, 10, 64, 28);
 
-    aButton.setBounds (534, 14, 22, 28);
-    copyButton.setBounds (560, 14, 28, 28);
-    bButton.setBounds (592, 14, 22, 28);
+    aButton.setBounds (454, 10, 22, 28);
+    copyButton.setBounds (480, 10, 26, 28);
+    bButton.setBounds (510, 10, 22, 28);
 
-    warpButton.setBounds (650, 14, 44, 28);
-    advancedButton.setBounds (702, 14, 82, 28);
-    helpButton.setBounds (792, 14, 26, 28);
+    warpButton.setBounds (540, 10, 44, 28);
+    helpButton.setBounds (588, 10, 26, 28);
 
     if (mixKnob != nullptr)
-        mixKnob->setBounds (830, 7, 36, 36);
-    mixLabel.setBounds (830, 44, 36, 12);
-    mixLabel.setFont (juce::Font (8.0f, juce::Font::bold));
+        mixKnob->setBounds (622, 4, 32, 32);
+    mixLabel.setBounds (622, 35, 32, 11);
+    mixLabel.setFont (juce::Font (9.5f, juce::Font::bold));
 
-    statusLabel.setBounds (876, 14, 218, 28);
-    statusLabel.setFont (juce::Font (9.0f));
-    settingsButton.setBounds (1100, 14, 36, 28);
+    statusLabel.setBounds (662, 10, 144, 28);
+    statusLabel.setFont (juce::Font (10.5f));
+    settingsButton.setBounds (814, 10, 30, 28);
 
     if (canvas != nullptr)
         canvas->setBounds (0, designTopBar, designWidth, designHeight - designTopBar);
 
     if (advancedPanel != nullptr)
     {
-        advancedPanel->setBounds (320, designTopBar + 6, 520, 104);
-        advancedPanel->setVisible (advancedOpen && ! debugMode);
-        if (advancedOpen && ! debugMode)
-            advancedPanel->toFront (false);
+        advancedPanel->setBounds (160, designTopBar + 6, 520, 104);
+        advancedPanel->setVisible (false);
     }
 
     if (resizeCorner != nullptr)
@@ -447,13 +447,10 @@ void VolanteAudioProcessorEditor::writeSnapshotToFile (const juce::File& file)
 void VolanteAudioProcessorEditor::prepareSnapshotDemo (bool showHelpAndMenu)
 {
     snapshotHelpDemo = showHelpAndMenu;
-    if (showHelpAndMenu)
-    {
-        helpMode = true;
-        helpButton.setToggleState (true, juce::dontSendNotification);
-        if (canvas != nullptr) canvas->setHelpMode (true);
-        if (advancedPanel != nullptr) advancedPanel->setHelpMode (true);
-    }
+    helpMode = showHelpAndMenu;
+    helpButton.setToggleState (showHelpAndMenu, juce::dontSendNotification);
+    if (canvas != nullptr) canvas->setHelpMode (showHelpAndMenu);
+    if (advancedPanel != nullptr) advancedPanel->setHelpMode (showHelpAndMenu);
     repaint();
 }
 
@@ -471,6 +468,20 @@ void VolanteAudioProcessorEditor::setTempoSyncForTest (bool sync)
         canvas->setTempoSync (sync);
 }
 
+void VolanteAudioProcessorEditor::setLedDemoForTest (bool allOn)
+{
+    if (canvas != nullptr)
+        canvas->setAllLedsForTest (allOn);
+}
+
+void VolanteAudioProcessorEditor::setSwitchStatesForTest (int typeValue, int speedValue)
+{
+    setParameterValue (params::P_TYPE, (float) typeValue);
+    setParameterValue (params::P_SPEED, (float) speedValue);
+    if (canvas != nullptr)
+        canvas->repaint();
+}
+
 void VolanteAudioProcessorEditor::setStatus (const juce::String& text)
 {
     statusLabel.setText (text, juce::dontSendNotification);
@@ -478,7 +489,7 @@ void VolanteAudioProcessorEditor::setStatus (const juce::String& text)
 
 void VolanteAudioProcessorEditor::setWindowScale (double scale)
 {
-    const double s = juce::jlimit (0.60, 1.50, scale);
+    const double s = juce::jlimit (0.85, 1.50, scale);
     setSize (juce::roundToInt (designWidth * s), juce::roundToInt (designHeight * s));
 }
 
@@ -494,7 +505,7 @@ void VolanteAudioProcessorEditor::showSettingsMenu()
 
     const int oversample = juce::roundToInt (value (params::SYS_OVERSAMPLE));
     const double scale = (double) getWidth() / (double) designWidth;
-    const double scales[] = { 0.75, 0.85, 1.00, 1.25, 1.50 };
+    const double scales[] = { 0.85, 1.00, 1.15, 1.30, 1.50 };
     int nearestScale = 1;
     double best = 99.0;
     for (int i = 0; i < 5; ++i)
@@ -512,10 +523,10 @@ void VolanteAudioProcessorEditor::showSettingsMenu()
     menu.addSubMenu ("Oversampling", os);
 
     juce::PopupMenu ws;
-    ws.addItem (11, "75%", true, nearestScale == 0);
-    ws.addItem (12, "85% (Default)", true, nearestScale == 1);
-    ws.addItem (13, "100%", true, nearestScale == 2);
-    ws.addItem (14, "125%", true, nearestScale == 3);
+    ws.addItem (11, "85%", true, nearestScale == 0);
+    ws.addItem (12, "100% (Default)", true, nearestScale == 1);
+    ws.addItem (13, "115%", true, nearestScale == 2);
+    ws.addItem (14, "130%", true, nearestScale == 3);
     ws.addItem (15, "150%", true, nearestScale == 4);
     menu.addSubMenu ("Window Scale", ws);
 
@@ -534,7 +545,7 @@ void VolanteAudioProcessorEditor::showSettingsMenu()
         }
         else if (result >= 11 && result <= 15)
         {
-            static const double scales[] = { 0.75, 0.85, 1.00, 1.25, 1.50 };
+            static const double scales[] = { 0.85, 1.00, 1.15, 1.30, 1.50 };
             setWindowScale (scales[result - 11]);
         }
         else if (result == 20)

@@ -36,7 +36,7 @@ juce::Font PedalLookAndFeel::getLabelFont (juce::Label&)
 
 juce::Font PedalLookAndFeel::getTextButtonFont (juce::TextButton&, int buttonHeight)
 {
-    return juce::Font (juce::jmin (10.5f, juce::jmax (8.0f, buttonHeight * 0.45f)));
+    return juce::Font (juce::jlimit (11.0f, 13.5f, buttonHeight * 0.48f));
 }
 
 void PedalLookAndFeel::drawTooltip (juce::Graphics& g, const juce::String& text,

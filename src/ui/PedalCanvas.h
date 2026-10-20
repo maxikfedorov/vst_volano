@@ -47,6 +47,7 @@ public:
     void refreshLayout();
     void updateTapLeds();
     void setTapLed (bool shouldBeOn);
+    void setAllLedsForTest (bool shouldBeOn);
 
     std::function<void()> onTap;
     std::function<void (const juce::String&)> onStatus;

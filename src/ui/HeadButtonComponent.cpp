@@ -70,56 +70,67 @@ void HeadButtonComponent::mouseExit (const juce::MouseEvent&)
 
 void HeadButtonComponent::paint (juce::Graphics& g)
 {
-    auto bounds = getLocalBounds().toFloat();
-    const float pressScale = pressed ? 0.96f : 1.0f;
-    const auto visual = bounds.withSizeKeepingCentre (bounds.getWidth() * pressScale,
-                                                           bounds.getHeight() * pressScale)
-                              .translated (0.0f, pressed ? 2.0f : 0.0f);
-    const auto centre = visual.getCentre();
-    const float radius = juce::jmin (visual.getWidth(), visual.getHeight()) * 0.5f;
+    const auto bounds = getLocalBounds().toFloat();
+    const auto centre = bounds.getCentre();
+    const float lensRadius = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
     const int value = juce::jlimit (0, feedback ? 1 : 2,
                                     (int) std::lround (valueSlider.getValue()));
 
-    const auto lit = juce::Colour (0xffb8f06a);
-    const auto dim = juce::Colour (0xff20251f);
+    const auto lensRect = juce::Rectangle<float> (lensRadius * 2.0f, lensRadius * 2.0f)
+                              .withCentre (centre);
 
-    // No decorative ring in normal mode: the pad is a soft body, and the
-    // active state is a warm radial glow spilled over the pedal surface.
-    if (value > 0)
+    if (value <= 0)
     {
-        const float intensity = value == 1 ? 0.45f : 1.0f;
-        juce::ColourGradient glow (lit.withAlpha (0.46f * intensity), centre.x, centre.y,
-                                   juce::Colours::transparentBlack,
-                                   centre.x + radius * 1.25f, centre.y, true);
-        glow.addColour (0.55, lit.withAlpha (0.16f * intensity));
-        glow.addColour (0.82, lit.withAlpha (0.04f * intensity));
-        g.setGradientFill (glow);
-        g.fillEllipse (juce::Rectangle<float> (radius * 2.5f, radius * 2.5f).withCentre (centre));
-
-        juce::ColourGradient body (lit.withAlpha (0.98f * intensity), centre.x - radius * 0.25f,
-                                   centre.y - radius * 0.30f,
-                                   lit.darker (0.35f).withAlpha (0.90f * intensity),
-                                   centre.x + radius * 0.55f, centre.y + radius * 0.60f, false);
-        g.setGradientFill (body);
-        g.fillEllipse (juce::Rectangle<float> (radius * 1.45f, radius * 1.45f).withCentre (centre));
-        g.setColour (juce::Colours::white.withAlpha (0.30f * intensity));
-        g.fillEllipse (juce::Rectangle<float> (radius * 0.50f, radius * 0.50f)
-                           .withCentre (centre.translated (-radius * 0.22f, -radius * 0.24f)));
-    }
-    else
-    {
-        g.setColour (dim.withAlpha (pressed ? 0.95f : 0.82f));
-        g.fillEllipse (juce::Rectangle<float> (radius * 1.40f, radius * 1.40f).withCentre (centre));
-        g.setColour (juce::Colours::white.withAlpha (0.06f));
-        g.fillEllipse (juce::Rectangle<float> (radius * 1.15f, radius * 0.70f)
-                           .withCentre (centre.translated (-radius * 0.10f, -radius * 0.22f)));
+        // OFF: never paint a new coloured pad. Only make the original green
+        // lens in pedal_bg_v3 look matte.
+        juce::ColourGradient matte (juce::Colours::black.withAlpha (0.10f),
+                                    centre.x, centre.y,
+                                    juce::Colours::black.withAlpha (0.34f),
+                                    centre.x, centre.y + lensRadius, true);
+        g.setGradientFill (matte);
+        g.fillEllipse (lensRect);
+        if (pressed)
+        {
+            g.setColour (juce::Colours::black.withAlpha (0.20f));
+            g.fillEllipse (lensRect);
+        }
+        return;
     }
 
-    if (pressed)
-    {
-        g.setColour (juce::Colours::black.withAlpha (0.22f));
-        g.fillEllipse (juce::Rectangle<float> (radius * 1.5f, radius * 1.5f).withCentre (centre));
-    }
+    const float intensity = value == 1 ? 0.52f : 1.0f;
+    const auto haloColour = juce::Colour (0xff7cff50);
+    const auto coreGreen  = juce::Colour (0xff52e038);
+    const auto coreWhite  = juce::Colour (0xffe6ffb8);
+
+    // Wide ambient halo, 2.2 x lens radius, very low alpha at the centre.
+    juce::ColourGradient halo (haloColour.withAlpha (0.20f * intensity),
+                               centre.x, centre.y,
+                               juce::Colours::transparentBlack,
+                               centre.x + lensRadius * 2.2f, centre.y, true);
+    halo.addColour (0.35, haloColour.withAlpha (0.13f * intensity));
+    halo.addColour (0.65, haloColour.withAlpha (0.06f * intensity));
+    halo.addColour (0.86, haloColour.withAlpha (0.018f * intensity));
+    g.setGradientFill (halo);
+    g.fillEllipse (juce::Rectangle<float> (lensRadius * 4.4f, lensRadius * 4.4f)
+                       .withCentre (centre));
+
+    // Core ignition, strictly inside the photographed green lens.
+    juce::ColourGradient core (coreWhite.withAlpha (0.85f * intensity),
+                               centre.x - lensRadius * 0.10f,
+                               centre.y - lensRadius * 0.12f,
+                               coreGreen.withAlpha (0.0f),
+                               centre.x + lensRadius, centre.y, true);
+    core.addColour (0.22, coreWhite.withAlpha (0.70f * intensity));
+    core.addColour (0.55, coreGreen.withAlpha (0.62f * intensity));
+    core.addColour (0.78, coreGreen.withAlpha (0.34f * intensity));
+    core.addColour (1.0, juce::Colours::transparentBlack);
+    g.setGradientFill (core);
+    g.fillEllipse (lensRect);
+
+    g.setColour (juce::Colours::white.withAlpha (0.22f * intensity));
+    g.fillEllipse (juce::Rectangle<float> (lensRadius * 0.34f, lensRadius * 0.34f)
+                       .withCentre (centre.translated (-lensRadius * 0.18f,
+                                                       -lensRadius * 0.22f)));
 }
 
 } // namespace volante

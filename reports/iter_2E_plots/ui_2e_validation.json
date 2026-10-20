@@ -1,0 +1,350 @@
+{
+  "iteration": "2E",
+  "design_size": [
+    870,
+    637
+  ],
+  "top_bar": 48,
+  "screen_transform": {
+    "scale": 0.729864,
+    "offset_x": 0.001,
+    "offset_y": 0.0
+  },
+  "checks": [
+    {
+      "check": "size_default",
+      "pass": true,
+      "detail": {
+        "actual": [
+          870,
+          637
+        ],
+        "expected": [
+          870,
+          637
+        ]
+      }
+    },
+    {
+      "check": "size_switch_down",
+      "pass": true,
+      "detail": {
+        "actual": [
+          870,
+          637
+        ],
+        "expected": [
+          870,
+          637
+        ]
+      }
+    },
+    {
+      "check": "size_switch_mid",
+      "pass": true,
+      "detail": {
+        "actual": [
+          870,
+          637
+        ],
+        "expected": [
+          870,
+          637
+        ]
+      }
+    },
+    {
+      "check": "size_switch_up",
+      "pass": true,
+      "detail": {
+        "actual": [
+          870,
+          637
+        ],
+        "expected": [
+          870,
+          637
+        ]
+      }
+    },
+    {
+      "check": "size_leds_off",
+      "pass": true,
+      "detail": {
+        "actual": [
+          870,
+          637
+        ],
+        "expected": [
+          870,
+          637
+        ]
+      }
+    },
+    {
+      "check": "size_leds_on",
+      "pass": true,
+      "detail": {
+        "actual": [
+          870,
+          637
+        ],
+        "expected": [
+          870,
+          637
+        ]
+      }
+    },
+    {
+      "check": "size_resized_85pct",
+      "pass": true,
+      "detail": {
+        "actual": [
+          740,
+          541
+        ],
+        "expected": [
+          740,
+          541
+        ]
+      }
+    },
+    {
+      "check": "size_resized_150pct",
+      "pass": true,
+      "detail": {
+        "actual": [
+          1305,
+          956
+        ],
+        "expected": [
+          1305,
+          956
+        ]
+      }
+    },
+    {
+      "check": "white_studio_strip",
+      "pass": true,
+      "detail": {
+        "white_ratio_row_50": 1.0,
+        "top_bar_mean_lum": 33.45
+      }
+    },
+    {
+      "check": "calibration_counts",
+      "pass": true,
+      "detail": {
+        "rings_found": 11,
+        "green_lenses_found": 11,
+        "footswitches_found": 3,
+        "pass": true
+      }
+    },
+    {
+      "check": "knob_grid_alignment",
+      "pass": true,
+      "detail": {
+        "max_row_error_px": 0.0,
+        "max_paired_col_error_px": 0.0,
+        "top_knobs": 5,
+        "bottom_knobs": 4
+      }
+    },
+    {
+      "check": "switch_base_fixed_P_TYPE",
+      "pass": true,
+      "detail": {
+        "state_x": {
+          "down": 349.5,
+          "mid": 349.5,
+          "up": 349.5
+        },
+        "max_x_drift_px": 0.0,
+        "max_width_drift_px": 0.0,
+        "max_ring_offset_px": 0.01
+      }
+    },
+    {
+      "check": "switch_base_fixed_P_SPEED",
+      "pass": true,
+      "detail": {
+        "state_x": {
+          "down": 512.0,
+          "mid": 512.0,
+          "up": 512.0
+        },
+        "max_x_drift_px": 0.0,
+        "max_width_drift_px": 0.0,
+        "max_ring_offset_px": 0.04
+      }
+    },
+    {
+      "check": "switch_lever_moves_P_TYPE",
+      "pass": true,
+      "detail": {
+        "changed_pixels": [
+          887,
+          825,
+          880
+        ],
+        "diff_bbox_heights": [
+          41,
+          45,
+          40
+        ]
+      }
+    },
+    {
+      "check": "switch_lever_moves_P_SPEED",
+      "pass": true,
+      "detail": {
+        "changed_pixels": [
+          886,
+          825,
+          876
+        ],
+        "diff_bbox_heights": [
+          41,
+          45,
+          40
+        ]
+      }
+    },
+    {
+      "check": "led_state_FS_ON_LED",
+      "pass": true,
+      "detail": {
+        "lens_off_lum": 91.89,
+        "lens_on_lum": 176.57,
+        "halo_green_off": 185.73,
+        "halo_green_on": 192.57,
+        "halo_outer_green_delta": 0.4,
+        "lens_delta": 84.68,
+        "halo_green_delta": 6.84,
+        "centre": [
+          112.86,
+          434.5
+        ]
+      }
+    },
+    {
+      "check": "led_state_FS_FAV_LED",
+      "pass": true,
+      "detail": {
+        "lens_off_lum": 90.22,
+        "lens_on_lum": 173.08,
+        "halo_green_off": 185.65,
+        "halo_green_on": 193.97,
+        "halo_outer_green_delta": 0.44,
+        "lens_delta": 82.86,
+        "halo_green_delta": 8.32,
+        "centre": [
+          432.43,
+          434.41
+        ]
+      }
+    },
+    {
+      "check": "led_state_FS_TAP_LED",
+      "pass": true,
+      "detail": {
+        "lens_off_lum": 91.53,
+        "lens_on_lum": 174.17,
+        "halo_green_off": 177.24,
+        "halo_green_on": 186.01,
+        "halo_outer_green_delta": 0.52,
+        "lens_delta": 82.64,
+        "halo_green_delta": 8.77,
+        "centre": [
+          753.34,
+          434.35
+        ]
+      }
+    },
+    {
+      "check": "led_snapshots_differ",
+      "pass": true,
+      "detail": {
+        "changed_pixels": 647,
+        "bbox": [
+          105,
+          426,
+          760,
+          441
+        ]
+      }
+    },
+    {
+      "check": "head_lenses_lit_vs_matte",
+      "pass": true,
+      "detail": {
+        "per_lens_lum": {
+          "H_PB_1": 174.47,
+          "H_PB_2": 174.98,
+          "H_PB_3": 174.28,
+          "H_PB_4": 178.27,
+          "H_FB_1": 100.51,
+          "H_FB_2": 99.1,
+          "H_FB_3": 101.69,
+          "H_FB_4": 101.55
+        },
+        "playback_mean": 175.5,
+        "feedback_mean": 100.71
+      }
+    },
+    {
+      "check": "design_size_870x637",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "top_bar_48",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "advanced_hidden",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "scale_presets",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "switch_type_mapping",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "switch_speed_mapping",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "png_switches",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    }
+  ],
+  "failures": [],
+  "pass": true,
+  "visual_model_reviews_this_session": 17,
+  "policy": "all geometry verified numerically; no image sent to the model after the policy directive"
+}

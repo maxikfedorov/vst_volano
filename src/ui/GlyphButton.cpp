@@ -1,4 +1,5 @@
 #include "ui/GlyphButton.h"
+#include <cmath>
 
 namespace volante
 {
