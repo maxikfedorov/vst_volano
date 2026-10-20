@@ -31,7 +31,10 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
     setOpaque (true);
     setWantsKeyboardFocus (true);
     setSize (870, 637); // 100 % of the new 870 x 637 design surface.
-    setResizable (true, true);
+    // The host must not freely stretch a fixed-aspect pedal artwork. Window
+    // size changes come from the Settings > Window Scale menu, always keeping
+    // the exact 870:637 ratio.
+    setResizable (false, false);
     setResizeLimits (740, 541, 1305, 956);
     addAndMakeVisible (mainContent);
     mainContent.setBounds (0, 0, designWidth, designHeight);
@@ -39,12 +42,6 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
     juce::String layoutError;
     if (! layoutManager.loadFromJson (LayoutManager::getEmbeddedJson(), layoutError))
         setStatus ("Layout load error: " + layoutError);
-
-    resizeConstrainer = std::make_unique<juce::ComponentBoundsConstrainer>();
-    resizeConstrainer->setSizeLimits (740, 541, 1305, 956);
-    resizeConstrainer->setFixedAspectRatio ((double) designWidth / (double) designHeight);
-    resizeCorner = std::make_unique<juce::ResizableCornerComponent> (this, resizeConstrainer.get());
-    addAndMakeVisible (*resizeCorner);
 
     brandLabel.setText ("FEDOROV", juce::dontSendNotification);
     brandLabel.setColour (juce::Label::textColourId, juce::Colour (0xfff1e8cc));
@@ -80,6 +77,7 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
     helpButton.setClickingTogglesState (true);
     warpButton.setClickingTogglesState (true);
     advancedButton.setClickingTogglesState (true);
+    warpButton.setVisible (false); // Time Warp now lives on the pedal, left of TIME.
 
     presetBox.setColour (juce::ComboBox::backgroundColourId, juce::Colour (0xff181c21));
     presetBox.setColour (juce::ComboBox::outlineColourId, juce::Colour (0xff4b535a));
@@ -237,10 +235,14 @@ VolanteAudioProcessorEditor::~VolanteAudioProcessorEditor()
 
 void VolanteAudioProcessorEditor::paint (juce::Graphics& g)
 {
-    g.fillAll (juce::Colours::white);
+    // Even if a host forces a non-standard aspect, the letterbox fields use
+    // the dark studio colour instead of an blinding white rectangle.
+    g.fillAll (juce::Colour (0xff181a1d));
+
+    drawTopBar (g);
+
     g.saveState();
     g.addTransform (mainContent.getTransform());
-    drawTopBar (g);
     g.restoreState();
 }
 
@@ -252,17 +254,23 @@ void VolanteAudioProcessorEditor::paintOverChildren (juce::Graphics& g)
 
 void VolanteAudioProcessorEditor::drawTopBar (juce::Graphics& g)
 {
-    const int topH = designTopBar;
+    const double scale = juce::jmin ((double) getWidth() / (double) designWidth,
+                                     (double) getHeight() / (double) designHeight);
+    const float offsetX = (float) ((getWidth() - designWidth * scale) * 0.5);
+    const float offsetY = (float) ((getHeight() - designHeight * scale) * 0.5);
+    const float topH = offsetY + (float) designTopBar * (float) scale;
 
+    // Full host width: no truncated black bar behind the centred design.
     juce::ColourGradient bar (juce::Colour (0xff15181d), 0.0f, 0.0f,
-                              juce::Colour (0xff0b0d10), 0.0f, (float) topH, false);
+                              juce::Colour (0xff0b0d10), 0.0f, topH, false);
     g.setGradientFill (bar);
-    g.fillRect (0, 0, designWidth, topH);
+    g.fillRect (0.0f, 0.0f, (float) getWidth(), topH);
 
     g.setColour (juce::Colour (0xff2b3137));
-    g.drawHorizontalLine (topH - 1, 0.0f, (float) designWidth);
+    g.drawHorizontalLine (juce::roundToInt (topH - 1.0f), 0.0f, (float) getWidth());
     g.setColour (juce::Colour (0xffa9e36b).withAlpha (0.75f));
-    g.fillRect (14, topH - 3, 104, 2);
+    g.fillRect (offsetX + 14.0f * (float) scale, topH - 3.0f * (float) scale,
+                104.0f * (float) scale, 2.0f * (float) scale);
 }
 
 void VolanteAudioProcessorEditor::drawSnapshotDemo (juce::Graphics& g)
@@ -349,11 +357,11 @@ void VolanteAudioProcessorEditor::resized()
     bButton.setBounds (510, 10, 22, 28);
 
     warpButton.setBounds (540, 10, 44, 28);
-    helpButton.setBounds (588, 10, 26, 28);
+    helpButton.setBounds (540, 10, 26, 28);
 
     if (mixKnob != nullptr)
-        mixKnob->setBounds (622, 4, 32, 32);
-    mixLabel.setBounds (622, 35, 32, 11);
+        mixKnob->setBounds (628, 10, 19, 19);
+    mixLabel.setBounds (622, 31, 32, 11);
     mixLabel.setFont (juce::Font (9.5f, juce::Font::bold));
 
     statusLabel.setBounds (662, 10, 144, 28);
@@ -478,6 +486,24 @@ void VolanteAudioProcessorEditor::setSwitchStatesForTest (int typeValue, int spe
 {
     setParameterValue (params::P_TYPE, (float) typeValue);
     setParameterValue (params::P_SPEED, (float) speedValue);
+    if (canvas != nullptr)
+        canvas->repaint();
+}
+
+void VolanteAudioProcessorEditor::setTimeWarpForTest (bool shouldBeOn)
+{
+    setParameterValue (params::P_WARP_ON, shouldBeOn ? 1.0f : 0.0f);
+    warpButton.setToggleState (shouldBeOn, juce::dontSendNotification);
+    if (canvas != nullptr)
+        canvas->repaint();
+}
+
+void VolanteAudioProcessorEditor::setHeadStatesForTest (int playbackChoice, int feedbackChoice)
+{
+    for (auto* id : { params::H_PB_1, params::H_PB_2, params::H_PB_3, params::H_PB_4 })
+        setParameterValue (id, (float) playbackChoice);
+    for (auto* id : { params::H_FB_1, params::H_FB_2, params::H_FB_3, params::H_FB_4 })
+        setParameterValue (id, (float) feedbackChoice);
     if (canvas != nullptr)
         canvas->repaint();
 }

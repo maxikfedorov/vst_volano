@@ -159,6 +159,7 @@ void MultiHeadDelayLine::readHeadsBlock (juce::AudioBuffer<float>& wetPanned,
     for (int i = 0; i < numSamples; ++i)
     {
         const auto modSamples = modulation.advance();
+        const float amplitudeModulation = modulation.getAmplitudeModulation();
         const juce::int64 base = writePos + (juce::int64) i;
         std::array<std::array<float, 2>, 4> headSamples {};
 
@@ -202,7 +203,7 @@ void MultiHeadDelayLine::readHeadsBlock (juce::AudioBuffer<float>& wetPanned,
                 }
 
                 const float panGain = wetChannels == 1 ? 1.0f : pan[(size_t) juce::jmin (outCh, 1)];
-                wetPanned.addSample (outCh, i, source * gain * panGain);
+                wetPanned.addSample (outCh, i, source * gain * panGain * amplitudeModulation);
             }
 
             if (tap.feedbackEnabled)
@@ -212,7 +213,7 @@ void MultiHeadDelayLine::readHeadsBlock (juce::AudioBuffer<float>& wetPanned,
                 {
                     const int srcCh = ringChannels == 1 ? 0 : juce::jmin (outCh, 1);
                     feedbackPrePan.addSample (outCh, i,
-                        headSamples[(size_t) h][(size_t) srcCh] * fbGain);
+                        headSamples[(size_t) h][(size_t) srcCh] * fbGain * amplitudeModulation);
                 }
             }
         }

@@ -29,8 +29,22 @@ void HeadButtonComponent::resized()
     valueSlider.setBounds (getLocalBounds());
 }
 
+bool HeadButtonComponent::hitTest (int x, int y)
+{
+    const auto bounds = getLocalBounds().toFloat();
+    const float lensRadius = juce::jmin (bounds.getWidth(), bounds.getHeight())
+                           * 0.5f * lensRadiusFraction;
+    return bounds.getCentre().getDistanceFrom ({ (float) x, (float) y }) <= lensRadius * 1.15f;
+}
+
 void HeadButtonComponent::mouseDown (const juce::MouseEvent& e)
 {
+    const auto bounds = getLocalBounds().toFloat();
+    const float lensRadius = juce::jmin (bounds.getWidth(), bounds.getHeight())
+                           * 0.5f * lensRadiusFraction;
+    if (bounds.getCentre().getDistanceFrom (e.position) > lensRadius * 1.15f)
+        return;
+
     pressed = true;
     repaint();
     const int current = (int) std::lround (valueSlider.getValue());
@@ -72,7 +86,8 @@ void HeadButtonComponent::paint (juce::Graphics& g)
 {
     const auto bounds = getLocalBounds().toFloat();
     const auto centre = bounds.getCentre();
-    const float lensRadius = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
+    const float lensRadius = juce::jmin (bounds.getWidth(), bounds.getHeight())
+                           * 0.5f * lensRadiusFraction;
     const int value = juce::jlimit (0, feedback ? 1 : 2,
                                     (int) std::lround (valueSlider.getValue()));
 
@@ -108,10 +123,11 @@ void HeadButtonComponent::paint (juce::Graphics& g)
                                juce::Colours::transparentBlack,
                                centre.x + lensRadius * 2.2f, centre.y, true);
     halo.addColour (0.35, haloColour.withAlpha (0.13f * intensity));
-    halo.addColour (0.65, haloColour.withAlpha (0.06f * intensity));
-    halo.addColour (0.86, haloColour.withAlpha (0.018f * intensity));
+    halo.addColour (0.75, haloColour.withAlpha (0.030f * intensity));
+    halo.addColour (0.95, juce::Colours::transparentBlack);
     g.setGradientFill (halo);
-    g.fillEllipse (juce::Rectangle<float> (lensRadius * 4.4f, lensRadius * 4.4f)
+    const auto haloDiameter = lensRadius * 4.4f;
+    g.fillEllipse (juce::Rectangle<float> (haloDiameter, haloDiameter)
                        .withCentre (centre));
 
     // Core ignition, strictly inside the photographed green lens.

@@ -111,13 +111,19 @@
 
 ---
 
-## Итерация 3: Алгоритмический «Жир» (Zero-Fizz Fat Saturation Engine)
+## Итерация 3: Алгоритмический «Жир» (Zero-Fizz Fat Saturation Engine) + UI/UX Hotfix (ЗАВЕРШЕНА)
 
-- [ ] **3A (EDA/Калибровка):** Анализ референсных кривых (Saturn 2 / Decapitator / El Capistan / Thall Amp), математическое моделирование каскада `Pre-HPF -> Asymmetric Hysteresis WaveShaper -> Post Sub-Bump + Moog Ladder LPF`.
-- [ ] **3B (Боевой код):**
-  - [x] Базовый `juce::dsp::Oversampling` 1x/2x/4x/8x внедрён в 2B; в 3B — калибровка 8x и aliasing regression.
-  - [ ] Реализация 3 режимов `ADV_SAT_TOPOLOGY` (*El Cap Tape*, *Moog Ladder Fat*, *Thall Low-Chug*) и параметров `ADV_SAT_ASYM`, `ADV_PRE_TIGHT`, `ADV_POST_BUMP`, `ADV_FIZZ_TAME`.
-  - [ ] Спектральный тест гармоник (проверка доминирования четных гармоник 2f/4f и отсутствия алиасинга выше 8 кГц). Отчет `/reports/iter_3B_report.md`.
+- [x] **3A/3B (единый проход):** реализован полный каскад `Pre-Tight HPF 85…130 Hz -> Pre-Mid Push 450…850 Hz -> topology shaper -> DC 10 Hz -> Post Sub-Bump 68…82 Hz -> Moog 4-pole Ladder 4.5…5.2 kHz -> auto-gain + soft ceiling −0.5 dBFS`.
+- [x] **Tape:** Jiles-Atherton / Langevin гистерезис с состоянием домена и bias; подтверждена открытая петля `B/H` (area `0.0194` при rec 2, split `0.044`).
+- [x] **Drum:** двухкаскадный асимметричный tube/diode waveshaper; `2f` выше `3f` на `9.7…10 dB`, `4f` выше `5f`.
+- [x] **Studio:** кроссовер 160 Hz, компрессор низа 4:1 + лёгкая октава, плотный асимметричный верх со срезом `5.2 kHz`.
+- [x] **Auto-gain:** `drive^-0.78` + density lift, рост субъективной плотности `Rec 3→10 = +2.29 dB`, пики без клиппинга.
+- [x] **Spectral Zero-Fizz:** улучшение отношения `Low+Even / Fizz >7 kHz` против наивного hard-clipper на `74.8…80.7 dB` (100 Hz) и `13.5…24.8 dB` (1 kHz).
+- [x] **Mechanics:** Wow `±6.3 ms`, Flutter `±0.85 ms`, Crinkle с амплитудной модуляцией; **Time Warp** default amount `6.5`, глубина `×1.5`, отзывчивый envelope.
+- [x] **UI:** линзы в компонентах `3·r_lens` без квадратного клиппинга; крутилки `56/50`; `MIX` радиус `8.75 px`; Lucide Undo/Redo; `time_warp.png` слева от `TIME`; `WARP` убран из Top-Bar; нативный ресайз отключён, леттербокс тёмный, Top-Bar на всю ширину.
+- [x] **Валидация:** `src/scripts/validate_iter_3.py` — **39/39 pass**, `reports/iter_3_plots/ui_3_validation.json`; графики `hysteresis_loops.png`, `zero_fizz_spectrum.png`, `fat_drive_loudness.png`.
+- [x] **Рендеры:** 4 гитарных файла в `data/iteration_3/` (`tape_hysteresis`, `moog_fat_drum`, `thall_tight_studio`, `time_warp_enhanced`), 0 клипов/NaN.
+- [x] **Сборка/деплой/отчет:** Linux VST3 + Standalone + CLI + snapshot, Windows VST3/Standalone 21 MB, `moduleinfo.json`, per-user deploy, `reports/iter_3_report.md`, git-коммит.
 
 ---
 

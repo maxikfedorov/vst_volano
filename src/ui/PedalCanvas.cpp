@@ -113,6 +113,7 @@ void PedalCanvas::createControls()
         {
             const bool feedback = c.id.startsWith ("H_FB");
             auto* head = headButtons.add (new HeadButtonComponent (apvts, c.id, c.label, feedback));
+            head->setLensRadiusFraction (1.0f / 3.0f);
             addAndMakeVisible (head);
         }
         else if (c.group == "footswitches")
@@ -133,6 +134,7 @@ void PedalCanvas::createControls()
         {
             auto colour = juce::Colour (0xff52e038);
             auto* led = leds.add (new LedComponent (colour, c.id));
+            led->setLensRadiusFraction (1.0f / 3.0f);
             addAndMakeVisible (led);
         }
     }
@@ -141,6 +143,10 @@ void PedalCanvas::createControls()
     noteIcon->setSynced (processor.getParameterValue (params::SYS_TEMPO_SYNC) > 0.5f);
     noteIcon->onToggle = [this] (bool synced) { setTempoSync (synced); };
     addAndMakeVisible (*noteIcon);
+
+    timeWarpIcon = std::make_unique<TimeWarpComponent> (processor.getApvts());
+    timeWarpIcon->setOn (processor.getParameterValue (params::P_WARP_ON) > 0.5f);
+    addAndMakeVisible (*timeWarpIcon);
 
     updateTapLeds();
 }
@@ -166,12 +172,13 @@ void PedalCanvas::resized()
 
 void PedalCanvas::updateControlBounds()
 {
-    auto place = [this] (juce::Component& comp, const juce::String& id)
+    auto place = [this] (juce::Component& comp, const juce::String& id, float radiusScale = 1.0f)
     {
         if (auto* c = layout.find (id))
         {
             const auto centre = transform.toScreen ({ c->x, c->y });
-            const int size = juce::jmax (8, juce::roundToInt (2.0f * c->radius * transform.scale));
+            const int size = juce::jmax (8, juce::roundToInt (2.0f * radiusScale
+                                                             * c->radius * transform.scale));
             comp.setBounds (juce::roundToInt (centre.x) - size / 2,
                             juce::roundToInt (centre.y) - size / 2, size, size);
         }
@@ -179,9 +186,11 @@ void PedalCanvas::updateControlBounds()
 
     for (auto* k : knobs)          place (*k, k->getControlId());
     for (auto* t : toggles)        place (*t, t->getControlId());
-    for (auto* h : headButtons)    place (*h, h->getControlId());
+    // Lenses get a 3x-lens-radius component square so the 2.2x ambient halo
+    // can never be clipped by a square edge. Hit-testing remains circular.
+    for (auto* h : headButtons)    place (*h, h->getControlId(), 3.0f);
     for (auto* f : footswitches)   place (*f, f->getControlId());
-    for (auto* l : leds)           place (*l, l->getControlId());
+    for (auto* l : leds)           place (*l, l->getControlId(), 3.0f);
 
     if (noteIcon != nullptr)
     {
@@ -191,6 +200,18 @@ void PedalCanvas::updateControlBounds()
             const int size = juce::jmax (10, juce::roundToInt (26.0f * transform.scale));
             noteIcon->setBounds (juce::roundToInt (centre.x) - size / 2,
                                  juce::roundToInt (centre.y) - size / 2, size, size);
+        }
+    }
+
+    if (timeWarpIcon != nullptr)
+    {
+        if (auto* c = layout.find (params::P_TIME))
+        {
+            // Symmetric twin of the music note on the other side of TIME.
+            const auto centre = transform.toScreen ({ c->x - 58.0f, c->y + 76.0f });
+            const int size = juce::jmax (10, juce::roundToInt (26.0f * transform.scale));
+            timeWarpIcon->setBounds (juce::roundToInt (centre.x) - size / 2,
+                                     juce::roundToInt (centre.y) - size / 2, size, size);
         }
     }
 }
@@ -465,6 +486,11 @@ void PedalCanvas::setHelpMode (bool shouldHelp)
         noteIcon->setTooltip (helpMode
             ? "TIME NOTE - Tempo Sync\nBright: note divisions locked to host BPM. Dim: free milliseconds. Click or Shift-drag TIME to switch."
             : juce::String());
+
+    if (timeWarpIcon != nullptr)
+        timeWarpIcon->setTooltip (helpMode
+            ? "TIME WARP - Whammy Modulator\nBright: the tape time is slowly compressed and stretched. Dim: bypassed. Click to toggle."
+            : juce::String());
 }
 
 void PedalCanvas::setDebugMode (bool shouldBeDebug)
@@ -485,6 +511,8 @@ void PedalCanvas::setChildClicksEnabled (bool enabled)
     for (auto* h : headButtons)  h->setInterceptsMouseClicks (enabled, enabled);
     for (auto* f : footswitches) f->setInterceptsMouseClicks (enabled, enabled);
     for (auto* l : leds)         l->setInterceptsMouseClicks (false, false);
+    if (noteIcon != nullptr)     noteIcon->setInterceptsMouseClicks (enabled, enabled);
+    if (timeWarpIcon != nullptr) timeWarpIcon->setInterceptsMouseClicks (enabled, enabled);
 }
 
 void PedalCanvas::refreshLayout()

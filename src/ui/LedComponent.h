@@ -26,11 +26,17 @@ public:
 
     bool isOn() const noexcept { return on; }
     void setLedColour (juce::Colour c) { colour = c; repaint(); }
+    void setLensRadiusFraction (float fraction)
+    {
+        lensRadiusFraction = juce::jlimit (0.10f, 1.0f, fraction);
+        repaint();
+    }
 
 private:
     juce::Colour colour;
     juce::String controlId;
     bool on = false;
+    float lensRadiusFraction = 1.0f;
 };
 
 } // namespace volante

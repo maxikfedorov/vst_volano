@@ -1,0 +1,737 @@
+{
+  "iteration": "3",
+  "design_size": [
+    870,
+    637
+  ],
+  "spectral": {
+    "100hz_studio": {
+      "fundamental_db": 78.9,
+      "h2_db": 42.08,
+      "h3_db": 52.88,
+      "h4_db": 25.29,
+      "fizz_gt_7k_db": -107.05,
+      "low_even_over_fizz_db": 185.95,
+      "even_over_odd_2f_3f_db": -10.8,
+      "naive_low_even_over_fizz_db": 105.44,
+      "zero_fizz_improvement_db": 80.51,
+      "render": {
+        "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/sine_100hz.wav",
+        "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_3/validation/iter3_sine_100hz_studio.wav",
+        "sample_rate": 48000,
+        "channels": 2,
+        "frames": 144000,
+        "duration_s": 3.0,
+        "tail_seconds": 0.0,
+        "warmup_seconds": 0.0,
+        "block_size": 512,
+        "bits": 32,
+        "bypass": false,
+        "render_ms": 339.444,
+        "realtime_factor": 0.1131,
+        "latency_samples": 61,
+        "host_bpm": 120.0,
+        "effective_time_ms": 100.0,
+        "peak_dbfs": -8.852,
+        "rms_dbfs": -13.471,
+        "non_finite_samples": 0,
+        "clipped_samples": 0
+      }
+    },
+    "100hz_drum": {
+      "fundamental_db": 78.11,
+      "h2_db": 69.76,
+      "h3_db": 60.08,
+      "h4_db": 46.69,
+      "fizz_gt_7k_db": -107.07,
+      "low_even_over_fizz_db": 185.77,
+      "even_over_odd_2f_3f_db": 9.68,
+      "naive_low_even_over_fizz_db": 105.06,
+      "zero_fizz_improvement_db": 80.71,
+      "render": {
+        "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/sine_100hz.wav",
+        "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_3/validation/iter3_sine_100hz_drum.wav",
+        "sample_rate": 48000,
+        "channels": 2,
+        "frames": 144000,
+        "duration_s": 3.0,
+        "tail_seconds": 0.0,
+        "warmup_seconds": 0.0,
+        "block_size": 512,
+        "bits": 32,
+        "bypass": false,
+        "render_ms": 267.395,
+        "realtime_factor": 0.0891,
+        "latency_samples": 61,
+        "host_bpm": 120.0,
+        "effective_time_ms": 100.0,
+        "peak_dbfs": -8.712,
+        "rms_dbfs": -13.602,
+        "non_finite_samples": 0,
+        "clipped_samples": 0
+      }
+    },
+    "100hz_tape": {
+      "fundamental_db": 80.54,
+      "h2_db": 65.11,
+      "h3_db": 54.98,
+      "h4_db": 53.05,
+      "fizz_gt_7k_db": -100.09,
+      "low_even_over_fizz_db": 180.76,
+      "even_over_odd_2f_3f_db": 10.13,
+      "naive_low_even_over_fizz_db": 106.04,
+      "zero_fizz_improvement_db": 74.72,
+      "render": {
+        "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/sine_100hz.wav",
+        "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_3/validation/iter3_sine_100hz_tape.wav",
+        "sample_rate": 48000,
+        "channels": 2,
+        "frames": 144000,
+        "duration_s": 3.0,
+        "tail_seconds": 0.0,
+        "warmup_seconds": 0.0,
+        "block_size": 512,
+        "bits": 32,
+        "bypass": false,
+        "render_ms": 252.062,
+        "realtime_factor": 0.084,
+        "latency_samples": 61,
+        "host_bpm": 120.0,
+        "effective_time_ms": 100.0,
+        "peak_dbfs": -8.529,
+        "rms_dbfs": -11.699,
+        "non_finite_samples": 0,
+        "clipped_samples": 0
+      }
+    },
+    "1khz_studio": {
+      "fundamental_db": 79.78,
+      "h2_db": 65.39,
+      "h3_db": 63.69,
+      "h4_db": 57.72,
+      "fizz_gt_7k_db": -9.82,
+      "low_even_over_fizz_db": 89.78,
+      "even_over_odd_2f_3f_db": 1.7,
+      "naive_low_even_over_fizz_db": 75.2,
+      "zero_fizz_improvement_db": 14.58,
+      "render": {
+        "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/sine_1khz.wav",
+        "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_3/validation/iter3_sine_1khz_studio.wav",
+        "sample_rate": 48000,
+        "channels": 2,
+        "frames": 144000,
+        "duration_s": 3.0,
+        "tail_seconds": 0.0,
+        "warmup_seconds": 0.0,
+        "block_size": 512,
+        "bits": 32,
+        "bypass": false,
+        "render_ms": 311.446,
+        "realtime_factor": 0.1038,
+        "latency_samples": 61,
+        "host_bpm": 120.0,
+        "effective_time_ms": 100.0,
+        "peak_dbfs": -9.104,
+        "rms_dbfs": -12.327,
+        "non_finite_samples": 0,
+        "clipped_samples": 0
+      }
+    },
+    "1khz_drum": {
+      "fundamental_db": 78.87,
+      "h2_db": 70.81,
+      "h3_db": 50.58,
+      "h4_db": 59.91,
+      "fizz_gt_7k_db": -8.41,
+      "low_even_over_fizz_db": 87.96,
+      "even_over_odd_2f_3f_db": 20.23,
+      "naive_low_even_over_fizz_db": 74.49,
+      "zero_fizz_improvement_db": 13.47,
+      "render": {
+        "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/sine_1khz.wav",
+        "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_3/validation/iter3_sine_1khz_drum.wav",
+        "sample_rate": 48000,
+        "channels": 2,
+        "frames": 144000,
+        "duration_s": 3.0,
+        "tail_seconds": 0.0,
+        "warmup_seconds": 0.0,
+        "block_size": 512,
+        "bits": 32,
+        "bypass": false,
+        "render_ms": 283.155,
+        "realtime_factor": 0.0944,
+        "latency_samples": 61,
+        "host_bpm": 120.0,
+        "effective_time_ms": 100.0,
+        "peak_dbfs": -8.92,
+        "rms_dbfs": -12.798,
+        "non_finite_samples": 0,
+        "clipped_samples": 0
+      }
+    },
+    "1khz_tape": {
+      "fundamental_db": 79.63,
+      "h2_db": 68.89,
+      "h3_db": 49.3,
+      "h4_db": 54.6,
+      "fizz_gt_7k_db": -21.08,
+      "low_even_over_fizz_db": 101.08,
+      "even_over_odd_2f_3f_db": 19.59,
+      "naive_low_even_over_fizz_db": 76.3,
+      "zero_fizz_improvement_db": 24.78,
+      "render": {
+        "input": "/home/maxim/projects/sandbox/vst_volante/data/test_inputs/sine_1khz.wav",
+        "output": "/home/maxim/projects/sandbox/vst_volante/data/iteration_3/validation/iter3_sine_1khz_tape.wav",
+        "sample_rate": 48000,
+        "channels": 2,
+        "frames": 144000,
+        "duration_s": 3.0,
+        "tail_seconds": 0.0,
+        "warmup_seconds": 0.0,
+        "block_size": 512,
+        "bits": 32,
+        "bypass": false,
+        "render_ms": 255.353,
+        "realtime_factor": 0.0851,
+        "latency_samples": 61,
+        "host_bpm": 120.0,
+        "effective_time_ms": 100.0,
+        "peak_dbfs": -8.717,
+        "rms_dbfs": -12.335,
+        "non_finite_samples": 0,
+        "clipped_samples": 0
+      }
+    }
+  },
+  "loudness": {
+    "3": -14.83,
+    "peak_3": -9.937,
+    "10": -12.54,
+    "peak_10": -8.212,
+    "delta_3_to_10_db": 2.29
+  },
+  "hysteresis": {
+    "tape_area_rec2": 0.020576,
+    "tape_area_rec7": 0.002428,
+    "zero_crossing_split": 0.044179,
+    "linear_area": 0.0,
+    "plot": "reports/iter_3_plots/hysteresis_loops.png"
+  },
+  "ui": {
+    "time_warp": {
+      "mean_abs_diff": 31.23,
+      "luminance_off": 51.68,
+      "luminance_on": 82.58
+    },
+    "head_halo": {
+      "H_PB_1": {
+        "axis": 16.0,
+        "corner": 16.75,
+        "diag_over_axis": 1.05
+      },
+      "H_PB_2": {
+        "axis": 16.25,
+        "corner": 16.75,
+        "diag_over_axis": 1.03
+      },
+      "H_PB_3": {
+        "axis": 16.25,
+        "corner": 16.75,
+        "diag_over_axis": 1.03
+      },
+      "H_PB_4": {
+        "axis": 15.5,
+        "corner": 16.0,
+        "diag_over_axis": 1.03
+      }
+    },
+    "mix_radius_px": 8.75,
+    "knob_clearance": {
+      "P_REC_LVL": {
+        "radius": 56.0,
+        "nearest_bright_px": 65.59,
+        "clearance_px": 9.59
+      },
+      "P_MECH": {
+        "radius": 56.0,
+        "nearest_bright_px": 65.59,
+        "clearance_px": 9.59
+      },
+      "P_TIME": {
+        "radius": 56.0,
+        "nearest_bright_px": 64.59,
+        "clearance_px": 8.59
+      },
+      "P_REPEATS": {
+        "radius": 56.0,
+        "nearest_bright_px": 64.59,
+        "clearance_px": 8.59
+      },
+      "P_ECHO_LVL": {
+        "radius": 56.0,
+        "nearest_bright_px": 64.59,
+        "clearance_px": 8.59
+      },
+      "P_LOW_CUT": {
+        "radius": 56.0,
+        "nearest_bright_px": 66.87,
+        "clearance_px": 10.87
+      },
+      "P_WEAR": {
+        "radius": 56.0,
+        "nearest_bright_px": 66.86,
+        "clearance_px": 10.86
+      },
+      "P_SPACING": {
+        "radius": 50.0,
+        "nearest_bright_px": 61.19,
+        "clearance_px": 11.19
+      },
+      "P_SPRING": {
+        "radius": 56.0,
+        "nearest_bright_px": 67.86,
+        "clearance_px": 11.86
+      }
+    }
+  },
+  "musical_renders": {
+    "iter3_guitar_tape_hysteresis.wav": {
+      "peak_dbfs": -7.521,
+      "rms_dbfs": -26.08,
+      "non_finite_samples": 0,
+      "clipped_samples": 0,
+      "latency_samples": 61
+    },
+    "iter3_guitar_moog_fat_drum.wav": {
+      "peak_dbfs": -8.253,
+      "rms_dbfs": -26.734,
+      "non_finite_samples": 0,
+      "clipped_samples": 0,
+      "latency_samples": 61
+    },
+    "iter3_guitar_thall_tight_studio.wav": {
+      "peak_dbfs": -7.18,
+      "rms_dbfs": -22.979,
+      "non_finite_samples": 0,
+      "clipped_samples": 0,
+      "latency_samples": 61
+    },
+    "iter3_guitar_time_warp_enhanced.wav": {
+      "peak_dbfs": -7.63,
+      "rms_dbfs": -25.982,
+      "non_finite_samples": 0,
+      "clipped_samples": 0,
+      "latency_samples": 61
+    }
+  },
+  "checks": [
+    {
+      "check": "zero_fizz_100hz_studio",
+      "pass": true,
+      "detail": {
+        "improvement_db": 80.51,
+        "ours_db": 185.95,
+        "naive_db": 105.44
+      }
+    },
+    {
+      "check": "zero_fizz_100hz_drum",
+      "pass": true,
+      "detail": {
+        "improvement_db": 80.71,
+        "ours_db": 185.77,
+        "naive_db": 105.06
+      }
+    },
+    {
+      "check": "zero_fizz_100hz_tape",
+      "pass": true,
+      "detail": {
+        "improvement_db": 74.72,
+        "ours_db": 180.76,
+        "naive_db": 106.04
+      }
+    },
+    {
+      "check": "zero_fizz_1khz_studio",
+      "pass": true,
+      "detail": {
+        "improvement_db": 14.58,
+        "ours_db": 89.78,
+        "naive_db": 75.2
+      }
+    },
+    {
+      "check": "zero_fizz_1khz_drum",
+      "pass": true,
+      "detail": {
+        "improvement_db": 13.47,
+        "ours_db": 87.96,
+        "naive_db": 74.49
+      }
+    },
+    {
+      "check": "zero_fizz_1khz_tape",
+      "pass": true,
+      "detail": {
+        "improvement_db": 24.78,
+        "ours_db": 101.08,
+        "naive_db": 76.3
+      }
+    },
+    {
+      "check": "even_harmonics_100hz_drum",
+      "pass": true,
+      "detail": {
+        "h2_db": 69.76,
+        "h3_db": 60.08,
+        "h4_db": 46.69
+      }
+    },
+    {
+      "check": "even_harmonics_100hz_tape",
+      "pass": true,
+      "detail": {
+        "h2_db": 65.11,
+        "h3_db": 54.98,
+        "h4_db": 53.05
+      }
+    },
+    {
+      "check": "drive_loudness_gain",
+      "pass": true,
+      "detail": {
+        "3": -14.83,
+        "peak_3": -9.937,
+        "10": -12.54,
+        "peak_10": -8.212,
+        "delta_3_to_10_db": 2.29
+      }
+    },
+    {
+      "check": "hysteresis_loop_open",
+      "pass": true,
+      "detail": {
+        "tape_area_rec2": 0.02058,
+        "tape_area_rec7": 0.00243,
+        "zero_crossing_split": 0.04418
+      }
+    },
+    {
+      "check": "hysteresis_not_linear",
+      "pass": true,
+      "detail": {
+        "tape_area_rec2": 0.02058,
+        "tape_area_rec7": 0.00243,
+        "linear_area": 0.0
+      }
+    },
+    {
+      "check": "musical_iter3_guitar_tape_hysteresis.wav",
+      "pass": true,
+      "detail": {
+        "peak_dbfs": -7.521,
+        "rms_dbfs": -26.08,
+        "non_finite_samples": 0,
+        "clipped_samples": 0,
+        "latency_samples": 61
+      }
+    },
+    {
+      "check": "musical_iter3_guitar_moog_fat_drum.wav",
+      "pass": true,
+      "detail": {
+        "peak_dbfs": -8.253,
+        "rms_dbfs": -26.734,
+        "non_finite_samples": 0,
+        "clipped_samples": 0,
+        "latency_samples": 61
+      }
+    },
+    {
+      "check": "musical_iter3_guitar_thall_tight_studio.wav",
+      "pass": true,
+      "detail": {
+        "peak_dbfs": -7.18,
+        "rms_dbfs": -22.979,
+        "non_finite_samples": 0,
+        "clipped_samples": 0,
+        "latency_samples": 61
+      }
+    },
+    {
+      "check": "musical_iter3_guitar_time_warp_enhanced.wav",
+      "pass": true,
+      "detail": {
+        "peak_dbfs": -7.63,
+        "rms_dbfs": -25.982,
+        "non_finite_samples": 0,
+        "clipped_samples": 0,
+        "latency_samples": 61
+      }
+    },
+    {
+      "check": "size_ui_3_default.png",
+      "pass": true,
+      "detail": {
+        "actual": [
+          870,
+          637
+        ],
+        "expected": [
+          870,
+          637
+        ]
+      }
+    },
+    {
+      "check": "size_ui_3_timewarp_on.png",
+      "pass": true,
+      "detail": {
+        "actual": [
+          870,
+          637
+        ],
+        "expected": [
+          870,
+          637
+        ]
+      }
+    },
+    {
+      "check": "size_ui_3_letterbox.png",
+      "pass": true,
+      "detail": {
+        "actual": [
+          1100,
+          637
+        ],
+        "expected": [
+          1100,
+          637
+        ]
+      }
+    },
+    {
+      "check": "knob_radius_56_50",
+      "pass": true,
+      "detail": {
+        "P_REC_LVL": 56.0,
+        "P_MECH": 56.0,
+        "P_TIME": 56.0,
+        "P_REPEATS": 56.0,
+        "P_ECHO_LVL": 56.0,
+        "P_LOW_CUT": 56.0,
+        "P_WEAR": 56.0,
+        "P_SPACING": 50.0,
+        "P_SPRING": 56.0
+      }
+    },
+    {
+      "check": "knob_print_clearance",
+      "pass": true,
+      "detail": {
+        "P_REC_LVL": {
+          "radius": 56.0,
+          "nearest_bright_px": 65.59,
+          "clearance_px": 9.59
+        },
+        "P_MECH": {
+          "radius": 56.0,
+          "nearest_bright_px": 65.59,
+          "clearance_px": 9.59
+        },
+        "P_TIME": {
+          "radius": 56.0,
+          "nearest_bright_px": 64.59,
+          "clearance_px": 8.59
+        },
+        "P_REPEATS": {
+          "radius": 56.0,
+          "nearest_bright_px": 64.59,
+          "clearance_px": 8.59
+        },
+        "P_ECHO_LVL": {
+          "radius": 56.0,
+          "nearest_bright_px": 64.59,
+          "clearance_px": 8.59
+        },
+        "P_LOW_CUT": {
+          "radius": 56.0,
+          "nearest_bright_px": 66.87,
+          "clearance_px": 10.87
+        },
+        "P_WEAR": {
+          "radius": 56.0,
+          "nearest_bright_px": 66.86,
+          "clearance_px": 10.86
+        },
+        "P_SPACING": {
+          "radius": 50.0,
+          "nearest_bright_px": 61.19,
+          "clearance_px": 11.19
+        },
+        "P_SPRING": {
+          "radius": 56.0,
+          "nearest_bright_px": 67.86,
+          "clearance_px": 11.86
+        }
+      }
+    },
+    {
+      "check": "time_warp_icon_rendered",
+      "pass": true,
+      "detail": {
+        "box": [
+          381,
+          208,
+          401,
+          228
+        ],
+        "mean_abs_diff": 31.23,
+        "luminance_off": 51.68,
+        "luminance_on": 82.58
+      }
+    },
+    {
+      "check": "head_halo_no_square_H_PB_1",
+      "pass": true,
+      "detail": {
+        "axis": 16.0,
+        "corner": 16.75,
+        "diag_over_axis": 1.05
+      }
+    },
+    {
+      "check": "head_halo_no_square_H_PB_2",
+      "pass": true,
+      "detail": {
+        "axis": 16.25,
+        "corner": 16.75,
+        "diag_over_axis": 1.03
+      }
+    },
+    {
+      "check": "head_halo_no_square_H_PB_3",
+      "pass": true,
+      "detail": {
+        "axis": 16.25,
+        "corner": 16.75,
+        "diag_over_axis": 1.03
+      }
+    },
+    {
+      "check": "head_halo_no_square_H_PB_4",
+      "pass": true,
+      "detail": {
+        "axis": 15.5,
+        "corner": 16.0,
+        "diag_over_axis": 1.03
+      }
+    },
+    {
+      "check": "mix_knob_radius",
+      "pass": true,
+      "detail": {
+        "max_white_radius_px": 8.75
+      }
+    },
+    {
+      "check": "letterbox_dark_and_full_bar",
+      "pass": true,
+      "detail": {
+        "left_mean": 26.33,
+        "right_mean": 26.33,
+        "top_bar_mean": 33.88
+      }
+    },
+    {
+      "check": "native_resize_disabled",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "full_width_top_bar",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "warp_topbar_hidden",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "undo_redo_lucide_geometry",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "time_warp_asset",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "jiles_atherton",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "moog_ladder",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "studio_crossover",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "auto_gain_ceiling",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "tape_modulation_boost",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "warp_default_6_5",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    },
+    {
+      "check": "pre_tight_default_95",
+      "pass": true,
+      "detail": {
+        "source": "static"
+      }
+    }
+  ],
+  "failures": [],
+  "pass": true,
+  "visual_model_reviews_this_session": 0
+}

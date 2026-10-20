@@ -24,6 +24,7 @@ void TapeModulation::prepare (double sr) noexcept
 {
     sampleRate = sr > 0.0 ? sr : 48000.0;
     noiseCoeff = (float) (1.0 - std::exp (-twoPi * 18.0 / sampleRate));
+    crinkleCoeff = (float) (1.0 - std::exp (-twoPi * 2.6 / sampleRate));
     reset();
 }
 
@@ -33,6 +34,8 @@ void TapeModulation::reset() noexcept
     wowPhase2 = 0.0;
     flutterPhase = 0.0;
     noiseState = 0.0f;
+    crinkleNoiseState = 0.0f;
+    amplitudeModulation = 1.0f;
     random.setSeed (0x5EED1234);
 }
 
@@ -57,9 +60,9 @@ void TapeModulation::setParameters (float mech,
 
     flutterHz = 7.0 + 7.0 * (double) m; // 7..14 Hz
 
-    wowScaleMs = (double) m * (double) wowDepthValue / 10.0 * 3.5;      // +-3.5 ms max
-    flutterScaleMs = (double) m * (double) flutterDepthValue / 10.0 * 0.4; // +-0.4 ms max
-    crinkleScaleMs = (double) m * (double) crinkleValue / 10.0 * 0.12;
+    wowScaleMs = (double) m * (double) wowDepthValue / 10.0 * 6.3;      // +-6.3 ms max
+    flutterScaleMs = (double) m * (double) flutterDepthValue / 10.0 * 0.85; // +-0.85 ms max
+    crinkleScaleMs = (double) m * (double) crinkleValue / 10.0 * 0.55;
 }
 
 std::array<float, TapeModulation::numHeads> TapeModulation::advance() noexcept
@@ -69,12 +72,23 @@ std::array<float, TapeModulation::numHeads> TapeModulation::advance() noexcept
     const float white = random.nextFloat() * 2.0f - 1.0f;
     noiseState += noiseCoeff * (white - noiseState);
 
+    // Slow irregular crinkle: smooth random tape creases with occasional
+    // deeper dips. It modulates both pitch and amplitude.
+    const float crinkleWhite = random.nextFloat() * 2.0f - 1.0f;
+    crinkleNoiseState += crinkleCoeff * (crinkleWhite - crinkleNoiseState);
+
     const double sr = sampleRate;
     wowPhase1 = wrapPhase (wowPhase1 + wowHz / sr);
     wowPhase2 = wrapPhase (wowPhase2 + wowHz2 / sr);
     flutterPhase = wrapPhase (flutterPhase + flutterHz / sr);
 
     const float noise = clampUnit (noiseState * 3.0f);
+    const float crinkleNoise = clampUnit (crinkleNoiseState * 2.6f);
+    const float crinkleAmount = juce::jlimit (0.0f, 10.0f, crinkleValue) / 10.0f
+                              * juce::jlimit (0.0f, 1.0f, mechValue / 7.0f);
+    const float crinkleEvent = crinkleAmount * (0.35f + 0.65f * std::abs (crinkleNoise));
+    amplitudeModulation = juce::jlimit (0.62f, 1.18f,
+                                        1.0f - 0.16f * crinkleEvent * (0.4f + 0.6f * crinkleNoise));
 
     std::array<float, numHeads> offsets {};
 
@@ -91,7 +105,8 @@ std::array<float, TapeModulation::numHeads> TapeModulation::advance() noexcept
 
         const double modMs = wowScaleMs * wow
                            + flutterScaleMs * flutter
-                           + crinkleScaleMs * (double) noise;
+                           + crinkleScaleMs * (double) noise
+                           + crinkleScaleMs * 0.85 * (double) crinkleNoise;
 
         offsets[(size_t) h] = (float) (modMs * sr / 1000.0);
     }

@@ -55,7 +55,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         c (P_SYNC_DIV, "Sync Division", { "1/16", "1/8T", "1/8", "1/8D", "1/4T", "1/4",
                                           "1/4D", "1/2T", "1/2", "1/2D", "1/1" }, 5),
         b (P_WARP_ON,  "Time Warp", false),
-        f (P_WARP_AMOUNT, "Warp Amount", NR (0.0f, 10.0f, 0.01f), 0.0f),
+        f (P_WARP_AMOUNT, "Warp Amount", NR (0.0f, 10.0f, 0.01f), 6.5f),
         f (P_WARP_SPEED,  "Warp Speed",  NR (0.05f, 2.0f, 0.001f, 0.5f), 0.28f, "Hz", " Hz"),
         c (H_PB_1, "Head 1 Play", { "Off", "Half", "Full" }, 2),
         c (H_PB_2, "Head 2 Play", { "Off", "Half", "Full" }, 2),
@@ -79,7 +79,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         c (ADV_SAT_TOPOLOGY, "Sat Topology",
            { "El Cap Tape Hysteresis", "Moog Ladder Warm Fat", "Thall Tight Low-Dist" }, 0),
         f (ADV_SAT_ASYM,   "Even Harmonics / Asymmetry", NR (0.0f, 1.0f, 0.001f), 0.2f),
-        f (ADV_PRE_TIGHT,  "Pre-Drive Tight Cut", NR (20.0f, 300.0f, 0.1f, 0.5f), 40.0f, "Hz", " Hz"),
+        f (ADV_PRE_TIGHT,  "Pre-Drive Tight Cut", NR (20.0f, 300.0f, 0.1f, 0.5f), 95.0f, "Hz", " Hz"),
         f (ADV_POST_BUMP,  "Post Sub-Weight", NR (0.0f, 12.0f, 0.01f), 0.0f, "dB", " dB"),
         f (ADV_FIZZ_TAME,  "Ladder Fizz Filter", NR (3000.0f, 16000.0f, 1.0f, 0.5f), 12000.0f, "Hz", " Hz")
     );

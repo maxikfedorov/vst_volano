@@ -20,6 +20,7 @@ add_library(volante_dsp STATIC
     src/dsp/VolanteEngine.cpp
 )
 target_include_directories(volante_dsp PUBLIC src)
+set_target_properties(volante_dsp PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_link_libraries(volante_dsp PUBLIC
     juce::juce_audio_basics
     juce::juce_dsp
@@ -42,8 +43,10 @@ juce_add_binary_data(VolanteAssets SOURCES
     assets/switch_up_clean.png
     assets/switch_mid_clean.png
     assets/switch_down_clean.png
+    assets/time_warp.png
     assets/layout.json
 )
+set_target_properties(VolanteAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 # ---------------------------------------------------------------------------
 # 3. Processor + parameters + UI library (also used by the snapshot tool).
@@ -60,11 +63,13 @@ add_library(volante_ui STATIC
     src/ui/LedComponent.cpp
     src/ui/GlyphButton.cpp
     src/ui/MusicNoteComponent.cpp
+    src/ui/TimeWarpComponent.cpp
     src/ui/AdvancedPanel.cpp
     src/ui/PedalCanvas.cpp
     src/processor/VolanteAudioProcessorEditor.cpp
 )
 target_include_directories(volante_ui PUBLIC src)
+set_target_properties(volante_ui PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_link_libraries(volante_ui PUBLIC
     volante_dsp
     VolanteAssets

@@ -33,24 +33,40 @@ void GlyphButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
 
     if (glyph == Glyph::Undo || glyph == Glyph::Redo)
     {
-        const bool left = glyph == Glyph::Undo;
-        const float dir = left ? -1.0f : 1.0f;
-        juce::Path path;
-        path.startNewSubPath (cx + dir * r * 0.15f, cy + r * 0.95f);
-        path.quadraticTo (cx + dir * r * 1.25f, cy - r * 1.10f,
-                          cx - dir * r * 0.85f, cy - r * 0.85f);
-        path.quadraticTo (cx - dir * r * 0.20f, cy - r * 0.70f,
-                          cx - dir * r * 0.20f, cy - r * 0.05f);
-        g.strokePath (path, juce::PathStrokeType (1.8f, juce::PathStrokeType::curved,
-                                                  juce::PathStrokeType::rounded));
+        // Standard 24 x 24 Lucide / Feather geometry (M3 7v6h6 + big arc),
+        // rendered at 1.8 px stroke with a 6 px inset.
+        const bool undo = glyph == Glyph::Undo;
+        juce::Path icon;
 
-        juce::Path head;
-        const float hx = cx - dir * r * 0.85f;
-        const float hy = cy - r * 0.85f;
-        head.startNewSubPath (hx, hy - r * 0.55f);
-        head.lineTo (hx + dir * r * 0.55f, hy);
-        head.lineTo (hx, hy + r * 0.55f);
-        g.strokePath (head, juce::PathStrokeType (1.8f, juce::PathStrokeType::curved,
+        if (undo)
+        {
+            icon.startNewSubPath (3.0f, 7.0f);
+            icon.lineTo (3.0f, 13.0f);
+            icon.lineTo (9.0f, 13.0f);
+
+            icon.startNewSubPath (21.0f, 17.0f);
+            icon.addCentredArc (12.0f, 17.0f, 9.0f, 9.0f, 0.0f, 0.0f, -2.30f, false);
+            icon.lineTo (3.0f, 13.0f);
+        }
+        else
+        {
+            icon.startNewSubPath (21.0f, 7.0f);
+            icon.lineTo (21.0f, 13.0f);
+            icon.lineTo (15.0f, 13.0f);
+
+            icon.startNewSubPath (3.0f, 17.0f);
+            icon.addCentredArc (12.0f, 17.0f, 9.0f, 9.0f, 0.0f,
+                                juce::MathConstants<float>::pi,
+                                juce::MathConstants<float>::pi + 2.30f, false);
+            icon.lineTo (21.0f, 13.0f);
+        }
+
+        const auto iconRect = getLocalBounds().toFloat().reduced (6.0f);
+        const float iconScale = juce::jmin (iconRect.getWidth(), iconRect.getHeight()) / 24.0f;
+        icon.applyTransform (juce::AffineTransform::scale (iconScale)
+                                 .translated (iconRect.getX(), iconRect.getY()));
+
+        g.strokePath (icon, juce::PathStrokeType (1.8f, juce::PathStrokeType::curved,
                                                   juce::PathStrokeType::rounded));
     }
     else if (glyph == Glyph::SettingsDots)

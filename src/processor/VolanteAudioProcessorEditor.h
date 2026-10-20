@@ -51,6 +51,10 @@ public:
     /** Test hook: force P_TYPE / P_SPEED choices (0=down, 1=mid, 2=up). */
     void setSwitchStatesForTest (int typeValue, int speedValue);
 
+    /** Iteration 3 snapshot hooks. */
+    void setTimeWarpForTest (bool shouldBeOn);
+    void setHeadStatesForTest (int playbackChoice, int feedbackChoice);
+
 private:
     struct BuiltInPreset
     {

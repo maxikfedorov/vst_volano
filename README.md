@@ -36,7 +36,7 @@
 | `P_MIX`                | **Mix**                | Knob (`0.0 .. 100.0 %`, default `50.0 %`)   | Классический Dry/Wet-баланс: `0 %` — чистый Dry, `100 %` — чистый Wet. Отдельная ручка `MIX` в топ-баре.                                                                                                                                                                    |
 | `P_SYNC_DIV`           | **Sync Division**      | Choice (`1/16, 1/8T, 1/8, 1/8D, 1/4T, 1/4, 1/4D, 1/2T, 1/2, 1/2D, 1/1`) | Нотная длительность для `SYS_TEMPO_SYNC`; при включённом SYNC ручка `Time` переключает эти значения.                                                                                                      |
 | `P_WARP_ON`            | **Time Warp**          | Bool (`Off / On`, default `Off`)            | Включает модулятор времени Time Warp / Whammy.                                                                                                                                                                                                                              |
-| `P_WARP_AMOUNT`        | **Warp Amount**        | Knob (`0.0 .. 10.0`, default `0.0`)         | Глубина «нырков»/«подтяжек» времени: от `15 ms` до `80 ms`.                                                                                                                                                                                                                  |
+| `P_WARP_AMOUNT`        | **Warp Amount**        | Knob (`0.0 .. 10.0`, default `6.5`)         | Глубина «нырков»/«подтяжек» времени: от `22 ms` до `120 ms` (усиленный в 1.5 раза диапазон).                                                                                                                                                                                  |
 | `P_WARP_SPEED`         | **Warp Speed**         | Knob (`0.05 .. 2.0 Hz`, default `0.28 Hz`)  | Скорость медленного LFO Time Warp.                                                                                                                                                                                                                                           |
 | `H_PB_1`..`H_PB_4`   | **Head 1–4 Play**     | 4x Toggle (`Off / Half / Full`)               | Включение считывающей головки на выход (клик: Вкл/Выкл, Shift+клик: половинная громкость `-6 dB`).                                                                                                                                       |
 | `H_FB_1`..`H_FB_4`   | **Head 1–4 Feedback** | 4x Toggle (`Off / On`)                        | Подача сигнала конкретной головки обратно в цепь записи (создает сложные полиритмы).                                                                                                                                                    |
@@ -55,7 +55,7 @@
 
 - `ADV_SAT_TOPOLOGY` — Топология перегруза: `0 = El Cap Tape Hysteresis`, `1 = Moog Ladder Warm Fat`, `2 = Thall Tight Low-Dist`.
 - `ADV_SAT_ASYM` (`0.0 .. 1.0`) — **Even Harmonics (Asymmetry / Bias):** Уровень четных гармоник (2f, 4f) для бархатной плотности.
-- `ADV_PRE_TIGHT` (`20 .. 300 Hz`) — **Pre-Drive Tight Cut:** Срез рыхлого суб-низа ДО входа в сатуратор (убирает «пердеж» на басовых нотах).
+- `ADV_PRE_TIGHT` (`20 .. 300 Hz`, default `95 Hz`) — **Pre-Drive Tight Cut:** Срез рыхлого суб-низа ДО входа в сатуратор (убирает «пердеж» на басовых нотах).
 - `ADV_POST_BUMP` (`0.0 .. +12.0 dB` @ `65-90 Hz`) — **Post Sub-Weight (Head Bump):** Резонансная накачка плотного фундаментального низа ПОСЛЕ сатуратора.
 - `ADV_FIZZ_TAME` (`3.0 .. 16.0 kHz`) — **Ladder Fizz Filter:** Крутой фильтр (24 дБ/окт в духе Moog) после сатуратора, полностью срезающий высокочастотный песок.
 
@@ -110,7 +110,7 @@
 
 ---
 
-## 4. UI/UX Итераций 2C / 2D / 2E (Studio Surface + Geometry Polish)
+## 4. UI/UX Итераций 2C / 2D / 2E / 3 (Studio Surface + Geometry Polish)
 
 ### Итерация 2E: точная CV-посадка на `pedal_bg_v3.png`
 
@@ -124,14 +124,32 @@
 - **Сборка/деплой:** Linux `volante_ui_snapshot`, Windows VST3 + Standalone (**20 MB** каждый), `moduleinfo.json`, per-user deploy в `%LOCALAPPDATA%\Programs\Common\VST3\VolanteClone.vst3`.
 
 - Педаль `pedal_bg_v2.png` рисуется **на прозрачном фоне**; плагин подкладывает единый белый студийный фон и alpha-silhouette тень без серой прямоугольной плашки.
-- Все 9 крутилок имеют радиус **51** (`SPACING` — **47**), sprite центрирован по серебристому диску с точностью до десятых пикселя. Спрайт `knob_clean.png` и векторная риска **вращаются вместе**, а мягкая контактная тень остаётся статичной.
+- Все 9 крутилок имеют радиус **56** (`SPACING` — **50**), sprite центрирован по серебристому диску с точностью до десятых пикселя. Спрайт `knob_clean.png` и векторная риска **вращаются вместе**, а мягкая контактная тень остаётся статичной.
 - По умолчанию крутилки двигаются музыкальными шагами: `Time` — 5 ms, `Repeats` — 1 %, остальные — 0.1 (Mix — 1 %). **Alt+Drag** (а также Shift+Drag) отключает шаг для плавной тонкой настройки.
 - Кнопки головок и футсвитчи не имеют декоративных векторных колец/зелёных квадратов; контуры видны только в `F12 Layout Debug`. Нажатие даёт смещение +2 px, масштаб 0.96x и внутреннюю тень. Светится только LED над футсвитчем; тумблеры имеют хромированный рычажок без зелёного свечения.
-- Дефолтное окно — **986 × 716** (85 % от фиксированного design surface **1160 × 842**), с нативным `ResizableCornerComponent`, fixed aspect ratio и лимитами 60…150 %. **Один `AffineTransform` на `mainContent`** масштабирует педаль, Top-Bar, шрифты и координаты `layout.json` как единое целое; воздух 28 px вокруг bbox педали сохраняется.
-- Студийный Top-Bar: **FEDOROV / VOLANTE**, векторные Undo/Redo, 5 заводских пресетов + Init, Save / Save As…, A/B (`A > B` / `A < B`), WARP, ADVANCED, Help `[ ? ]`, MIX и Settings с вертикальными точками `⋮`.
+- Дефолтное окно — **870 × 637** (100 %). Нативный ресайз системной рамки отключён (`setResizable(false, false)`), чтобы Ableton не растягивал аспект; размер меняется только пресетами Settings → Window Scale (`85/100/115/130/150 %`) с сохранением пропорции `870:637`. При навязанном хостом нестандартном размере поля вокруг педали заливаются тёмным `#181A1D`, а Top-Bar растягивается на всю ширину `getWidth()`. **Один `AffineTransform` на `mainContent`** масштабирует педаль, Top-Bar, шрифты и координаты `layout.json` как единое целое.
+- Студийный Top-Bar: **FEDOROV / VOLANTE**, векторные Undo/Redo, 5 заводских пресетов + Init, Save / Save As…, A/B (`A > B` / `A < B`), Help `[ ? ]`, MIX и Settings с вертикальными точками `⋮`. Кнопки `WARP` и `ADVANCED` в Top-Bar скрыты: Time Warp живёт на педали, Advanced — в меню/пресетах.
 - Кнопки `SYNC` в Top-Bar нет. Режим времени переключается иконкой **♪** рядом с надписью `TIME`: яркая нота — нотные длительности от BPM Ableton, полупрозрачная (25 %) — свободные миллисекунды. `Shift+Drag` по `TIME` также переводит в ms. Popup показывает `1/4T` без суффикса `ms`; `ms` появляется только в режиме миллисекунд.
-- Settings: Oversampling (`1x Off`, `2x`, `4x Default`, `8x Ultra`), Window Scale (`75/85/100/125/150 %`), Kill Dry, Edit Layout (F12).
+- Settings: Oversampling (`1x Off`, `2x`, `4x Default`, `8x Ultra`), Window Scale (`85/100/115/130/150 %`), Kill Dry, Edit Layout (F12).
 - Help Mode: при включении `[ ? ]` hover по любому контролу показывает английскую карточку с заголовком, описанием и модификаторами. Тултипы отключены вне Help Mode.
 - Пресеты сохраняются в `Documents/VolanteClone/Presets/*.xml` как полное состояние APVTS.
-- `ADVANCED` открывает компактную панель под Top-Bar, не перекрывающую `REC LEVEL` / `MECHANICS`, с быстрым доступом к `WARP AMOUNT`, `WARP SPEED`, `SAT ASYMMETRY` и `SPACE MODE`.
+- `ADVANCED` в Top-Bar скрыт; расширенные параметры доступны через APVTS/пресеты. Компактная панель сохранена в коде, но не показывается по умолчанию.
 - `src/scripts/inspect_assets.py` определяет центр серебристого диска по границе и пересобирает `knob_clean.png` с subpixel-центрированием `(512, 512)`; `reports/iter_2D_plots/knob_centering_test.json` проверяет вращения 0/90/180/270°.
+
+### Итерация 3: Zero-Fizz Fat Saturation + точечная доводка UI/UX
+
+- **Геометрия линз:** компоненты `HeadButtonComponent` и `LedComponent` получают квадрат `3.0 × r_lens` от центра (диаметр `6·r_lens`), поэтому гало `2.2·r_lens` гарантированно не обрезается. Хит-тест кнопок остаётся круговым (`1.15·r_lens`). Численно подтверждено: зелёный прирост на `1.2·r_lens` одинаков по осям и диагоналям (`diag/axis = 1.03…1.05`), квадратных скачков нет.
+- **Окно:** `setResizable(false, false)`, масштаб только через меню `Window Scale` (85/100/115/130/150 %); поля леттербокса — тёмные `#181A1D`, фон Top-Bar растянут на всю `getWidth()`. Снапшот `ui_3_letterbox.png` при навязанных `1100 × 637` показывает среднюю яркость боковых полос `25.8`.
+- **Крутилки:** радиус основных 8 ручек — **56 px**, `P_SPACING` — **50 px**. Воздух до ближайшего белого элемента artwork/пунктирного кольца: `8.59 … 11.86 px`, до печатных надписей — не менее `11 px`; белые посадочные кольца не просвечивают через выемки.
+- **MIX в Top-Bar:** белое векторное кольцо уменьшено до радиуса **8.75 px** (измерено по снапшоту), с воздухом сверху и снизу; подпись `MIX` сохранена.
+- **Undo/Redo:** заменены на стандартные Lucide/Feather-пути `viewBox 0 0 24 24` (`M3 7v6h6` + дуга `M21 17a9 9 0 0 0-9-9…`, зеркальная для Redo), отступ 6 px, stroke 1.8 px.
+- **Time Warp:** кнопка `WARP` убрана из Top-Bar. Иконка `assets/time_warp.png` стоит слева от печатного `TIME`, симметрично ноте `♪` справа. ON — opacity 1.0, OFF — 0.28. Измерено: средняя яркость зоны `51.7 → 82.6`, mean abs diff `31.2`.
+- **Mechanics:** Wow до `±6.3 ms`, Flutter до `±0.85 ms`, добавлен медленный Crinkle (плавные просадки питча + амплитудная модуляция до `≈2.5 dB`), масштабы усилены в `1.8× / 2.0×`.
+- **Time Warp:** дефолт `P_WARP_AMOUNT = 6.5`, глубина модуляции `×1.5` (до `≈120 ms`), более отзывчивый envelope (`threshold 0.02`, attack `0.18` за блок).
+- **Zero-Fizz Fat Saturation:** полный pre/post каскад и три топологии:
+  - `Tape` — Jiles-Atherton гистерезис (Langevin + направленная задержка домена) с bias, настоящая петля `B/H`.
+  - `Drum` — двухкаскадный асимметричный tube/diode waveshaper с усиленными `2f/4f`.
+  - `Studio` — кроссовер 160 Hz, компрессия/октавная плотность низа + плотный асимметричный верх.
+  - Pre: HPF `85…130 Hz` (12 dB/oct) + mid push `+2…+4 dB` `450…850 Hz`. Post: DC blocker 10 Hz, Sub-Bump `68…82 Hz` `+4…+12 dB`, Moog-style 4-pole ladder `4.5…5.2 kHz` (24 dB/oct) с резонансом. Auto-gain: `drive^-0.78` + density lift, потолок `−0.5 dBFS`.
+- **Валидация:** `src/scripts/validate_iter_3.py` — **39/39 pass** (`reports/iter_3_plots/ui_3_validation.json`). Zero-Fizz улучшение против наивного hard-clipper: `74.7…80.7 dB` на 100 Hz и `13.5…24.8 dB` на 1 kHz. Петля гистерезиса: area `0.0206` (rec 2) / `0.0024` (rec 7), split в нуле `0.044`, у линейного bypass `0.0`. Рост громкости `Rec 3 → 10`: `+2.29 dB`.
+- **Артефакты:** `reports/iter_3_plots/{hysteresis_loops,zero_fizz_spectrum,fat_drive_loudness}.png`, `ui_3_default/timewarp_on/timewarp_off/heads_on/heads_off/letterbox.png`; музыкальные рендеры `data/iteration_3/iter3_guitar_{tape_hysteresis,moog_fat_drum,thall_tight_studio,time_warp_enhanced}.wav` (peak `−7.2…−8.3 dBFS`, 0 клипов, 0 NaN).

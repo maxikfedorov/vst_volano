@@ -22,7 +22,7 @@ struct ParameterSnapshot
     int syncDivision = 5;      // index into volante::tempo::divisionNames (1/4)
     float hostBpm = 120.0f;
     bool warpOn = false;
-    float warpAmount = 0.0f;   // 0..10
+    float warpAmount = 6.5f;   // 0..10
     float warpSpeed = 0.28f;   // Hz
 
     int speed = 1;             // 0 Half, 1 Norm, 2 Double
@@ -38,7 +38,7 @@ struct ParameterSnapshot
     // ADV_DRIVE_FAT
     int satTopology = 0;
     float satAsym = 0.2f;
-    float preTightHz = 40.0f;
+    float preTightHz = 95.0f;
     float postBumpDb = 0.0f;
     float fizzHz = 12000.0f;
 

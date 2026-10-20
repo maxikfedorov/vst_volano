@@ -24,7 +24,7 @@
       "id": "P_REC_LVL",
       "x": 165.9695,
       "y": 362.5885,
-      "radius": 51.0,
+      "radius": 56.0,
       "mount_radius": 22.25,
       "source_ring_center": [
         166.884,
@@ -40,7 +40,7 @@
       "id": "P_MECH",
       "x": 343.6089,
       "y": 362.5885,
-      "radius": 51.0,
+      "radius": 56.0,
       "mount_radius": 22.25,
       "source_ring_center": [
         343.9846,
@@ -56,7 +56,7 @@
       "id": "P_TIME",
       "x": 624.4677,
       "y": 362.5885,
-      "radius": 51.0,
+      "radius": 56.0,
       "mount_radius": 22.0,
       "source_ring_center": [
         624.4677,
@@ -72,7 +72,7 @@
       "id": "P_REPEATS",
       "x": 908.1545,
       "y": 362.5885,
-      "radius": 51.0,
+      "radius": 56.0,
       "mount_radius": 22.0,
       "source_ring_center": [
         908.2525,
@@ -88,7 +88,7 @@
       "id": "P_ECHO_LVL",
       "x": 1088.0432,
       "y": 362.5885,
-      "radius": 51.0,
+      "radius": 56.0,
       "mount_radius": 22.5,
       "source_ring_center": [
         1087.615,
@@ -104,7 +104,7 @@
       "id": "P_LOW_CUT",
       "x": 165.9695,
       "y": 538.142,
-      "radius": 51.0,
+      "radius": 56.0,
       "mount_radius": 22.25,
       "source_ring_center": [
         165.055,
@@ -120,7 +120,7 @@
       "id": "P_WEAR",
       "x": 343.6089,
       "y": 538.142,
-      "radius": 51.0,
+      "radius": 56.0,
       "mount_radius": 22.25,
       "source_ring_center": [
         343.2331,
@@ -136,7 +136,7 @@
       "id": "P_SPACING",
       "x": 908.1545,
       "y": 538.142,
-      "radius": 47.0,
+      "radius": 50.0,
       "mount_radius": 22.25,
       "source_ring_center": [
         908.0564,
@@ -152,7 +152,7 @@
       "id": "P_SPRING",
       "x": 1088.0432,
       "y": 538.142,
-      "radius": 51.0,
+      "radius": 56.0,
       "mount_radius": 22.5,
       "source_ring_center": [
         1088.4714,
@@ -400,6 +400,7 @@
   },
   "notes": [
     "Iteration 2E: CV calibration directly on pedal_bg_v3.png.",
+    "Iteration 3: main knob radius 56 px, P_SPACING 50 px; 8.6..11.9 px clearance to printed white rings and dotted SPACING circle.",
     "All coordinates are native 1254 px source coordinates; PedalCanvas uses the exact pedal_body_bbox crop.",
     "9 knob centres are snapped to strict top/bottom rows and paired columns.",
     "Head lenses use a strict 4x2 grid; LED centres come from the green HSV mask.",

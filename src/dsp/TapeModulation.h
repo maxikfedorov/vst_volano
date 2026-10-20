@@ -32,6 +32,9 @@ public:
     /** Advances all LFOs by one sample and returns the head offsets in samples. */
     std::array<float, numHeads> advance() noexcept;
 
+    /** Amplitude modulation produced by the same crinkle process (1.0 = unity). */
+    float getAmplitudeModulation() const noexcept { return amplitudeModulation; }
+
 private:
     double sampleRate = 48000.0;
 
@@ -53,7 +56,10 @@ private:
     double flutterPhase = 0.0;
 
     float noiseState = 0.0f;
+    float crinkleNoiseState = 0.0f;
     float noiseCoeff = 0.01f;
+    float crinkleCoeff = 0.002f;
+    float amplitudeModulation = 1.0f;
 
     juce::Random random { 0x5EED1234 };
 };

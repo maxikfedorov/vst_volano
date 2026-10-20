@@ -11,6 +11,7 @@
 #include "ui/FootswitchComponent.h"
 #include "ui/LedComponent.h"
 #include "ui/MusicNoteComponent.h"
+#include "ui/TimeWarpComponent.h"
 
 namespace volante
 {
@@ -88,6 +89,7 @@ private:
     juce::OwnedArray<FootswitchComponent> footswitches;
     juce::OwnedArray<LedComponent> leds;
     std::unique_ptr<MusicNoteComponent> noteIcon;
+    std::unique_ptr<TimeWarpComponent> timeWarpIcon;
 
     juce::String selectedId;
     juce::Point<float> dragStart;

@@ -120,6 +120,35 @@ int main (int argc, char** argv)
     pumpMessages();
     pedalEditor->setLedDemoForTest (true);
     writeSnap ("ui_2e_default.png");
+    writeSnap ("ui_3_default.png");
+
+    // --- Iteration 3: Time Warp icon on the pedal ------------------------
+    pedalEditor->setTimeWarpForTest (false);
+    pumpMessages (80);
+    writeSnap ("ui_3_timewarp_off.png");
+
+    pedalEditor->setTimeWarpForTest (true);
+    pumpMessages (80);
+    writeSnap ("ui_3_timewarp_on.png");
+
+    // --- Iteration 3: head lenses on/off (square-halo regression) --------
+    pedalEditor->setHeadStatesForTest (2, 1);
+    pumpMessages (60);
+    writeSnap ("ui_3_heads_on.png");
+
+    pedalEditor->setHeadStatesForTest (0, 0);
+    pumpMessages (60);
+    writeSnap ("ui_3_heads_off.png");
+
+    pedalEditor->setHeadStatesForTest (2, 1);
+    pedalEditor->setTimeWarpForTest (false);
+    pumpMessages (60);
+
+    // --- Iteration 3: host-forced non-standard aspect --------------------
+    pedalEditor->setSize (1100, 637);
+    writeShot ("ui_3_letterbox.png");
+    pedalEditor->setSize (870, 637);
+    pumpMessages (40);
 
     pedalEditor->prepareSnapshotDemo (true);
     writeShot ("ui_2e_help_tooltip.png");

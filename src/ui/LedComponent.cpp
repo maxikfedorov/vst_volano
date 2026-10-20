@@ -14,7 +14,8 @@ void LedComponent::paint (juce::Graphics& g)
 {
     const auto bounds = getLocalBounds().toFloat();
     const auto centre = bounds.getCentre();
-    const float lensRadius = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
+    const float lensRadius = juce::jmin (bounds.getWidth(), bounds.getHeight())
+                           * 0.5f * lensRadiusFraction;
     const auto lensRect = juce::Rectangle<float> (lensRadius * 2.0f, lensRadius * 2.0f)
                               .withCentre (centre);
 
@@ -38,10 +39,11 @@ void LedComponent::paint (juce::Graphics& g)
                                juce::Colours::transparentBlack,
                                centre.x + lensRadius * 2.2f, centre.y, true);
     halo.addColour (0.34, haloColour.withAlpha (0.14f));
-    halo.addColour (0.64, haloColour.withAlpha (0.06f));
-    halo.addColour (0.86, haloColour.withAlpha (0.018f));
+    halo.addColour (0.75, haloColour.withAlpha (0.030f));
+    halo.addColour (0.95, juce::Colours::transparentBlack);
     g.setGradientFill (halo);
-    g.fillEllipse (juce::Rectangle<float> (lensRadius * 4.4f, lensRadius * 4.4f)
+    const auto haloDiameter = lensRadius * 4.4f;
+    g.fillEllipse (juce::Rectangle<float> (haloDiameter, haloDiameter)
                        .withCentre (centre));
 
     juce::ColourGradient core (coreWhite.withAlpha (0.88f),
