@@ -138,6 +138,7 @@ int main (int argc, char** argv)
     pedalEditor->setLedDemoForTest (true);
     pedalEditor->setMeterDemoForTest (true);
     pedalEditor->setPingPongForTest (1);
+    pedalEditor->markPresetCleanForTest();
     pedalEditor->setAdvancedForTest (0, false);
     writeSnap ("ui_6_default.png");
 
@@ -150,6 +151,7 @@ int main (int argc, char** argv)
     pedalEditor->setPingPongForTest (1);
     pumpMessages (60);
 
+    pedalEditor->markPresetCleanForTest();
     for (int tab = 0; tab < 3; ++tab)
     {
         pedalEditor->setAdvancedForTest (tab, true);
@@ -170,7 +172,7 @@ int main (int argc, char** argv)
     // truly identical to the Init reference, then change TIME.
     pedalEditor->setPingPongForTest (0);
     pedalEditor->setParameterForTest (volante::params::P_TIME, 500.0f);
-    pedalEditor->refreshPresetDirtyForTest();
+    pedalEditor->markPresetCleanForTest();
     pumpMessages (60);
     writeSnap ("ui_6_preset_clean.png");
     pedalEditor->setParameterForTest (volante::params::P_TIME, 777.0f);

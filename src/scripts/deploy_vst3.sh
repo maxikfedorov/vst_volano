@@ -66,7 +66,7 @@ generate_moduleinfo() {
         win_output="Z:$(printf '%s' "$output" | sed 's#/#\\#g')"
     fi
 
-    if WINEDEBUG=-all wine "$helper" -create -version 1.2.0 \
+    if WINEDEBUG=-all wine "$helper" -create -version 1.2.1 \
             -path "$win_bundle" -output "$win_output" >/dev/null 2>&1 \
        && [ -s "$output" ]; then
         echo "moduleinfo: generated (VST 3.7 manifest)"
@@ -78,7 +78,13 @@ generate_moduleinfo() {
 
 generate_moduleinfo "$SOURCE"
 
-WIN_USER="${WIN_USER:-maxik}"
+if [ -z "${WIN_USER:-}" ]; then
+    WIN_USER="$(powershell.exe -NoProfile -Command '$env:USERNAME' 2>/dev/null | tr -d '\r\n')"
+fi
+if [ -z "$WIN_USER" ]; then
+    echo "Cannot detect the Windows user name. Set WIN_USER=<name>." >&2
+    exit 2
+fi
 USER_VST3="/mnt/c/Users/$WIN_USER/AppData/Local/Programs/Common/VST3"
 USER_DEST="$USER_VST3/VOLANO.vst3"
 SYSTEM_VST3="/mnt/c/Program Files/Common Files/VST3"
@@ -99,7 +105,7 @@ if [ "$SYSTEM" -eq 0 ]; then
         echo "Deployed (per-user, no UAC):"
         echo "  $USER_DEST"
         echo "Add this folder as a custom VST3 folder in Ableton if it is not scanned automatically:"
-        echo "  C:\\Users\\maxik\\AppData\\Local\\Programs\\Common\\VST3"
+        echo "  C:\\Users\\$WIN_USER\\AppData\\Local\\Programs\\Common\\VST3"
         exit 0
     fi
 

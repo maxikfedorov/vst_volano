@@ -89,7 +89,7 @@ void AboutOverlayComponent::paint (juce::Graphics& g)
     auto title = area.removeFromTop (28.0f);
     g.setColour (juce::Colour (0xfff1e8cc));
     g.setFont (juce::Font (21.0f, juce::Font::bold));
-    g.drawText ("VOLANO v1.2 (by FEDOROV)",
+    g.drawText ("VOLANO v1.2.1 (by FEDOROV)",
                 title, juce::Justification::centredLeft, false);
 
     auto subtitle = area.removeFromTop (23.0f);

@@ -307,7 +307,7 @@ float SaturationModule::shapeTapeRaw (float x, float drive, float bias, ChannelS
     constexpr float k = 0.16f;
     constexpr float c = 0.18f;
 
-    const float H = drive * (x + 1.35f * bias);
+    const float H = drive * x + 1.35f * bias;
     const float Man = langevin (H / a);
 
     if (! state.jaInitialised)
@@ -357,7 +357,7 @@ float SaturationModule::shapeDrumRaw (float x, float drive, float bias, float as
     const float gain1 = drive * 0.80f;
     const float t1 = fastTanh (bias);
     const float norm1 = juce::jmax (0.35f, 1.0f - t1 * t1);
-    const float y1 = (fastTanh (gain1 * (x + 0.55f * bias) + bias) - t1) / norm1;
+    const float y1 = (fastTanh (gain1 * x + bias) - t1) / norm1;
 
     const float gain2 = 1.55f + 1.30f * asym;
     const float bias2 = 0.20f + 0.34f * asym;

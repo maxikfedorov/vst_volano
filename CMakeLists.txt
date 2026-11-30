@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(VOLANO VERSION 1.2.0 LANGUAGES C CXX)
+project(VOLANO VERSION 1.2.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -145,7 +145,7 @@ target_compile_definitions(VOLANO PRIVATE
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_APPLICATION_NAME_STRING="VOLANO"
-    JUCE_APPLICATION_VERSION_STRING="1.2.0"
+    JUCE_APPLICATION_VERSION_STRING="1.2.1"
     JUCE_DISPLAY_SPLASH_SCREEN=0
     JUCE_VST3_CAN_REPLACE_VST2=0
 )
@@ -174,6 +174,14 @@ endif()
 if (NOT CMAKE_CROSSCOMPILING)
     add_executable(volante_cli src/cli/main.cpp)
     target_link_libraries(volante_cli PRIVATE
+        volante_dsp
+        juce::juce_audio_formats
+        juce::juce_recommended_config_flags
+    )
+
+    # Saturation loop-gain probe (Iteration 7 calibration gate).
+    add_executable(sat_probe src/cli/sat_probe.cpp)
+    target_link_libraries(sat_probe PRIVATE
         volante_dsp
         juce::juce_audio_formats
         juce::juce_recommended_config_flags

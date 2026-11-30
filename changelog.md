@@ -1,5 +1,37 @@
 # Changelog — VOLANO (by FEDOROV)
 
+## v1.2.1 — Iteration 7 “REPEATS release” (2026-11-30)
+
+### Fixed — REPEATS at high REC LEVEL
+- The feedback signal is no longer re-saturated inside the non-linear record
+  shaper. Saturation stays on the input/first pass, and feedback is injected
+  **after** the shaper with a fixed **0.96 loop gain**.
+- 65 % repeats now decays at **0.624** per pass in Studio, Drum and Tape at
+  both REC 5 and REC 8 (measured; previous builds collapsed to 0.05–0.4).
+- 95 % repeats gives a **12-repeat audible tail** with a 0.912 median ratio.
+- 115 % repeats enters a bounded warm self-oscillation: peak **−0.1 dBFS**,
+  0 NaN/Inf, 0 clipped samples over 15 s.
+- Four active feedback heads are normalized with `1 / sqrt(N)`; the 4-head
+  torture render peaks at −0.169 dBFS with no runaway.
+- Tape/Drum bias is now a fixed field offset instead of being multiplied by
+  drive, restoring small-signal sensitivity at high REC LEVEL.
+- Exact silence is preserved: `REC LEVEL 0 → 10 → 0`, Repeats 90 %, Mix 100 %,
+  Output +12 dB → peak `null` (digital zero, < −120 dBFS).
+
+### UI
+- Dirty-preset `*` moved 14 px left, away from the ComboBox chevron.
+
+### Release engineering
+- Version **1.2.1** in CMake, About, installer and deploy script.
+- NSIS Modern UI 2 installer for Windows x64 with VST3 + Standalone
+  components and a registered uninstaller.
+- Portable ZIP with VST3 bundle, Standalone and `INSTALL.txt`.
+- `dist/SHA256SUMS.txt`, `LICENSE` (GPLv3), English GitHub README and
+  `docs/ARCHITECTURE.md`.
+- Validation: `validate_iter_7.py` **8/8 PASS**, `validate_iter_6.py`
+  **18/18 PASS**.
+
+
 ## v1.2.0 — Iteration 6 “VOLANO” (2026-11-30)
 
 ### Rebrand

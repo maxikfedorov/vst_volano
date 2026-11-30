@@ -197,6 +197,25 @@
 
 ---
 
+## Итерация 7: VOLANO v1.2.1 — релиз для GitHub (ЗАВЕРШЕНА)
+
+- [x] **DSP:** сатурация оставлена на входе/первом проходе, фидбек вводится после шейпера с фиксированным loop gain `0.96`; убрано двойное затухание на каждом круге.
+- [x] **REPEATS 65 %:** отношения Повтор #2/#1 и #3/#2 = **0.624** для Studio/Drum/Tape при Rec 5 и Rec 8.
+- [x] **REPEATS 95 %:** 12 слышимых повторов, медианное отношение `0.912`.
+- [x] **REPEATS 115 %:** стабильная тёплая самоосцилляция, peak `-0.1 dBFS`, 0 NaN/Inf/clipping за 15 s.
+- [x] **Мульти-фидбек:** мягкая нормализация `1/sqrt(N)` для 1–4 головок; 4 головы — peak `-0.169 dBFS`.
+- [x] **Тишина:** sweep `P_REC_LVL 0→10→0` остаётся строго нулевой.
+- [x] **UI:** звездочка `*` сдвинута на 14 px левее шеврона.
+- [x] **Версия 1.2.1:** CMake, About, deploy, moduleinfo.
+- [x] **Windows:** VST3/Standalone пересобраны, strip, экспорты проверены, per-user deploy.
+- [x] **NSIS:** `dist/VOLANO_v1.2.1_Windows_x64_Setup.exe` (18.1 MB), uninstaller + Start-menu.
+- [x] **Portable:** `dist/VOLANO_v1.2.1_Windows_x64_Portable.zip` (20.0 MB), `INSTALL.txt`, `SHA256SUMS.txt`.
+- [x] **GitHub:** `LICENSE` GPLv3, английский README, `docs/ARCHITECTURE.md`, `docs/images/volano_main.png`, `docs/images/volano_advanced.png`.
+- [x] **Валидация:** `validate_iter_7.py` — **8/8 PASS**, `validate_iter_6.py` — **18/18 PASS**.
+- [ ] **System deploy:** повторить `./src/scripts/deploy_vst3.sh --system` после закрытия Ableton Live (сейчас per-user 1.2.1 уже установлен).
+
+---
+
 ## Бэклог / Идеи и Фиксы
 
 - [ ] Вернуть `TapeVisualizerComponent` как опциональный нижний док в следующем релизе (класс и исходники сохранены; из Top-Bar v1.0 удалён).

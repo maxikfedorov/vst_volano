@@ -56,3 +56,10 @@ Thumbs.db
 
 # VS Code local settings
 .vscode/
+
+# --- Release distribution artifacts (GitHub Releases only) ---
+/dist/
+/.ignore
+/reports/iter_2E_handoff.md
+/data/iteration_6/validation/*.wav
+/data/iteration_7/validation/*.wav

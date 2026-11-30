@@ -4,12 +4,12 @@
     "checks": 18,
     "failures": [],
     "benchmark_rtf": {
-      "4x": 0.07,
-      "8x": 0.1156
+      "4x": 0.0727,
+      "8x": 0.1192
     },
-    "idle_rtf": 0.0139,
-    "active_rtf": 0.0714,
-    "idle_speedup": 5.14
+    "idle_rtf": 0.0145,
+    "active_rtf": 0.0763,
+    "idle_speedup": 5.26
   },
   "checks": [
     {
@@ -25,7 +25,7 @@
       "check": "rebrand_ui",
       "pass": true,
       "detail": {
-        "about_title": "VOLANO v1.2 (by FEDOROV)",
+        "about_title": "VOLANO v1.2.1 (by FEDOROV)",
         "topbar": "FEDOROV / VOLANO",
         "underline": "measured from rendered word"
       }
@@ -178,7 +178,7 @@
       "check": "preset_dirty_indicator",
       "pass": true,
       "detail": {
-        "mean_abs_diff": 0.7183333333333334,
+        "mean_abs_diff": 0.7017460317460318,
         "changed_pixels": 23
       }
     },
@@ -186,9 +186,9 @@
       "check": "zero_idle_hibernation",
       "pass": true,
       "detail": {
-        "idle_rtf": 0.0139,
-        "active_rtf": 0.0714,
-        "idle_speedup": 5.14,
+        "idle_rtf": 0.0145,
+        "active_rtf": 0.0763,
+        "idle_speedup": 5.26,
         "sleep_seconds": 8.005333
       }
     },
@@ -224,15 +224,15 @@
       "check": "benchmark_vs_iter3",
       "pass": true,
       "detail": {
-        "4x": 0.07,
-        "8x": 0.1156,
+        "4x": 0.0727,
+        "8x": 0.1192,
         "iter3": {
           "4x": 0.104,
           "8x": 0.191
         },
         "improvement_pct": {
-          "4x": 32.7,
-          "8x": 39.5
+          "4x": 30.1,
+          "8x": 37.6
         }
       }
     },
@@ -253,8 +253,8 @@
         "screenshots": 9,
         "advanced_tab_mean_diffs": [
           9.613,
-          11.679,
-          9.393
+          11.68,
+          9.392
         ]
       }
     }

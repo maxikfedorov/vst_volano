@@ -62,6 +62,7 @@ public:
     int getPingPongModeForTest() const;
     void setParameterForTest (const char* id, float value);
     void refreshPresetDirtyForTest();
+    void markPresetCleanForTest();
     bool isPresetDirtyForTest() const { return presetDirty; }
     juce::String getPresetTextForTest() const { return presetBox.getText(); }
 

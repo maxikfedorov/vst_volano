@@ -330,7 +330,7 @@ void VolanteAudioProcessorEditor::paintOverChildren (juce::Graphics& g)
         g.setColour (juce::Colour (0xfff1e8cc));
         g.setFont (juce::Font (juce::jmax (9.0f, 15.0f * (float) scale), juce::Font::bold));
         g.drawText ("*",
-                    juce::Rectangle<float> (offsetX + 493.0f * (float) scale,
+                    juce::Rectangle<float> (offsetX + 479.0f * (float) scale,
                                             offsetY + 10.0f * (float) scale,
                                             16.0f * (float) scale,
                                             28.0f * (float) scale),
@@ -636,6 +636,13 @@ void VolanteAudioProcessorEditor::setParameterForTest (const char* id, float val
 void VolanteAudioProcessorEditor::refreshPresetDirtyForTest()
 {
     updatePresetDirty();
+}
+
+void VolanteAudioProcessorEditor::markPresetCleanForTest()
+{
+    snapshotPresetReference();
+    presetDirty = false;
+    refreshPresetLabel();
 }
 
 void VolanteAudioProcessorEditor::setSwitchStatesForTest (int typeValue, int speedValue)

@@ -95,12 +95,12 @@ deploy = (ROOT / "src/scripts/deploy_vst3.sh").read_text(encoding="utf-8")
 
 check("rebrand_cmake", all(token in cmake for token in
       ('PRODUCT_NAME "VOLANO"', 'COMPANY_NAME "FEDOROV"', "PLUGIN_CODE Vlno",
-       "project(VOLANO VERSION 1.2.0")),
+       "project(VOLANO VERSION 1.2.1")),
       {"product": "VOLANO", "company": "FEDOROV", "code": "Vlno"})
-check("rebrand_ui", "VOLANO v1.2 (by FEDOROV)" in about
+check("rebrand_ui", "VOLANO v1.2.1 (by FEDOROV)" in about
       and '"V O L A N O"' in editor
       and "getStringWidthFloat" in editor,
-      {"about_title": "VOLANO v1.2 (by FEDOROV)", "topbar": "FEDOROV / VOLANO",
+      {"about_title": "VOLANO v1.2.1 (by FEDOROV)", "topbar": "FEDOROV / VOLANO",
        "underline": "measured from rendered word"})
 check("preset_folder_rebrand", 'getChildFile ("FEDOROV").getChildFile ("VOLANO")' in editor
       and ".getChildFile (\"Presets\")" in editor,

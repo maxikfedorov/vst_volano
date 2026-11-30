@@ -3,6 +3,7 @@
 #include "dsp/MultiHeadDelayLine.h"
 #include "dsp/SpaceModule.h"
 #include "dsp/TempoSync.h"
+#include "dsp/LoopGainCalibration.h"
 #include <cmath>
 
 namespace volante
@@ -277,6 +278,12 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
         taps[(size_t) h].offsetMs = parameters.headOffsetMs[(size_t) h];
     }
 
+    int activeFeedbackHeads = 0;
+    for (int h = 0; h < 4; ++h)
+        if (taps[(size_t) h].feedbackEnabled)
+            ++activeFeedbackHeads;
+    const float feedbackHeadNorm = 1.0f / std::sqrt (
+        (float) juce::jmax (1, activeFeedbackHeads));
     SatParams sat;
     sat.recLevel = parameters.recLevel;
     sat.asym = parameters.satAsym;
@@ -434,14 +441,19 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
                                                numChannels, 0, n);
         delayLine->readHeadsBlock (wetView, feedbackView, taps);
 
-        // The Dark Sub-Shimmer return generated in the previous internal block
-        // is mixed into the delay feedback at a deliberately low level.
-        for (int i = 0; i < n; ++i)
-            for (int ch = 0; ch < numChannels; ++ch)
-                feedbackBuffer.addSample (ch, i, subFeedbackBuffer.getSample (ch, i));
-        subFeedbackBuffer.clear (0, n);
+        // 3. Record chain: saturated input. Feedback is injected *after* the
+        //    non-linear stage (Iteration 7), so REPEATS is governed by a stable
+        //    linear loop gain instead of the level-dependent shaper gain.
+        for (int ch = 0; ch < numChannels; ++ch)
+            recordBuffer.copyFrom (ch, 0, wetBuffer, ch, 0, n);
 
-        // 3. input + feedback -> magnetic record chain -> write.
+        auto recordBlock = juce::dsp::AudioBlock<float> (recordBuffer).getSubBlock (0, (size_t) n);
+        saturation->process (recordBlock, sat);
+        loopFilters.process (recordBlock);
+
+        // 3b. Post-saturation feedback injection. The 0.96 loop gain is flat for
+        //     every topology and REC LEVEL; repeats 65 % therefore decay at
+        //     ~0.62 per pass, 95 % gives a long tail and 115 % gently blooms.
         for (int i = 0; i < n; ++i)
         {
             const float normal = repeatsGain.getNextValue();
@@ -450,22 +462,19 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
 
             for (int ch = 0; ch < numChannels; ++ch)
             {
-                const float in = wetBuffer.getSample (ch, i);
-                float fb = feedbackBuffer.getSample (ch, i) * feedback;
+                float fb = (feedbackBuffer.getSample (ch, i)
+                            + subFeedbackBuffer.getSample (ch, i))
+                         * feedback * LoopGainCalibration::target * feedbackHeadNorm;
 
-                // Safety limiter for the >95 % / Hold region. The musical
-                // saturation still shapes the signal, but this prevents a
-                // linear runaway when Rec Level is low or filters are open.
+                // Soft ceiling only in the >95 % / Hold region; transparent for
+                // the normal 52..95 % musical range.
                 if (feedback > 0.95f)
                     fb = std::tanh (fb);
 
-                recordBuffer.setSample (ch, i, in + fb);
+                recordBuffer.addSample (ch, i, fb);
             }
         }
-
-        auto recordBlock = juce::dsp::AudioBlock<float> (recordBuffer).getSubBlock (0, (size_t) n);
-        saturation->process (recordBlock, sat);
-        loopFilters.process (recordBlock);
+        subFeedbackBuffer.clear (0, n);
 
         // Emergency guard lives inside the feedback loop, after saturation and
         // loop EQ but before the ring-buffer write. It can never affect the dry
