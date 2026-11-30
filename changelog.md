@@ -28,6 +28,7 @@
 - Portable ZIP with VST3 bundle, Standalone and `INSTALL.txt`.
 - `dist/SHA256SUMS.txt`, `LICENSE` (GPLv3), English GitHub README and
   `docs/ARCHITECTURE.md`.
+- Published GitHub Release: https://github.com/maxikfedorov/vst_volano/releases/tag/v1.2.1
 - Validation: `validate_iter_7.py` **8/8 PASS**, `validate_iter_6.py`
   **18/18 PASS**.
 

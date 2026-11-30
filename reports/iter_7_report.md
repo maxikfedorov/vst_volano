@@ -21,6 +21,8 @@
   LICENSE, английский README и `docs/ARCHITECTURE.md`.
 - `validate_iter_7.py` — **8/8 PASS**; `validate_iter_6.py` — **18/18 PASS**.
 
+**Публикация:** GitHub Release `v1.2.1` опубликован — https://github.com/maxikfedorov/vst_volano/releases/tag/v1.2.1
+
 ---
 
 ## 2. Архитектурные и технические решения
@@ -138,9 +140,10 @@ input -> SaturationModule -> loop filters -> + feedback(0.96 * repeats / sqrt(N)
   включается мягкий `tanh`; за 15 s сигнал стабилизируется на `−0.1 dBFS`.
 - **4 головы.** Без нормализации сумма четырёх голов даёт до +12 dB; `1/sqrt(N)`
   сохраняет плотность, но не разгоняет петлю.
-- **Ableton открыт.** Системный deploy в `Program Files` не выполнялся;
-  per-user `1.2.1` установлен. Для system-деплоя нужно закрыть Ableton и
-  повторить `./src/scripts/deploy_vst3.sh --system`.
+- **Ableton был открыт во время сборки.** Per-user `1.2.1` установлен сразу;
+  после закрытия Ableton выполнен системный deploy в
+  `C:\Program Files\Common Files\VST3\VOLANO.vst3`. MD5
+  `01a668412755356db6f9495cfad61f2e`, `moduleinfo.json` — `1.2.1`.
 - **NSIS в WSL.** `makensis` отсутствовал; установлен `nsis 3.08-2`.
   `SetRegView` допустим только внутри Section/Function — перенесён в
   `.onInit`.
@@ -149,31 +152,36 @@ input -> SaturationModule -> loop filters -> + feedback(0.96 * repeats / sqrt(N)
 
 ## 5. Готовность к публикации
 
-### Git
+### Git — выполнено
 
-```bash
-git add -A
-git commit -m "feat(iter-7): restore REPEATS, VOLANO v1.2.1 release packaging"
-git tag -a v1.2.1 -m "VOLANO v1.2.1"
-git push origin main
-git push origin v1.2.1
+- Репозиторий: `https://github.com/maxikfedorov/vst_volano`
+- Ветка: `main`
+- Релизный коммит: `fefdd99`
+- Тег: `v1.2.1` → `48380d6`
+- `main` и тег запушены.
+
+### GitHub Release — опубликован
+
+https://github.com/maxikfedorov/vst_volano/releases/tag/v1.2.1
+
+Прикреплены:
+
+```text
+VOLANO_v1.2.1_Windows_x64_Setup.exe
+VOLANO_v1.2.1_Windows_x64_Portable.zip
+SHA256SUMS.txt
 ```
 
-### GitHub Release
+`dist/` намеренно исключён из git; бинарники живут только в Release.
 
-```bash
-gh release create v1.2.1 \
-  dist/VOLANO_v1.2.1_Windows_x64_Setup.exe \
-  dist/VOLANO_v1.2.1_Windows_x64_Portable.zip \
-  dist/SHA256SUMS.txt \
-  --title "VOLANO v1.2.1" \
-  --notes-file reports/iter_7_report.md
-```
+### Деплой — выполнен
 
-`dist/` намеренно исключён из git; бинарники идут только в Release.
+- Per-user: `C:\Users\maxik\AppData\Local\Programs\Common\VST3\VOLANO.vst3`
+- System: `C:\Program Files\Common Files\VST3\VOLANO.vst3`
+- MD5: `01a668412755356db6f9495cfad61f2e`
+- `moduleinfo.json`: Version `1.2.1`
 
 ### Осталось
 
-1. Закрыть Ableton и выполнить `./src/scripts/deploy_vst3.sh --system`.
+1. Открыть Ableton и нажать `Rescan` / `Scan for Plug-Ins`.
 2. Прослушать `REPEATS 65/95/115 %` на реальном материале.
-3. Опубликовать Release и проверить скачивание артефактов.

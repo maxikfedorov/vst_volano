@@ -50,8 +50,7 @@ tempo-locked Time Warp, a diffuse space processor and a hard musical Ping-Pong.
 
 ### Windows installer
 
-Download `VOLANO_v1.2.1_Windows_x64_Setup.exe` from the GitHub Releases page
-and run it. The installer contains:
+Download **[VOLANO v1.2.1 for Windows x64](https://github.com/maxikfedorov/vst_volano/releases/tag/v1.2.1)** and run the installer. The installer contains:
 
 - **VOLANO VST3 Plugin** → `C:\Program Files\Common Files\VST3\VOLANO.vst3`
 - **VOLANO Standalone App** → `C:\Program Files\FEDOROV\VOLANO\VOLANO.exe`
@@ -72,7 +71,7 @@ Then rescan plug-ins in your DAW. In Ableton Live the plug-in appears as
 
 ### Portable
 
-Download `VOLANO_v1.2.1_Windows_x64_Portable.zip`, extract it, and copy
+Download the portable ZIP from the same release, extract it, and copy
 `VOLANO.vst3` to your VST3 folder. `VOLANO.exe` runs without installation.
 
 ## Build from source
@@ -130,7 +129,8 @@ reports/         Engineering reports and numeric validation plots
 ```
 
 The full parameter registry, DSP signal flow and iteration history are in
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). The repeatable release checklist
+is in [`docs/RELEASE.md`](docs/RELEASE.md).
 
 ## License
 

@@ -212,7 +212,8 @@
 - [x] **Portable:** `dist/VOLANO_v1.2.1_Windows_x64_Portable.zip` (20.0 MB), `INSTALL.txt`, `SHA256SUMS.txt`.
 - [x] **GitHub:** `LICENSE` GPLv3, английский README, `docs/ARCHITECTURE.md`, `docs/images/volano_main.png`, `docs/images/volano_advanced.png`.
 - [x] **Валидация:** `validate_iter_7.py` — **8/8 PASS**, `validate_iter_6.py` — **18/18 PASS**.
-- [ ] **System deploy:** повторить `./src/scripts/deploy_vst3.sh --system` после закрытия Ableton Live (сейчас per-user 1.2.1 уже установлен).
+- [x] **System deploy:** выполнен после закрытия Ableton; `C:\Program Files\Common Files\VST3\VOLANO.vst3`, MD5 `01a66841...`, moduleinfo `1.2.1`.
+- [x] **GitHub Release:** https://github.com/maxikfedorov/vst_volano/releases/tag/v1.2.1 — Setup, Portable ZIP, SHA256Sums.
 
 ---
 
