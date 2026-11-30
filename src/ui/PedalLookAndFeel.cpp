@@ -9,20 +9,20 @@ PedalLookAndFeel::PedalLookAndFeel()
     setColour (juce::ResizableWindow::backgroundColourId, juce::Colour (0xff141619));
     setColour (juce::ComboBox::backgroundColourId, juce::Colour (0xff1e2228));
     setColour (juce::ComboBox::textColourId, juce::Colour (0xffe8e3d6));
-    setColour (juce::ComboBox::outlineColourId, juce::Colour (0xff5b6158));
-    setColour (juce::ComboBox::arrowColourId, juce::Colour (0xffa9e36b));
+    setColour (juce::ComboBox::outlineColourId, juce::Colour (0xff5b6770));
+    setColour (juce::ComboBox::arrowColourId, juce::Colour (0xff89bce6));
     setColour (juce::PopupMenu::backgroundColourId, juce::Colour (0xff1e2228));
     setColour (juce::PopupMenu::textColourId, juce::Colour (0xffe8e3d6));
-    setColour (juce::PopupMenu::highlightedBackgroundColourId, juce::Colour (0xffa9e36b));
+    setColour (juce::PopupMenu::highlightedBackgroundColourId, juce::Colour (0xff89bce6));
     setColour (juce::PopupMenu::highlightedTextColourId, juce::Colour (0xff141619));
     setColour (juce::TextButton::buttonColourId, juce::Colour (0xff252a31));
-    setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xffa9e36b));
+    setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xff89bce6));
     setColour (juce::TextButton::textColourOffId, juce::Colour (0xffe8e3d6));
     setColour (juce::TextButton::textColourOnId, juce::Colour (0xff141619));
     setColour (juce::Label::textColourId, juce::Colour (0xffe8e3d6));
     setColour (juce::TooltipWindow::backgroundColourId, juce::Colours::transparentBlack);
     setColour (juce::TooltipWindow::textColourId, juce::Colour (0xffe8e3d6));
-    setColour (juce::TooltipWindow::outlineColourId, juce::Colour (0xff5b6158));
+    setColour (juce::TooltipWindow::outlineColourId, juce::Colour (0xff5b6770));
 }
 
 juce::Font PedalLookAndFeel::getComboBoxFont (juce::ComboBox&)
@@ -46,7 +46,7 @@ void PedalLookAndFeel::drawTooltip (juce::Graphics& g, const juce::String& text,
     const auto bounds = juce::Rectangle<float> (0.0f, 0.0f, (float) width, (float) height).reduced (0.5f);
     g.setColour (juce::Colour (0xf0181c21));
     g.fillRoundedRectangle (bounds, 8.0f);
-    g.setColour (juce::Colour (0xffa9e36b).withAlpha (0.55f));
+    g.setColour (juce::Colour (0xff89bce6).withAlpha (0.55f));
     g.drawRoundedRectangle (bounds, 8.0f, 1.0f);
 
     juce::StringArray lines;
@@ -55,7 +55,7 @@ void PedalLookAndFeel::drawTooltip (juce::Graphics& g, const juce::String& text,
         return;
 
     auto area = bounds.reduced (14.0f, 10.0f);
-    g.setColour (juce::Colour (0xffa9e36b));
+    g.setColour (juce::Colour (0xff89bce6));
     g.setFont (juce::Font (14.5f, juce::Font::bold));
     g.drawFittedText (lines[0], area.removeFromTop (21.0f).toNearestInt(),
                       juce::Justification::centredLeft, 1);
@@ -67,7 +67,7 @@ void PedalLookAndFeel::drawTooltip (juce::Graphics& g, const juce::String& text,
                            || lines[i].containsIgnoreCase ("Shift+")
                            || lines[i].containsIgnoreCase ("Alt+")
                            || lines[i].containsIgnoreCase ("Click:");
-        g.setColour (modifier ? juce::Colour (0xff8d968a) : juce::Colour (0xffe8e3d6));
+        g.setColour (modifier ? juce::Colour (0xff93a6b4) : juce::Colour (0xffe8e3d6));
         const int lineHeight = modifier ? 18 : 26;
         g.setFont (juce::Font (modifier ? 12.0f : 13.0f));
         g.drawFittedText (lines[i], area.removeFromTop (lineHeight).toNearestInt(),
@@ -125,7 +125,7 @@ void PedalLookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button& bu
 
     g.setColour (base);
     g.fillRoundedRectangle (bounds, 4.0f);
-    g.setColour (juce::Colour (0xff5b6158));
+    g.setColour (juce::Colour (0xff5b6770));
     g.drawRoundedRectangle (bounds, 4.0f, 1.0f);
 }
 

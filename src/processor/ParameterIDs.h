@@ -23,6 +23,7 @@ inline constexpr const char* P_WARP_AMOUNT= "P_WARP_AMOUNT";
 inline constexpr const char* P_WARP_SPEED = "P_WARP_SPEED";
 inline constexpr const char* P_WARP_MODE  = "P_WARP_MODE";
 inline constexpr const char* P_WARP_SYNC_DIV = "P_WARP_SYNC_DIV";
+inline constexpr const char* P_PPONG_MODE = "P_PPONG_MODE";
 
 inline constexpr const char* H_PB_1      = "H_PB_1";
 inline constexpr const char* H_PB_2      = "H_PB_2";

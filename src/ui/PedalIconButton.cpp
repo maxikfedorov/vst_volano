@@ -108,13 +108,13 @@ void PedalIconButton::paintButton (juce::Graphics& g, bool highlighted, bool dow
 
     g.setColour (juce::Colour (0xff171c21).withAlpha (down ? 0.98f : 0.86f));
     g.fillRoundedRectangle (plate, 6.0f);
-    g.setColour (advanced ? juce::Colour (0xffa9e36b).withAlpha (0.85f)
+    g.setColour (advanced ? juce::Colour (0xff89bce6).withAlpha (0.85f)
                           : juce::Colour (0xff3a4249).withAlpha (highlighted ? 0.95f : 0.72f));
     g.drawRoundedRectangle (plate, 6.0f, 1.0f);
 
     if (advanced)
     {
-        g.setColour (juce::Colour (0xff88f050).withAlpha (0.16f));
+        g.setColour (juce::Colour (0xff5fa9e6).withAlpha (0.16f));
         g.fillRoundedRectangle (plate.expanded (2.0f), 8.0f);
     }
 

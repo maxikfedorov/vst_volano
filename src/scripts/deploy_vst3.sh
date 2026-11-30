@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# VolanteClone - deploy the Windows VST3 bundle from WSL2.
+# VOLANO - deploy the Windows VST3 bundle from WSL2.
 #
-# Default (no UAC):  C:\Users\<user>\AppData\Local\Programs\Common\VST3\VolanteClone.vst3
-# --system (UAC):    C:\Program Files\Common Files\VST3\VolanteClone.vst3
+# Default (no UAC):  C:\Users\<user>\AppData\Local\Programs\Common\VST3\VOLANO.vst3
+# --system (UAC):    C:\Program Files\Common Files\VST3\VOLANO.vst3
 #
 # Usage:
-#   ./src/scripts/deploy_vst3.sh [--system] [--source <path/to/VolanteClone.vst3>]
+#   ./src/scripts/deploy_vst3.sh [--system] [--source <path/to/VOLANO.vst3>]
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-SOURCE_DEFAULT="$ROOT/build_win/VolanteClone_artefacts/Release/VST3/VolanteClone.vst3"
+SOURCE_DEFAULT="$ROOT/build_win/VOLANO_artefacts/Release/VST3/VOLANO.vst3"
 SOURCE="$SOURCE_DEFAULT"
 SYSTEM=0
 
@@ -27,7 +27,7 @@ done
 
 if [ ! -d "$SOURCE" ]; then
     echo "VST3 bundle not found: $SOURCE" >&2
-    echo "Build it first: cmake --build build_win --target VolanteClone_VST3 -j 4" >&2
+    echo "Build it first: cmake --build build_win --target VOLANO_VST3 -j 4" >&2
     exit 3
 fi
 
@@ -66,7 +66,7 @@ generate_moduleinfo() {
         win_output="Z:$(printf '%s' "$output" | sed 's#/#\\#g')"
     fi
 
-    if WINEDEBUG=-all wine "$helper" -create -version 1.1.1 \
+    if WINEDEBUG=-all wine "$helper" -create -version 1.2.0 \
             -path "$win_bundle" -output "$win_output" >/dev/null 2>&1 \
        && [ -s "$output" ]; then
         echo "moduleinfo: generated (VST 3.7 manifest)"
@@ -80,9 +80,9 @@ generate_moduleinfo "$SOURCE"
 
 WIN_USER="${WIN_USER:-maxik}"
 USER_VST3="/mnt/c/Users/$WIN_USER/AppData/Local/Programs/Common/VST3"
-USER_DEST="$USER_VST3/VolanteClone.vst3"
+USER_DEST="$USER_VST3/VOLANO.vst3"
 SYSTEM_VST3="/mnt/c/Program Files/Common Files/VST3"
-SYSTEM_DEST="$SYSTEM_VST3/VolanteClone.vst3"
+SYSTEM_DEST="$SYSTEM_VST3/VOLANO.vst3"
 
 echo "Source: $SOURCE"
 
@@ -91,6 +91,8 @@ if [ "$SYSTEM" -eq 0 ]; then
     if [ -e "$USER_DEST" ]; then
         rm -rf -- "$USER_DEST"
     fi
+    # Remove the obsolete v1.x bundle so DAWs cannot list a duplicate plug-in.
+    rm -rf -- "$USER_VST3/VolanteClone.vst3"
     cp -a "$SOURCE" "$USER_DEST"
 
     if [ -d "$USER_DEST" ]; then
@@ -114,8 +116,8 @@ if powershell.exe -NoProfile -Command "if (Get-Process | Where-Object { \$_.Proc
     exit 7
 fi
 
-STAGE_WIN_DIR="/mnt/c/Users/Public/VolanteClone_deploy"
-STAGE="$STAGE_WIN_DIR/VolanteClone.vst3"
+STAGE_WIN_DIR="/mnt/c/Users/Public/VOLANO_deploy"
+STAGE="$STAGE_WIN_DIR/VOLANO.vst3"
 STATUS_FILE="$STAGE_WIN_DIR/deploy_status.txt"
 PS1="$STAGE_WIN_DIR/deploy_system.ps1"
 mkdir -p "$STAGE_WIN_DIR"
@@ -127,15 +129,19 @@ rm -f "$STATUS_FILE"
 
 cat > "$PS1" <<'PS1'
 $ErrorActionPreference = 'Stop'
-$src = 'C:\Users\Public\VolanteClone_deploy\VolanteClone.vst3'
-$dst = 'C:\Program Files\Common Files\VST3\VolanteClone.vst3'
-$status = 'C:\Users\Public\VolanteClone_deploy\deploy_status.txt'
+$src = 'C:\Users\Public\VOLANO_deploy\VOLANO.vst3'
+$dst = 'C:\Program Files\Common Files\VST3\VOLANO.vst3'
+$status = 'C:\Users\Public\VOLANO_deploy\deploy_status.txt'
 try {
+    $old = 'C:\Program Files\Common Files\VST3\VolanteClone.vst3'
+    if (Test-Path -LiteralPath $old) {
+        Remove-Item -LiteralPath $old -Recurse -Force
+    }
     if (Test-Path -LiteralPath $dst) {
         Remove-Item -LiteralPath $dst -Recurse -Force
     }
     Copy-Item -LiteralPath $src -Destination $dst -Recurse -Force
-    $exe = Join-Path $dst 'Contents\x86_64-win\VolanteClone.vst3'
+    $exe = Join-Path $dst 'Contents\x86_64-win\VOLANO.vst3'
     if (-not (Test-Path -LiteralPath $exe)) { throw 'Copied bundle has no x86_64-win binary' }
     (Get-Item -LiteralPath $exe).LastWriteTimeUtc.ToString('o') | Set-Content -LiteralPath $status -Encoding ascii
     'OK' | Add-Content -LiteralPath $status -Encoding ascii
@@ -147,7 +153,7 @@ PS1
 
 echo "Requesting UAC elevation for C:\\Program Files\\Common Files\\VST3 ..."
 echo "Close Ableton first if Windows reports that the plug-in file is in use."
-powershell.exe -NoProfile -Command "Start-Process powershell -Verb RunAs -Wait -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','C:\Users\Public\VolanteClone_deploy\deploy_system.ps1'"
+powershell.exe -NoProfile -Command "Start-Process powershell -Verb RunAs -Wait -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','C:\Users\Public\VOLANO_deploy\deploy_system.ps1'"
 
 if [ ! -f "$STATUS_FILE" ] || ! grep -q 'OK' "$STATUS_FILE"; then
     echo "System deployment failed or UAC was cancelled." >&2
@@ -156,8 +162,8 @@ if [ ! -f "$STATUS_FILE" ] || ! grep -q 'OK' "$STATUS_FILE"; then
     exit 5
 fi
 
-SOURCE_MD5="$(md5sum "$SOURCE/Contents/x86_64-win/VolanteClone.vst3" | awk '{print $1}')"
-DEST_MD5="$(md5sum "$SYSTEM_DEST/Contents/x86_64-win/VolanteClone.vst3" 2>/dev/null | awk '{print $1}')"
+SOURCE_MD5="$(md5sum "$SOURCE/Contents/x86_64-win/VOLANO.vst3" | awk '{print $1}')"
+DEST_MD5="$(md5sum "$SYSTEM_DEST/Contents/x86_64-win/VOLANO.vst3" 2>/dev/null | awk '{print $1}')"
 
 if [ -z "$DEST_MD5" ] || [ "$SOURCE_MD5" != "$DEST_MD5" ]; then
     echo "System deployment verification FAILED." >&2

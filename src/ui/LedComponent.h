@@ -8,7 +8,7 @@ namespace volante
 class LedComponent final : public juce::Component
 {
 public:
-    explicit LedComponent (juce::Colour colour = juce::Colour (0xffb8f06a),
+    explicit LedComponent (juce::Colour colour = juce::Colour (0xff8fc5ee),
                            juce::String controlId = {});
 
     juce::String getControlId() const { return controlId; }

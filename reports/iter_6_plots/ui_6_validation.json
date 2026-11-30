@@ -1,0 +1,262 @@
+{
+  "summary": {
+    "pass": true,
+    "checks": 18,
+    "failures": [],
+    "benchmark_rtf": {
+      "4x": 0.07,
+      "8x": 0.1156
+    },
+    "idle_rtf": 0.0139,
+    "active_rtf": 0.0714,
+    "idle_speedup": 5.14
+  },
+  "checks": [
+    {
+      "check": "rebrand_cmake",
+      "pass": true,
+      "detail": {
+        "product": "VOLANO",
+        "company": "FEDOROV",
+        "code": "Vlno"
+      }
+    },
+    {
+      "check": "rebrand_ui",
+      "pass": true,
+      "detail": {
+        "about_title": "VOLANO v1.2 (by FEDOROV)",
+        "topbar": "FEDOROV / VOLANO",
+        "underline": "measured from rendered word"
+      }
+    },
+    {
+      "check": "preset_folder_rebrand",
+      "pass": true,
+      "detail": "Documents/FEDOROV/VOLANO/Presets, auto-created"
+    },
+    {
+      "check": "deploy_rebrand_and_cleanup",
+      "pass": true,
+      "detail": "deploy VOLANO.vst3 and remove the obsolete per-user VolanteClone bundle"
+    },
+    {
+      "check": "v4_calibration",
+      "pass": true,
+      "detail": {
+        "rings": 11,
+        "greens": 11,
+        "footswitches": 3,
+        "mount_residual_px": 0.9914,
+        "row_column_snap_px": 0.0
+      }
+    },
+    {
+      "check": "v4_layout_space",
+      "pass": true,
+      "detail": {
+        "design": [
+          1536,
+          1024
+        ],
+        "crop": [
+          15,
+          20,
+          1521,
+          1034
+        ],
+        "air_px": 56.0
+      }
+    },
+    {
+      "check": "v4_calibration_proof",
+      "pass": true,
+      "detail": {
+        "proof": "reports/iter_6_plots/v4_calibration_proof.png",
+        "delta": "reports/iter_6_plots/v4_vs_v3_delta.json"
+      }
+    },
+    {
+      "check": "advanced_three_tabs",
+      "pass": true,
+      "detail": {
+        "tabs": [
+          "DRIVE & FAT",
+          "TAPE & WOW",
+          "SPACE & TIME"
+        ]
+      }
+    },
+    {
+      "check": "pingpong_pan_direction",
+      "pass": true,
+      "detail": {
+        "RLRL": [
+          [
+            -64.23,
+            -45.7
+          ],
+          [
+            -45.66,
+            -64.16
+          ],
+          [
+            -64.18,
+            -45.69
+          ],
+          [
+            -45.7,
+            -64.2
+          ]
+        ],
+        "LRLR": [
+          [
+            -45.7,
+            -64.23
+          ],
+          [
+            -64.16,
+            -45.66
+          ],
+          [
+            -45.69,
+            -64.18
+          ],
+          [
+            -64.2,
+            -45.7
+          ]
+        ]
+      }
+    },
+    {
+      "check": "pingpong_clickless",
+      "pass": true,
+      "detail": {
+        "max_sample_step": 0.072544,
+        "threshold": 0.08
+      }
+    },
+    {
+      "check": "pingpong_icon_states",
+      "pass": true,
+      "detail": {
+        "off": {
+          "mean": [
+            54.23,
+            53.76,
+            53.11
+          ],
+          "bright_pixels": 0,
+          "blue_pixels": 0
+        },
+        "white": {
+          "mean": [
+            86.88,
+            86.42,
+            85.94
+          ],
+          "bright_pixels": 70,
+          "blue_pixels": 0
+        },
+        "sky blue": {
+          "mean": [
+            62.18,
+            72.78,
+            81.15
+          ],
+          "bright_pixels": 70,
+          "blue_pixels": 71
+        },
+        "crop_center": [
+          488.78,
+          214.95
+        ]
+      }
+    },
+    {
+      "check": "preset_dirty_indicator",
+      "pass": true,
+      "detail": {
+        "mean_abs_diff": 0.7183333333333334,
+        "changed_pixels": 23
+      }
+    },
+    {
+      "check": "zero_idle_hibernation",
+      "pass": true,
+      "detail": {
+        "idle_rtf": 0.0139,
+        "active_rtf": 0.0714,
+        "idle_speedup": 5.14,
+        "sleep_seconds": 8.005333
+      }
+    },
+    {
+      "check": "instant_wakeup",
+      "pass": true,
+      "detail": {
+        "attack_peak": 0.6,
+        "pre_impulse_peak": 0.0,
+        "impulse_offset_samples": 0
+      }
+    },
+    {
+      "check": "fast_math_accuracy",
+      "pass": true,
+      "detail": {
+        "max_harmonic_db_diff": 0.0241,
+        "hysteresis_rms_db_diff": -84.716,
+        "harmonics_2_to_10": [
+          0.0011,
+          0.0076,
+          0.0038,
+          0.003,
+          0.0157,
+          0.02,
+          0.0007,
+          0.0193,
+          0.0241
+        ]
+      }
+    },
+    {
+      "check": "benchmark_vs_iter3",
+      "pass": true,
+      "detail": {
+        "4x": 0.07,
+        "8x": 0.1156,
+        "iter3": {
+          "4x": 0.104,
+          "8x": 0.191
+        },
+        "improvement_pct": {
+          "4x": 32.7,
+          "8x": 39.5
+        }
+      }
+    },
+    {
+      "check": "multi_sr_block_fuzz_torture",
+      "pass": true,
+      "detail": {
+        "cases": 33,
+        "max_peak": 0.988553,
+        "non_finite": 0,
+        "failures": []
+      }
+    },
+    {
+      "check": "ui_snapshot_suite",
+      "pass": true,
+      "detail": {
+        "screenshots": 9,
+        "advanced_tab_mean_diffs": [
+          9.613,
+          11.679,
+          9.393
+        ]
+      }
+    }
+  ]
+}

@@ -49,9 +49,9 @@ public:
 
 private:
     std::vector<ControlLayout> controls;
-    juce::Rectangle<float> bodyBounds { 58.0f, 268.0f, 1108.0f, 689.0f };
-    float designWidth = 1254.0f;
-    float designHeight = 1254.0f;
+    juce::Rectangle<float> bodyBounds { 71.0f, 76.0f, 1394.0f, 902.0f };
+    float designWidth = 1536.0f;
+    float designHeight = 1024.0f;
 };
 
 } // namespace volante

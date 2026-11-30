@@ -1,0 +1,62 @@
+{
+  "source_image": "assets/pedal_bg_v4.png",
+  "source_size": [
+    1536,
+    1024
+  ],
+  "body_bbox": [
+    71,
+    76,
+    1465,
+    978
+  ],
+  "face_plate_bbox": [
+    111,
+    153,
+    1425,
+    558
+  ],
+  "crop_bbox": [
+    15,
+    20,
+    1521,
+    1034
+  ],
+  "rings_found": 11,
+  "green_lenses_found": 11,
+  "footswitches_found": 3,
+  "knob_top_y": 230.2119,
+  "knob_bottom_y": 442.7944,
+  "paired_columns_x": {
+    "P_REC_LVL": 202.7814,
+    "P_MECH": 420.7953,
+    "P_REPEATS": 1112.2274,
+    "P_ECHO_LVL": 1333.538
+  },
+  "head_columns_x": [
+    598.2113,
+    708.269,
+    819.1174,
+    929.8753
+  ],
+  "head_rows_y": [
+    395.7176,
+    473.6441
+  ],
+  "spacing_dotted_center": {
+    "cx": 1107.6258,
+    "cy": 441.1601,
+    "radius": 85.2986,
+    "inliers": 21,
+    "points": 21
+  },
+  "spacing_shift_dx": -4.6016,
+  "spacing_shift_dy": 0.0,
+  "max_grid_residual_px": 0.9914,
+  "spacing_optical_offset_px": 4.6186,
+  "row_column_snap_px": 0.0,
+  "crop_margin": 56.0,
+  "layout": "assets/layout.json",
+  "proof": "reports/iter_6_plots/v4_calibration_proof.png",
+  "pass": true
+}

@@ -125,7 +125,7 @@ void KnobComponent::paint (juce::Graphics& g)
 
     if (hovered)
     {
-        g.setColour (juce::Colour (0xffa9e36b).withAlpha (0.40f));
+        g.setColour (juce::Colour (0xff89bce6).withAlpha (0.40f));
         g.drawEllipse (bounds.reduced (1.0f), 1.5f);
     }
 }

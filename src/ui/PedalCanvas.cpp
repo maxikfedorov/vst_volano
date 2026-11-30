@@ -11,8 +11,8 @@ namespace volante
 PedalCanvas::PedalCanvas (VolanteAudioProcessor& p, LayoutManager& lm)
     : processor (p), layout (lm)
 {
-    pedalImage = juce::ImageCache::getFromMemory (BinaryData::pedal_bg_v3_png,
-                                                  BinaryData::pedal_bg_v3_pngSize);
+    pedalImage = juce::ImageCache::getFromMemory (BinaryData::pedal_bg_v4_png,
+                                                  BinaryData::pedal_bg_v4_pngSize);
     buildPedalShadow();
     setOpaque (true);
     createControls();
@@ -132,7 +132,7 @@ void PedalCanvas::createControls()
         }
         else if (c.group == "leds")
         {
-            auto colour = juce::Colour (0xff52e038);
+            auto colour = juce::Colour (0xff3f9bdd);
             auto* led = leds.add (new LedComponent (colour, c.id));
             led->setLensRadiusFraction (1.0f / 3.0f);
             addAndMakeVisible (led);
@@ -147,6 +147,9 @@ void PedalCanvas::createControls()
     timeWarpIcon = std::make_unique<TimeWarpComponent> (processor.getApvts());
     timeWarpIcon->setOn (processor.getParameterValue (params::P_WARP_ON) > 0.5f);
     addAndMakeVisible (*timeWarpIcon);
+
+    pingPongIcon = std::make_unique<PingPongComponent> (processor.getApvts());
+    addAndMakeVisible (*pingPongIcon);
 
     updateTapLeds();
 }
@@ -214,6 +217,48 @@ void PedalCanvas::updateControlBounds()
                                      juce::roundToInt (centre.y) - size / 2, size, size);
         }
     }
+
+    if (pingPongIcon != nullptr)
+    {
+        if (auto* c = layout.find (params::P_TIME))
+        {
+            // Directly to the right of the music-note icon, same optical size.
+            const auto centre = transform.toScreen ({ c->x + 96.0f, c->y + 76.0f });
+            const int size = juce::jmax (12, juce::roundToInt (38.0f * transform.scale));
+            pingPongIcon->setBounds (juce::roundToInt (centre.x) - size / 2,
+                                     juce::roundToInt (centre.y) - size / 2, size, size);
+        }
+    }
+}
+
+void PedalCanvas::drawSourceCrop (juce::Graphics& g, const juce::Image& image,
+                                  juce::Rectangle<float> sourceCrop)
+{
+    if (! image.isValid() || sourceCrop.isEmpty())
+        return;
+
+    // The 56 px studio air can extend past the transparent edge of the v4
+    // canvas (body bottom + 56 > 1024). Draw only the real source intersection;
+    // the missing strip is already the studio background.
+    const juce::Rectangle<float> imageBounds (0.0f, 0.0f,
+                                              (float) image.getWidth(),
+                                              (float) image.getHeight());
+    const auto src = sourceCrop.getIntersection (imageBounds);
+    if (src.isEmpty())
+        return;
+
+    const auto scale = transform.scale;
+    const juce::Rectangle<float> dst (
+        transform.offsetX + (src.getX() - sourceCrop.getX()) * scale,
+        transform.offsetY + (src.getY() - sourceCrop.getY()) * scale,
+        src.getWidth() * scale,
+        src.getHeight() * scale);
+
+    g.drawImage (image,
+                 juce::roundToInt (dst.getX()), juce::roundToInt (dst.getY()),
+                 juce::roundToInt (dst.getWidth()), juce::roundToInt (dst.getHeight()),
+                 juce::roundToInt (src.getX()), juce::roundToInt (src.getY()),
+                 juce::roundToInt (src.getWidth()), juce::roundToInt (src.getHeight()));
 }
 
 void PedalCanvas::paint (juce::Graphics& g)
@@ -225,29 +270,18 @@ void PedalCanvas::paint (juce::Graphics& g)
     if (! pedalImage.isValid())
         return;
 
-    const auto dest = juce::Rectangle<float> (
-        transform.offsetX, transform.offsetY,
-        transform.crop.getWidth() * transform.scale,
-        transform.crop.getHeight() * transform.scale);
-
     // True alpha-silhouette shadow: no rectangular plate around the pedal.
     if (pedalShadow.isValid())
     {
-        const auto shadowDest = dest.translated (3.0f, 6.0f);
+        g.saveState();
+        g.addTransform (juce::AffineTransform::translation (3.0f, 6.0f));
         g.setOpacity (0.72f);
-        g.drawImage (pedalShadow,
-                     juce::roundToInt (shadowDest.getX()), juce::roundToInt (shadowDest.getY()),
-                     juce::roundToInt (shadowDest.getWidth()), juce::roundToInt (shadowDest.getHeight()),
-                     juce::roundToInt (transform.crop.getX()), juce::roundToInt (transform.crop.getY()),
-                     juce::roundToInt (transform.crop.getWidth()), juce::roundToInt (transform.crop.getHeight()));
+        drawSourceCrop (g, pedalShadow, transform.crop);
         g.setOpacity (1.0f);
+        g.restoreState();
     }
-    g.drawImage (pedalImage,
-                 (int) std::lround (dest.getX()), (int) std::lround (dest.getY()),
-                 (int) std::lround (dest.getWidth()), (int) std::lround (dest.getHeight()),
-                 (int) std::lround (transform.crop.getX()), (int) std::lround (transform.crop.getY()),
-                 (int) std::lround (transform.crop.getWidth()), (int) std::lround (transform.crop.getHeight()));
 
+    drawSourceCrop (g, pedalImage, transform.crop);
 }
 
 void PedalCanvas::paintOverChildren (juce::Graphics& g)
@@ -312,14 +346,14 @@ void PedalCanvas::paintOverChildren (juce::Graphics& g)
     // Soft halos: no hard rectangle, just a luminous ring around the control.
     for (const auto& circle : circles)
     {
-        g.setColour (juce::Colour (0xff88f050).withAlpha (0.055f * spotlightAlpha));
+        g.setColour (juce::Colour (0xff5fa9e6).withAlpha (0.055f * spotlightAlpha));
         g.fillEllipse (circle.expanded (5.0f));
 
-        g.setColour (juce::Colour (0xff88f050).withAlpha (0.22f * spotlightAlpha));
+        g.setColour (juce::Colour (0xff5fa9e6).withAlpha (0.22f * spotlightAlpha));
         g.drawEllipse (circle, 5.0f);
-        g.setColour (juce::Colour (0xffa9e36b).withAlpha (0.86f * spotlightAlpha));
+        g.setColour (juce::Colour (0xff89bce6).withAlpha (0.86f * spotlightAlpha));
         g.drawEllipse (circle, 1.7f);
-        g.setColour (juce::Colour (0xffd7ffb0).withAlpha (0.55f * spotlightAlpha));
+        g.setColour (juce::Colour (0xffcfe8fb).withAlpha (0.55f * spotlightAlpha));
         g.drawEllipse (circle.reduced (0.8f), 0.8f);
     }
 
@@ -327,11 +361,11 @@ void PedalCanvas::paintOverChildren (juce::Graphics& g)
     {
         // The only rectangular spotlight is the unified 4x2 head-button block
         // on the HEAD MATRIX tab.
-        g.setColour (juce::Colour (0xff88f050).withAlpha (0.055f * spotlightAlpha));
+        g.setColour (juce::Colour (0xff5fa9e6).withAlpha (0.055f * spotlightAlpha));
         g.fillRoundedRectangle (headBlock.expanded (5.0f), 12.0f);
-        g.setColour (juce::Colour (0xff88f050).withAlpha (0.22f * spotlightAlpha));
+        g.setColour (juce::Colour (0xff5fa9e6).withAlpha (0.22f * spotlightAlpha));
         g.drawRoundedRectangle (headBlock, 10.0f, 5.0f);
-        g.setColour (juce::Colour (0xffa9e36b).withAlpha (0.86f * spotlightAlpha));
+        g.setColour (juce::Colour (0xff89bce6).withAlpha (0.86f * spotlightAlpha));
         g.drawRoundedRectangle (headBlock, 10.0f, 1.7f);
     }
 }
@@ -434,6 +468,11 @@ void PedalCanvas::setHelpMode (bool shouldHelp)
     if (timeWarpIcon != nullptr)
         timeWarpIcon->setTooltip (helpMode
             ? "TIME WARP - Whammy Modulator\nBright: the tape time is slowly compressed and stretched. Dim: bypassed. Click to toggle."
+            : juce::String());
+
+    if (pingPongIcon != nullptr)
+        pingPongIcon->setTooltip (helpMode
+            ? "PING-PONG - Stereo Head Pattern\nClick to cycle Off -> R-L-R-L (white) -> L-R-L-R (sky blue). Head pans are crossfaded over 20 ms, so switching while playing is clickless."
             : juce::String());
 }
 

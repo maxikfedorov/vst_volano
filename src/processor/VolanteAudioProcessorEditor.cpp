@@ -49,8 +49,8 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
     brandLabel.setInterceptsMouseClicks (false, false);
     mainContent.addAndMakeVisible (brandLabel);
 
-    brandSubLabel.setText ("V O L A N T E", juce::dontSendNotification);
-    brandSubLabel.setColour (juce::Label::textColourId, juce::Colour (0xffa9e36b));
+    brandSubLabel.setText ("V O L A N O", juce::dontSendNotification);
+    brandSubLabel.setColour (juce::Label::textColourId, juce::Colour (0xff89bce6));
     brandSubLabel.setJustificationType (juce::Justification::centredLeft);
     brandSubLabel.setInterceptsMouseClicks (false, false);
     mainContent.addAndMakeVisible (brandSubLabel);
@@ -71,7 +71,7 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
     {
         button.setMouseCursor (juce::MouseCursor::PointingHandCursor);
         button.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff242a31));
-        button.setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xffa9e36b));
+        button.setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xff89bce6));
         button.setColour (juce::TextButton::textColourOffId, juce::Colour (0xffd8d2c2));
         button.setColour (juce::TextButton::textColourOnId, juce::Colour (0xff141619));
         mainContent.addAndMakeVisible (button);
@@ -278,6 +278,8 @@ VolanteAudioProcessorEditor::VolanteAudioProcessorEditor (VolanteAudioProcessor&
 
     rebuildPresetList();
     presetBox.setSelectedId (1, juce::dontSendNotification);
+    snapshotPresetReference();
+    refreshPresetLabel();
 
     stateA = processor.getApvts().copyState();
     stateB = stateA;
@@ -317,6 +319,24 @@ void VolanteAudioProcessorEditor::paint (juce::Graphics& g)
 
 void VolanteAudioProcessorEditor::paintOverChildren (juce::Graphics& g)
 {
+    if (presetDirty)
+    {
+        // Overlay instead of a non-editable ComboBox text change: the asterisk
+        // is always visible on top of the preset field, at every window scale.
+        const double scale = juce::jmin ((double) getWidth() / (double) designWidth,
+                                         (double) getHeight() / (double) designHeight);
+        const float offsetX = (float) ((getWidth() - designWidth * scale) * 0.5);
+        const float offsetY = (float) ((getHeight() - designHeight * scale) * 0.5);
+        g.setColour (juce::Colour (0xfff1e8cc));
+        g.setFont (juce::Font (juce::jmax (9.0f, 15.0f * (float) scale), juce::Font::bold));
+        g.drawText ("*",
+                    juce::Rectangle<float> (offsetX + 493.0f * (float) scale,
+                                            offsetY + 10.0f * (float) scale,
+                                            16.0f * (float) scale,
+                                            28.0f * (float) scale),
+                    juce::Justification::centredRight, false);
+    }
+
     if (snapshotHelpDemo)
         drawSnapshotDemo (g);
 }
@@ -337,10 +357,14 @@ void VolanteAudioProcessorEditor::drawTopBar (juce::Graphics& g)
 
     g.setColour (juce::Colour (0xff2b3137));
     g.drawHorizontalLine (juce::roundToInt (topH - 1.0f), 0.0f, (float) getWidth());
-    g.setColour (juce::Colour (0xffa9e36b).withAlpha (0.75f));
-    // The underscore is measured from the rendered VOLANTE word: 17..88 px.
-    g.fillRect (offsetX + 17.0f * (float) scale, topH - 3.0f * (float) scale,
-                71.0f * (float) scale, 2.0f * (float) scale);
+    g.setColour (juce::Colour (0xff89bce6).withAlpha (0.75f));
+    // The underscore is measured from the actual rendered VOLANO word, so a
+    // font/metrics change can never leave it too short or too long.
+    const auto brandText = brandSubLabel.getText();
+    const auto brandWidth = brandSubLabel.getFont().getStringWidthFloat (brandText);
+    g.fillRect (offsetX + (float) (brandSubLabel.getX() + 5) * (float) scale,
+                topH - 3.0f * (float) scale,
+                brandWidth * (float) scale, 2.0f * (float) scale);
 }
 
 void VolanteAudioProcessorEditor::drawSnapshotDemo (juce::Graphics& g)
@@ -354,14 +378,14 @@ void VolanteAudioProcessorEditor::drawSnapshotDemo (juce::Graphics& g)
                                  490.0f * s, 178.0f * s);
     g.setColour (juce::Colour (0xf0181c21));
     g.fillRoundedRectangle (card, 8.0f * s);
-    g.setColour (juce::Colour (0xffa9e36b).withAlpha (0.62f));
+    g.setColour (juce::Colour (0xff89bce6).withAlpha (0.62f));
     g.drawRoundedRectangle (card, 8.0f * s, 1.2f * s);
 
     auto inner = card.reduced (14.0f * s, 10.0f * s);
     auto titleRect = inner.removeFromTop (24.0f * s);
     auto modifierRect = inner.removeFromBottom (22.0f * s);
 
-    g.setColour (juce::Colour (0xffa9e36b));
+    g.setColour (juce::Colour (0xff89bce6));
     g.setFont (juce::Font (juce::jmax (11.0f, 14.5f * s), juce::Font::bold));
     g.drawText ("REC LEVEL  -  Magnetic Drive", titleRect,
                 juce::Justification::topLeft, false);
@@ -372,7 +396,7 @@ void VolanteAudioProcessorEditor::drawSnapshotDemo (juce::Graphics& g)
                       "the low-mid body denser. The feedback loop stays bounded by "
                       "the internal EnergyGuard and never explodes.",
                       inner.toNearestInt(), juce::Justification::topLeft, 6);
-    g.setColour (juce::Colour (0xffa7b0a4));
+    g.setColour (juce::Colour (0xffa4b5c4));
     g.setFont (juce::Font (juce::jmax (9.0f, 12.0f * s), juce::Font::bold));
     g.drawText ("Shift+Click: reset  |  Alt+Drag: fine tune  |  Double-click: default",
                 modifierRect, juce::Justification::centredLeft, false);
@@ -390,7 +414,7 @@ void VolanteAudioProcessorEditor::drawSnapshotDemo (juce::Graphics& g)
     auto row = menu.reduced (10.0f * s, 7.0f * s);
     const float rowH = 22.0f * s;
     g.setFont (juce::Font (juce::jmax (8.0f, 10.0f * s)));
-    g.setColour (juce::Colour (0xff8d968a));
+    g.setColour (juce::Colour (0xff93a6b4));
     g.drawText ("SETTINGS", row.removeFromTop (18.0f * s), juce::Justification::centredLeft, false);
     for (auto text : { "Oversampling      >", "Window Scale      >", "Kill Dry",
                        "Help Mode (Tooltips)" })
@@ -429,9 +453,10 @@ void VolanteAudioProcessorEditor::resized()
     copyButton.setBounds (272, 10, 26, 28);
     bButton.setBounds (302, 10, 22, 28);
 
-    presetPrevButton.setBounds (343, 10, 20, 28);
+    // 4 px of visual air between each arrow and the preset name field.
+    presetPrevButton.setBounds (339, 10, 20, 28);
     presetBox.setBounds (363, 10, 150, 28);
-    presetNextButton.setBounds (513, 10, 20, 28);
+    presetNextButton.setBounds (517, 10, 20, 28);
     saveButton.setBounds (541, 10, 28, 28);
     advancedIcon.setBounds (583, 8, 40, 32);
 
@@ -591,6 +616,28 @@ void VolanteAudioProcessorEditor::setAdvancedForTest (int tab, bool open)
     resized();
 }
 
+void VolanteAudioProcessorEditor::setPingPongForTest (int mode)
+{
+    setParameterValue (params::P_PPONG_MODE, (float) juce::jlimit (0, 2, mode));
+    if (canvas != nullptr)
+        canvas->repaint();
+}
+
+int VolanteAudioProcessorEditor::getPingPongModeForTest() const
+{
+    return juce::jlimit (0, 2, juce::roundToInt (processor.getParameterValue (params::P_PPONG_MODE)));
+}
+
+void VolanteAudioProcessorEditor::setParameterForTest (const char* id, float value)
+{
+    setParameterValue (id, value);
+}
+
+void VolanteAudioProcessorEditor::refreshPresetDirtyForTest()
+{
+    updatePresetDirty();
+}
+
 void VolanteAudioProcessorEditor::setSwitchStatesForTest (int typeValue, int speedValue)
 {
     setParameterValue (params::P_TYPE, (float) typeValue);
@@ -722,7 +769,7 @@ void VolanteAudioProcessorEditor::setHelpMode (bool shouldHelp)
                            : "Copy B to A\nCopies the active B slot into A.");
     tip (advancedIcon, "ADVANCED MODE\nOpens the four-tab deep editing drawer. The icon morphs from the pedal to the circuit view.");
     tip (settingsButton, "SETTINGS\nOversampling, Window Scale, Kill Dry and Help Mode.");
-    tip (brandLogoButton, "ABOUT / CREDITS\nClick the FEDOROV logo for the v1.1 Golden Master credits card.");
+    tip (brandLogoButton, "ABOUT / CREDITS\nClick the FEDOROV logo for the VOLANO v1.2 credits card.");
     if (mixKnob != nullptr)
         tip (*mixKnob, "MIX - Dry/Wet Balance\n0% is pure dry pedal, 100% is pure wet echo.\n"
                        "Shift+Click: snap to 50% | Alt+Drag: fine adjust | Double-click: reset.");
@@ -780,9 +827,9 @@ void VolanteAudioProcessorEditor::updateABButtons()
     aButton.setToggleState (slotA, juce::dontSendNotification);
     bButton.setToggleState (! slotA, juce::dontSendNotification);
     aButton.setColour (juce::TextButton::buttonColourId,
-                       slotA ? juce::Colour (0xffa9e36b) : juce::Colour (0xff242a31));
+                       slotA ? juce::Colour (0xff89bce6) : juce::Colour (0xff242a31));
     bButton.setColour (juce::TextButton::buttonColourId,
-                       slotA ? juce::Colour (0xff242a31) : juce::Colour (0xffa9e36b));
+                       slotA ? juce::Colour (0xff242a31) : juce::Colour (0xff89bce6));
     aButton.setColour (juce::TextButton::textColourOffId,
                        slotA ? juce::Colour (0xff141619) : juce::Colour (0xffd8d2c2));
     bButton.setColour (juce::TextButton::textColourOffId,
@@ -828,6 +875,9 @@ void VolanteAudioProcessorEditor::loadBuiltInPreset (int index)
     currentPresetIndex = index;
     currentPresetFile = juce::File();
     presetBox.setSelectedId (index + 1, juce::dontSendNotification);
+    snapshotPresetReference();
+    presetDirty = false;
+    refreshPresetLabel();
     setStatus ("Preset: " + builtIns[(size_t) index].name);
 }
 
@@ -844,6 +894,9 @@ void VolanteAudioProcessorEditor::loadPresetFile (const juce::File& file)
     processor.getApvts().replaceState (juce::ValueTree::fromXml (*xml));
     currentPresetFile = file;
     currentPresetIndex = -1;
+    snapshotPresetReference();
+    presetDirty = false;
+    refreshPresetLabel();
     setStatus ("Preset: " + file.getFileNameWithoutExtension());
 }
 
@@ -858,7 +911,7 @@ void VolanteAudioProcessorEditor::savePreset (bool saveAs)
     auto folder = getPresetFolder();
     folder.createDirectory();
     auto suggested = folder.getChildFile ((presetBox.getText().isEmpty() ? "My Preset" : presetBox.getText()) + ".xml");
-    juce::FileChooser chooser ("Save Volante preset", suggested, "*.xml");
+    juce::FileChooser chooser ("Save VOLANO preset", suggested, "*.xml");
     if (chooser.browseForFileToSave (true))
         savePresetFile (chooser.getResult().withFileExtension ("xml"));
 }
@@ -874,10 +927,14 @@ void VolanteAudioProcessorEditor::savePresetFile (const juce::File& file)
     }
 
     currentPresetFile = file;
+    currentPresetIndex = -1;
     rebuildPresetList();
     for (int i = 0; i < (int) userPresetFiles.size(); ++i)
         if (userPresetFiles[(size_t) i] == file)
             presetBox.setSelectedId (100 + i, juce::dontSendNotification);
+    snapshotPresetReference();
+    presetDirty = false;
+    refreshPresetLabel();
     setStatus ("Saved preset: " + file.getFileNameWithoutExtension());
 }
 
@@ -911,8 +968,62 @@ void VolanteAudioProcessorEditor::rebuildPresetList()
 
 juce::File VolanteAudioProcessorEditor::getPresetFolder() const
 {
-    return juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)
-        .getChildFile ("VolanteClone").getChildFile ("Presets");
+    auto folder = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)
+        .getChildFile ("FEDOROV").getChildFile ("VOLANO").getChildFile ("Presets");
+    folder.createDirectory();
+    return folder;
+}
+
+juce::String VolanteAudioProcessorEditor::presetBaseName() const
+{
+    if (currentPresetIndex >= 0 && currentPresetIndex < (int) builtIns.size())
+        return builtIns[(size_t) currentPresetIndex].name;
+    if (currentPresetFile.existsAsFile())
+        return currentPresetFile.getFileNameWithoutExtension();
+    return presetBox.getText().trimCharactersAtEnd (" *");
+}
+
+void VolanteAudioProcessorEditor::snapshotPresetReference()
+{
+    presetReference.clear();
+    for (auto* p : processor.getParameters())
+        if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (p))
+            presetReference.push_back (ranged->getValue());
+}
+
+void VolanteAudioProcessorEditor::updatePresetDirty()
+{
+    if (presetReference.empty())
+        return;
+
+    bool dirty = false;
+    size_t index = 0;
+    for (auto* p : processor.getParameters())
+    {
+        if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (p))
+        {
+            if (index < presetReference.size()
+                && std::abs (ranged->getValue() - presetReference[index]) > 1.0e-7f)
+            {
+                dirty = true;
+                break;
+            }
+            ++index;
+        }
+    }
+
+    if (dirty != presetDirty)
+    {
+        presetDirty = dirty;
+        refreshPresetLabel();
+    }
+}
+
+void VolanteAudioProcessorEditor::refreshPresetLabel()
+{
+    // A non-editable ComboBox ignores setText(), so the asterisk is a dedicated
+    // label painted inside the right edge of the preset field.
+    repaint();
 }
 
 void VolanteAudioProcessorEditor::switchAB (bool toA)
@@ -1036,6 +1147,7 @@ void VolanteAudioProcessorEditor::timerCallback()
     updateTapLed();
     updateSyncUi();
     updateUndoRedoButtons();
+    updatePresetDirty();
 
     if (levelMeter != nullptr)
         levelMeter->setLevels (processor.getInputMeterDb(), processor.getOutputMeterDb());

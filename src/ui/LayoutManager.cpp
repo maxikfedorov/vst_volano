@@ -14,7 +14,8 @@ juce::String LayoutManager::getEmbeddedJson()
 juce::File LayoutManager::getDefaultSaveFile()
 {
     return juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)
-        .getChildFile ("VolanteClone")
+        .getChildFile ("FEDOROV")
+        .getChildFile ("VOLANO")
         .getChildFile ("layout.json");
 }
 
@@ -173,8 +174,10 @@ const ControlLayout* LayoutManager::find (juce::StringRef id) const
 
 juce::Rectangle<float> LayoutManager::getSourceCrop (float margin) const noexcept
 {
-    auto crop = bodyBounds.expanded (margin);
-    return crop.getIntersection ({ 0.0f, 0.0f, designWidth, designHeight });
+    // Deliberately not clamped: PedalCanvas draws the real image intersection,
+    // which preserves the exact 56 px studio air even when the transparent
+    // source edge is closer than the margin.
+    return bodyBounds.expanded (margin);
 }
 
 } // namespace volante

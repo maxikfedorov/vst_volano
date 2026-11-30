@@ -1,0 +1,31 @@
+{
+  "source": "assets/ppong.png",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "alpha_crop_bbox": [
+    100,
+    236,
+    1154,
+    1012
+  ],
+  "cropped_size": [
+    1054,
+    776
+  ],
+  "output": "assets/ppong_icon.png",
+  "output_size": [
+    256,
+    256
+  ],
+  "visible_bbox": [
+    21,
+    49,
+    235,
+    207
+  ],
+  "visible_coverage": 0.18219,
+  "fully_opaque_pixels": 916,
+  "pass": true
+}

@@ -27,6 +27,7 @@ struct ParameterSnapshot
     float warpSpeed = 0.28f;
     int warpMode = 0;          // 0 Smooth LFO, 1 Snap Back, 2 Random Snap
     int warpSyncDivision = 5;  // note division when tempo sync is active
+    int ppongMode = 0;         // 0 Off, 1 R-L-R-L, 2 L-R-L-R
     double hostPpq = 0.0;
     bool hostPpqValid = false;
 

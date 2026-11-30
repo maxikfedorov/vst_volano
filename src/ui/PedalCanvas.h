@@ -12,6 +12,7 @@
 #include "ui/LedComponent.h"
 #include "ui/MusicNoteComponent.h"
 #include "ui/TimeWarpComponent.h"
+#include "ui/PingPongComponent.h"
 
 namespace volante
 {
@@ -92,11 +93,13 @@ private:
     juce::OwnedArray<LedComponent> leds;
     std::unique_ptr<MusicNoteComponent> noteIcon;
     std::unique_ptr<TimeWarpComponent> timeWarpIcon;
+    std::unique_ptr<PingPongComponent> pingPongIcon;
 
     void createControls();
     void buildPedalShadow();
     void updateControlBounds();
     void rebuildTransform();
+    void drawSourceCrop (juce::Graphics&, const juce::Image&, juce::Rectangle<float> sourceCrop);
     void timerCallback() override;
 
     juce::StringArray spotlightIds;

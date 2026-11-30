@@ -73,7 +73,7 @@ void ModernKnobComponent::paint (juce::Graphics& g)
     auto labelArea = bounds.removeFromTop (labelH);
     auto valueArea = bounds.removeFromBottom (valueH);
 
-    g.setColour (hovered ? juce::Colour (0xffd7e6cc) : juce::Colour (0xffaeb7b0));
+    g.setColour (hovered ? juce::Colour (0xffd3e7f8) : juce::Colour (0xffaeb7b0));
     g.setFont (juce::Font (compact ? 9.0f : 10.5f, juce::Font::bold));
     g.drawText (displayName.toUpperCase(), labelArea.toNearestInt(),
                 juce::Justification::centred, false);
@@ -114,10 +114,10 @@ void ModernKnobComponent::paint (juce::Graphics& g)
         juce::Path active;
         active.addCentredArc (centre.x, centre.y, arcRadius, arcRadius, 0.0f,
                               startAngle, activeEnd, true);
-        g.setColour (juce::Colour (0xff88f050).withAlpha (0.26f));
+        g.setColour (juce::Colour (0xff5fa9e6).withAlpha (0.26f));
         g.strokePath (active, juce::PathStrokeType (5.2f,
                       juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-        g.setColour (juce::Colour (0xffa9e36b));
+        g.setColour (juce::Colour (0xff89bce6));
         g.strokePath (active, juce::PathStrokeType (2.1f,
                       juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
     }
@@ -130,7 +130,7 @@ void ModernKnobComponent::paint (juce::Graphics& g)
                                        -std::cos (angle) * pointerLength);
     g.setColour (juce::Colours::black.withAlpha (0.60f));
     g.drawLine ({ p0.translated (0.7f, 1.0f), p1.translated (0.7f, 1.0f) }, 2.3f);
-    g.setColour (juce::Colour (0xfff4f7ef));
+    g.setColour (juce::Colour (0xfff4f8fc));
     g.drawLine ({ p0, p1 }, 1.7f);
 
     const auto valueText = textFromValueFunction

@@ -1,0 +1,411 @@
+{
+  "schema_version": "1.0",
+  "generated_by": "src/scripts/calibrate_v3_layout.py",
+  "iteration": "2E",
+  "design_width": 1254,
+  "design_height": 1254,
+  "source_image": "assets/pedal_bg_v3.png",
+  "coordinate_system": "pixels, origin top-left, x right, y down",
+  "pedal_body_bbox": [
+    59,
+    234,
+    1195,
+    985
+  ],
+  "pedal_crop_bbox": [
+    3,
+    178,
+    1251,
+    1041
+  ],
+  "crop_margin": 56.0,
+  "knobs": [
+    {
+      "id": "P_REC_LVL",
+      "x": 161.6027,
+      "y": 362.5885,
+      "radius": 60.0,
+      "mount_radius": 22.25,
+      "source_ring_center": [
+        166.884,
+        362.3603
+      ],
+      "label": "REC LEVEL",
+      "normalized": [
+        0.12887,
+        0.28915
+      ]
+    },
+    {
+      "id": "P_MECH",
+      "x": 339.2421,
+      "y": 362.5885,
+      "radius": 60.0,
+      "mount_radius": 22.25,
+      "source_ring_center": [
+        343.9846,
+        362.5885
+      ],
+      "label": "MECHANICS",
+      "normalized": [
+        0.27053,
+        0.28915
+      ]
+    },
+    {
+      "id": "P_TIME",
+      "x": 624.4677,
+      "y": 362.5885,
+      "radius": 60.0,
+      "mount_radius": 22.0,
+      "source_ring_center": [
+        624.4677,
+        363.3511
+      ],
+      "label": "TIME",
+      "normalized": [
+        0.49798,
+        0.28915
+      ]
+    },
+    {
+      "id": "P_REPEATS",
+      "x": 903.7877,
+      "y": 362.5885,
+      "radius": 60.0,
+      "mount_radius": 22.0,
+      "source_ring_center": [
+        908.2525,
+        363.0581
+      ],
+      "label": "REPEATS",
+      "normalized": [
+        0.72072,
+        0.28915
+      ]
+    },
+    {
+      "id": "P_ECHO_LVL",
+      "x": 1081.427,
+      "y": 362.5885,
+      "radius": 60.0,
+      "mount_radius": 22.5,
+      "source_ring_center": [
+        1087.615,
+        362.1402
+      ],
+      "label": "ECHO LEVEL",
+      "normalized": [
+        0.86238,
+        0.28915
+      ]
+    },
+    {
+      "id": "P_LOW_CUT",
+      "x": 161.6027,
+      "y": 538.142,
+      "radius": 60.0,
+      "mount_radius": 22.25,
+      "source_ring_center": [
+        165.055,
+        537.8275
+      ],
+      "label": "LOW CUT",
+      "normalized": [
+        0.12887,
+        0.42914
+      ]
+    },
+    {
+      "id": "P_WEAR",
+      "x": 339.2421,
+      "y": 538.142,
+      "radius": 60.0,
+      "mount_radius": 22.25,
+      "source_ring_center": [
+        343.2331,
+        538.1521
+      ],
+      "label": "WEAR",
+      "normalized": [
+        0.27053,
+        0.42914
+      ]
+    },
+    {
+      "id": "P_SPACING",
+      "x": 903.7877,
+      "y": 538.142,
+      "radius": 60.0,
+      "mount_radius": 22.25,
+      "source_ring_center": [
+        908.0564,
+        538.3718
+      ],
+      "label": "SPACING",
+      "normalized": [
+        0.72072,
+        0.42914
+      ]
+    },
+    {
+      "id": "P_SPRING",
+      "x": 1081.427,
+      "y": 538.142,
+      "radius": 60.0,
+      "mount_radius": 22.5,
+      "source_ring_center": [
+        1088.4714,
+        538.1318
+      ],
+      "label": "SPRING",
+      "normalized": [
+        0.86238,
+        0.42914
+      ]
+    }
+  ],
+  "toggles": [
+    {
+      "id": "P_TYPE",
+      "label": "TYPE",
+      "x": 509.8343,
+      "y": 364.2413,
+      "radius": 34.56,
+      "mount_radius": 22.5,
+      "normalized": [
+        0.40657,
+        0.29046
+      ]
+    },
+    {
+      "id": "P_SPEED",
+      "label": "SPEED",
+      "x": 732.4385,
+      "y": 364.3818,
+      "radius": 34.56,
+      "mount_radius": 22.5,
+      "normalized": [
+        0.58408,
+        0.29058
+      ]
+    }
+  ],
+  "head_buttons": [
+    {
+      "id": "H_PB_1",
+      "label": "HEAD 1 PLAY",
+      "x": 488.0953,
+      "y": 499.2661,
+      "radius": 15.3683,
+      "lens_radius": 15.3683,
+      "normalized": [
+        0.38923,
+        0.39814
+      ]
+    },
+    {
+      "id": "H_PB_2",
+      "label": "HEAD 2 PLAY",
+      "x": 578.2016,
+      "y": 499.2661,
+      "radius": 15.2957,
+      "lens_radius": 15.2957,
+      "normalized": [
+        0.46109,
+        0.39814
+      ]
+    },
+    {
+      "id": "H_PB_3",
+      "label": "HEAD 3 PLAY",
+      "x": 668.31,
+      "y": 499.2661,
+      "radius": 15.2331,
+      "lens_radius": 15.2331,
+      "normalized": [
+        0.53294,
+        0.39814
+      ]
+    },
+    {
+      "id": "H_PB_4",
+      "label": "HEAD 4 PLAY",
+      "x": 758.5163,
+      "y": 499.2661,
+      "radius": 15.4304,
+      "lens_radius": 15.4304,
+      "normalized": [
+        0.60488,
+        0.39814
+      ]
+    },
+    {
+      "id": "H_FB_1",
+      "label": "HEAD 1 FEEDBACK",
+      "x": 488.0953,
+      "y": 562.8779,
+      "radius": 15.3061,
+      "lens_radius": 15.3061,
+      "normalized": [
+        0.38923,
+        0.44887
+      ]
+    },
+    {
+      "id": "H_FB_2",
+      "label": "HEAD 2 FEEDBACK",
+      "x": 578.2016,
+      "y": 562.8779,
+      "radius": 14.8843,
+      "lens_radius": 14.8843,
+      "normalized": [
+        0.46109,
+        0.44887
+      ]
+    },
+    {
+      "id": "H_FB_3",
+      "label": "HEAD 3 FEEDBACK",
+      "x": 668.31,
+      "y": 562.8779,
+      "radius": 15.0545,
+      "lens_radius": 15.0545,
+      "normalized": [
+        0.53294,
+        0.44887
+      ]
+    },
+    {
+      "id": "H_FB_4",
+      "label": "HEAD 4 FEEDBACK",
+      "x": 758.5163,
+      "y": 562.8779,
+      "radius": 15.389,
+      "lens_radius": 15.389,
+      "normalized": [
+        0.60488,
+        0.44887
+      ]
+    }
+  ],
+  "footswitches": [
+    {
+      "id": "FS_ON",
+      "label": "ON",
+      "x": 186.5,
+      "y": 836.0,
+      "radius": 52.0,
+      "metal_radius": 53.0,
+      "normalized": [
+        0.14872,
+        0.66667
+      ]
+    },
+    {
+      "id": "FS_FAV",
+      "label": "FAVORITE",
+      "x": 622.0,
+      "y": 836.5,
+      "radius": 52.0,
+      "metal_radius": 52.0,
+      "normalized": [
+        0.49601,
+        0.66707
+      ]
+    },
+    {
+      "id": "FS_TAP",
+      "label": "TAP",
+      "x": 1065.5,
+      "y": 836.5,
+      "radius": 52.0,
+      "metal_radius": 52.0,
+      "normalized": [
+        0.84968,
+        0.66707
+      ]
+    }
+  ],
+  "leds": [
+    {
+      "id": "FS_ON_LED",
+      "x": 185.6283,
+      "y": 735.5445,
+      "radius": 11.027,
+      "lens_radius": 11.027,
+      "normalized": [
+        0.14803,
+        0.58656
+      ]
+    },
+    {
+      "id": "FS_FAV_LED",
+      "x": 623.4841,
+      "y": 735.4259,
+      "radius": 10.9691,
+      "lens_radius": 10.9691,
+      "normalized": [
+        0.4972,
+        0.58646
+      ]
+    },
+    {
+      "id": "FS_TAP_LED",
+      "x": 1063.1667,
+      "y": 735.3413,
+      "radius": 10.9691,
+      "lens_radius": 10.9691,
+      "normalized": [
+        0.84782,
+        0.5864
+      ]
+    }
+  ],
+  "grid": {
+    "knob_top_y": 362.5885,
+    "knob_bottom_y": 538.142,
+    "paired_columns_x": {
+      "P_REC_LVL": 161.6027,
+      "P_MECH": 339.2421,
+      "P_REPEATS": 903.7877,
+      "P_ECHO_LVL": 1081.427
+    },
+    "head_columns_x": [
+      488.0953,
+      578.2016,
+      668.31,
+      758.5163
+    ],
+    "head_rows_y": [
+      499.2661,
+      562.8779
+    ],
+    "toggle_y": [
+      364.2413,
+      364.3818
+    ]
+  },
+  "toggle_sprite": {
+    "canvas": [
+      768,
+      768
+    ],
+    "base_fraction_of_square": 0.65104167,
+    "base_center_output": [
+      384.0,
+      384.0
+    ],
+    "control_radius": 34.56
+  },
+  "notes": [
+    "Iteration 2E: CV calibration directly on pedal_bg_v3.png.",
+    "Iteration 3: main knob radius 58 px, P_SPACING 58 px; 8.6..11.9 px clearance to printed white rings and dotted SPACING circle.",
+    "Iteration 5: SPACING nudged to the fitted dotted-circle centre; left four knobs share the same X delta; 56 px source air around the body.",
+    "Iteration 5b: right quartet is exactly congruent to the left quartet; REPEATS/SPACING share one vertical, ECHO/SPRING the other; knobs R=60.",
+    "All coordinates are native 1254 px source coordinates; PedalCanvas uses the exact pedal_body_bbox crop.",
+    "9 knob centres are snapped to strict top/bottom rows and paired columns.",
+    "Head lenses use a strict 4x2 grid; LED centres come from the green HSV mask.",
+    "Switch sprites share base centre (384,384) and base fraction 500/768."
+  ]
+}

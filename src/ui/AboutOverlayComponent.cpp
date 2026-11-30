@@ -78,7 +78,7 @@ void AboutOverlayComponent::paint (juce::Graphics& g)
     g.setGradientFill (body);
     g.fillRoundedRectangle (card, 14.0f);
 
-    g.setColour (juce::Colour (0xffa9e36b).withAlpha (0.72f));
+    g.setColour (juce::Colour (0xff89bce6).withAlpha (0.72f));
     g.drawRoundedRectangle (card.reduced (0.5f), 14.0f, 1.4f);
     g.setColour (juce::Colour (0xff3a4048));
     g.drawHorizontalLine (juce::roundToInt (card.getY() + 78.0f),
@@ -89,11 +89,11 @@ void AboutOverlayComponent::paint (juce::Graphics& g)
     auto title = area.removeFromTop (28.0f);
     g.setColour (juce::Colour (0xfff1e8cc));
     g.setFont (juce::Font (21.0f, juce::Font::bold));
-    g.drawText (juce::String::fromUTF8 ("FEDOROV AUDIO LABS  \xe2\x80\x94  VOLANTE v1.1.1 (Golden Master)"),
+    g.drawText ("VOLANO v1.2 (by FEDOROV)",
                 title, juce::Justification::centredLeft, false);
 
     auto subtitle = area.removeFromTop (23.0f);
-    g.setColour (juce::Colour (0xffa9e36b));
+    g.setColour (juce::Colour (0xff89bce6));
     g.setFont (juce::Font (13.5f, juce::Font::bold));
     g.drawText ("Progressive Multi-Head Magnetic Echo & Zero-Fizz Saturation Engine",
                 subtitle, juce::Justification::centredLeft, false);
@@ -106,7 +106,7 @@ void AboutOverlayComponent::paint (juce::Graphics& g)
         { "\"Built with pure C++20, systemic perfectionism, and zero tolerance for chaos, "
           "digital fizz, or +143 dB feedback explosions.\"", 48.0f },
         { "\"Features: Jiles-Atherton Magnetic Hysteresis, 4-Pole Moog Ladder, Thall Tight "
-          "Low-Dist, Golden Ratio Head Matrix & Whammy Time Warp.\"", 48.0f },
+          "Low-Dist, Golden Ratio Head Matrix & Tempo-Synced Time Warp.\"", 48.0f },
         { "\"No proprietary binary was harmed during Clean-Room DSP engineering. Powered by "
           "Gongfu Tea (Shu Pu'er & GABA Oolong) and progressive metal riffs.\"", 58.0f }
     };
@@ -122,21 +122,21 @@ void AboutOverlayComponent::paint (juce::Graphics& g)
 
     // Build status plate.
     auto plate = card.reduced (30.0f, 0.0f).removeFromBottom (34.0f);
-    g.setColour (juce::Colour (0xffa9e36b).withAlpha (0.10f));
+    g.setColour (juce::Colour (0xff89bce6).withAlpha (0.10f));
     g.fillRoundedRectangle (plate, 6.0f);
-    g.setColour (juce::Colour (0xffa9e36b).withAlpha (0.42f));
+    g.setColour (juce::Colour (0xff89bce6).withAlpha (0.42f));
     g.drawRoundedRectangle (plate.reduced (0.5f), 6.0f, 1.0f);
-    g.setColour (juce::Colour (0xffcfe6bb));
+    g.setColour (juce::Colour (0xffc9e3f6));
     g.setFont (juce::Font (12.0f, juce::Font::bold));
     g.drawText ("VST3 x64  |  4x Oversampling  |  Zero-Click Engine",
                 plate, juce::Justification::centred, false);
 
     // Close button.
     const auto close = closeButtonBounds();
-    g.setColour (closeHovered ? juce::Colour (0xffa9e36b).withAlpha (0.22f)
+    g.setColour (closeHovered ? juce::Colour (0xff89bce6).withAlpha (0.22f)
                               : juce::Colours::transparentBlack);
     g.fillEllipse (close);
-    g.setColour (closeHovered ? juce::Colour (0xffd7ffb0) : juce::Colour (0xffaeb7b0));
+    g.setColour (closeHovered ? juce::Colour (0xffcfe8fb) : juce::Colour (0xffaeb7b0));
     g.setFont (juce::Font (18.0f, juce::Font::bold));
     g.drawText (juce::String::fromUTF8 ("\xc3\x97"), close, juce::Justification::centred, false);
 }
@@ -182,13 +182,13 @@ void BrandLogoButton::paint (juce::Graphics& g)
         return;
 
     auto b = getLocalBounds().toFloat().reduced (1.0f);
-    juce::ColourGradient wash (juce::Colour (0xffa9e36b).withAlpha (0.14f),
+    juce::ColourGradient wash (juce::Colour (0xff89bce6).withAlpha (0.14f),
                                b.getCentreX(), b.getY(),
-                               juce::Colour (0xffa9e36b).withAlpha (0.02f),
+                               juce::Colour (0xff89bce6).withAlpha (0.02f),
                                b.getCentreX(), b.getBottom(), false);
     g.setGradientFill (wash);
     g.fillRoundedRectangle (b, 6.0f);
-    g.setColour (juce::Colour (0xffa9e36b).withAlpha (0.30f));
+    g.setColour (juce::Colour (0xff89bce6).withAlpha (0.30f));
     g.drawRoundedRectangle (b.reduced (0.5f), 6.0f, 1.0f);
 }
 

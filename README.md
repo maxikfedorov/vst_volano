@@ -1,5 +1,5 @@
 
-# Volante Clone — Прогрессивный Магнитный Мультиголовочный Дилей и Сатуратор
+# VOLANO (by FEDOROV) — Прогрессивный Магнитный Мультиголовочный Дилей и Сатуратор
 
 ## 1. Концепция и Звуковая Цель
 
@@ -41,6 +41,7 @@
 | `P_WARP_SPEED`         | **Warp Speed**         | Knob (`0.05 .. 2.0 Hz`, default `0.28 Hz`)  | Скорость медленного LFO Time Warp.                                                                                                                                                                                                                                           |
 | `P_WARP_MODE`          | **Warp Mode**          | Choice (`Smooth LFO / Snap Back / Random Snap`, default `Smooth LFO`) | `Smooth LFO` — классический плавный Whammy-изгиб. `Snap Back` — резкий скачок времени задержки с плавным экспоненциальным возвратом; глубина скачка 2–32 % текущего времени задержки (лимит 180 ms). `Random Snap` — тот же жест со случайным направлением и пропуском части шагов сетки (в free-режиме — со случайными интервалами). При нотке у `TIME` скачки идут по сетке выбранного деления и выравниваются по PPQ хоста. |
 | `P_WARP_SYNC_DIV`      | **Warp Sync Division** | Choice (`1/16 … 1/1`, default `1/4`) | Делитель сетки Time Warp при активной нотке у `TIME` (`SYS_TEMPO_SYNC`). Крутилка `WARP SPEED` автоматически превращается в `WARP DIV` и показывает нотные значения. |
+| `P_PPONG_MODE`         | **Ping-Pong Mode**     | Choice (`Off / R-L-R-L / L-R-L-R`, default `Off`) | Трёхрежимный стерео-пинг-понг: `R-L-R-L` даёт `+0.85/-0.85/+0.85/-0.85`, `L-R-L-R` — зеркальную панораму. Смена панорамы сглаживается 20 ms, поэтому клик во время игры не даёт щелчка. Иконка `ppong` справа от ноты `♪`: Off — 28 % opacity, RLRL — белая, LRLR — небесно-голубая `#89BCE6`. |
 | `H_PB_1`..`H_PB_4`   | **Head 1–4 Play**     | 4x Toggle (`Off / Half / Full`)               | Включение считывающей головки на выход (клик: Вкл/Выкл, Shift+клик: половинная громкость `-6 dB`).                                                                                                                                       |
 | `H_FB_1`..`H_FB_4`   | **Head 1–4 Feedback** | 4x Toggle (`Off / On`)                        | Подача сигнала конкретной головки обратно в цепь записи (создает сложные полиритмы).                                                                                                                                                    |
 | `H_PAN_1`..`H_PAN_4` | **Head 1–4 Pan**      | 4x Knob (`-1.0 L .. +1.0 R`)                  | Положение каждой из 4 головок в стереополе.                                                                                                                                                                                                                                 |
@@ -123,18 +124,18 @@
 - **Линзы/LED:** OFF — только матовый тёмный градиент внутри `r_lens`, без «наклеек». ON — core ignition `#E6FFB8 → #52E038 → alpha 0` на `1.0·r_lens` + halo `#7CFF50` до `2.2·r_lens` с alpha `0.18…0.22`. Измерено: яркость линзы OFF `90…92`, ON `173…177` (`Δ 82.6…84.7`), прирост зелёного в гало `6.8…8.8`.
 - **Top-Bar:** `ADVANCED` и панель скрыты (`setVisible(false)`), `MIX` — белое векторное кольцо 1.8 px с белой подписью, Undo/Redo — `addCentredArc` радиусом 6 px с наконечником. Кнопки 28 px, шрифт 13.5 px.
 - **Снапшоты/валидация:** `ui_2e_default.png`, `ui_2e_switch_down/mid/up.png`, `ui_2e_leds_off/on.png`, `ui_2e_help_tooltip.png`, `ui_2e_debug_mode.png`, `ui_2e_resized_85/150pct.png`, коллаж `ui_2e_switches_states.png`. Числовой валидатор `src/scripts/validate_ui_2e.py` — **27/27 pass** (`ui_2e_validation.json`).
-- **Сборка/деплой:** Linux `volante_ui_snapshot`, Windows VST3 + Standalone (**20 MB** каждый), `moduleinfo.json`, per-user deploy в `%LOCALAPPDATA%\Programs\Common\VST3\VolanteClone.vst3`.
+- **Сборка/деплой:** Linux `volante_ui_snapshot`, Windows VST3 + Standalone (**сжатые strip-сборки**), `moduleinfo.json`, per-user deploy в `%LOCALAPPDATA%\Programs\Common\VST3\VOLANO.vst3`.
 
 - Педаль `pedal_bg_v2.png` рисуется **на прозрачном фоне**; плагин подкладывает единый белый студийный фон и alpha-silhouette тень без серой прямоугольной плашки.
 - Все 9 крутилок имеют **единый радиус 60** (включая `SPACING`), sprite центрирован по серебристому диску с точностью до десятых пикселя. Спрайт `knob_clean.png` и векторная риска **вращаются вместе**; мягкая контактная тень в Итерации 4 по умолчанию **выключена** (`setContactShadowVisible(false)`), но остаётся доступной как опция.
 - По умолчанию крутилки двигаются музыкальными шагами: `Time` — 5 ms, `Repeats` — 1 %, остальные — 0.1 (Mix — 1 %). **Alt+Drag** (а также Shift+Drag) отключает шаг для плавной тонкой настройки.
 - Кнопки головок и футсвитчи не имеют декоративных векторных колец/зелёных квадратов; контуры в релизе отсутствуют: разметка `layout.json` зафиксирована. Нажатие даёт смещение +2 px, масштаб 0.96x и внутреннюю тень. Светится только LED над футсвитчем; тумблеры имеют хромированный рычажок без зелёного свечения.
 - Дефолтное окно — **870 × 637** (100 %). Нативный ресайз системной рамки отключён (`setResizable(false, false)`), чтобы Ableton не растягивал аспект; размер меняется только пресетами Settings → Window Scale (`85/100/115/130/150 %`) с сохранением пропорции `870:637`. При навязанном хостом нестандартном размере поля вокруг педали заливаются тёмным `#181A1D`, а Top-Bar растягивается на всю ширину `getWidth()`. **Один `AffineTransform` на `mainContent`** масштабирует педаль, Top-Bar, шрифты и координаты `layout.json` как единое целое.
-- Студийный Top-Bar v1.0 в стиле Neural DSP: три кластера с воздухом. Слева — **FEDOROV / VOLANTE** с зелёной чертой ровно по ширине слова и Undo/Redo. В центре — A/B (`A > B` / `A < B`), пресеты (`< [150 px] >` + дискета) и кнопка-трансформер Advanced с морфингом `pedal_icon.png ↔ pedal_icon_adv.png`. Справа — минималистичные векторные `MIX` и `OUTPUT`, Distressor `IN`/`OUT` и `⋮`. Help Mode переехал в меню Settings; текстовый статус и кнопка `TAPE` убраны.
+- Студийный Top-Bar v1.0 в стиле Neural DSP: три кластера с воздухом. Слева — **FEDOROV / VOLANO** с зелёной чертой ровно по ширине отрендеренного слова и Undo/Redo. В центре — A/B (`A > B` / `A < B`), пресеты (`< [150 px] >` + дискета) и кнопка-трансформер Advanced с морфингом `pedal_icon.png ↔ pedal_icon_adv.png`. Справа — минималистичные векторные `MIX` и `OUTPUT`, Distressor `IN`/`OUT` и `⋮`. Help Mode переехал в меню Settings; текстовый статус и кнопка `TAPE` убраны.
 - Кнопки `SYNC` в Top-Bar нет. Режим времени переключается иконкой **♪** рядом с надписью `TIME`: яркая нота — нотные длительности от BPM Ableton, полупрозрачная (25 %) — свободные миллисекунды. `Shift+Drag` по `TIME` также переводит в ms. Popup показывает `1/4T` без суффикса `ms`; `ms` появляется только в режиме миллисекунд.
 - Settings: Oversampling (`1x Off`, `2x`, `4x Default`, `8x Ultra`), Window Scale (`85/100/115/130/150 %`), Kill Dry, Help Mode. F12-редактор разметки удалён в v1.1.
 - Help Mode: включается через `⋮ → Help Mode (Tooltips)`. При наведении карточка показывает заголовок, физическое описание диапазона и модификаторы. Тултипы отключены вне Help Mode.
-- Пресеты сохраняются в `Documents/VolanteClone/Presets/*.xml` как полное состояние APVTS.
+- Пресеты сохраняются в `Documents/FEDOROV/VOLANO/Presets/*.xml` как полное состояние APVTS; папка создаётся автоматически.
 - `ADVANCED` открывает полноценный нижний `AdvancedDrawer` с 4 вкладками и анимацией 180 ms / 60 Hz (cubic ease). Верх панели останавливается на `y=358`, сразу под чёрной накладкой; все 9 крутилок, 2 тумблера и 8 кнопок головок остаются доступны.
 - `src/scripts/inspect_assets.py` определяет центр серебристого диска по границе и пересобирает `knob_clean.png` с subpixel-центрированием `(512, 512)`; `reports/iter_2D_plots/knob_centering_test.json` проверяет вращения 0/90/180/270°.
 
@@ -180,7 +181,7 @@
 ### Итерация 5: VolanteClone v1.0 — Advanced Drawer, Spotlight и финальная полировка
 
 - **Advanced Drawer:** нижняя панель `AdvancedDrawerComponent` (4 вкладки: `DRIVE & FAT`, `TAPE & WOW`, `HEAD MATRIX`, `SPACE & TIME`). Выезжает снизу вверх за **180 ms** с cubic easing на **60 Hz**; верхняя граница — `y = 358`, ровно под чёрной накладкой педали. Фон `rgba(22,25,29,0.92)`, верхняя линия `#3A4048` 1.5 px.
-- **Neural DSP controls:** собственные `ModernKnobComponent` (тёмное стекло, светящаяся дуга `#88F050`, название сверху, точное значение снизу) и `SegmentedControl` для топологий/алгоритмов. Все 28 параметров панели подключены к APVTS и DSP.
+- **Neural DSP controls:** собственные `ModernKnobComponent` (тёмное стекло, светящаяся дуга `#89BCE6`, название сверху, точное значение снизу) и `SegmentedControl` для топологий/алгоритмов. Все 28 параметров панели подключены к APVTS и DSP.
 - **Spotlight:** при открытой панели педаль затемняется на `rgba(10,12,14,0.52)`; в маске вырезаны окна и светящиеся кольца вокруг целевых контролов активной вкладки. Линия-лассо от панели к ручкам отключена (`drawAdvancedLasso = false`) и оставлена в коде как запаркованная идея.
 - **Фон витрины:** тёплый `#E3DAC9`; для выбора доступны 7 цветовых вариантов в `background_options_collage.png`.
 - **Новый Top-Bar:** левый кластер Logo + Undo/Redo (18/4 px air), центральный A/B + пресеты (150 px) + Save + морфящая иконка Advanced (`180 ms`), правый `MIX` + `OUTPUT` + `IN/OUT` LED + `⋮`. Кнопки `?`, `TAPE`, статус и старая `ADVANCED` удалены.
@@ -203,3 +204,30 @@
 - **UX polish:** `F12` debug layout полностью удалён (вместе с `SYS_UI_DEBUG`); hover-курсоры, double-click reset всех крутилок. Кнопки `OFF/HALF/FULL + FB` из HEAD MATRIX убраны — состояние головок видно на педали.
 - **Time Warp modes:** `P_WARP_MODE` = `Smooth LFO / Snap Back / Random Snap`; Snap Back делает резкий скачок времени задержки и плавно возвращается, Random Snap рандомизирует направление. При активной нотке у `TIME` частота скачков синхронизируется с хост-темпом через `P_WARP_SYNC_DIV`, а `WARP SPEED` перестраивается в `WARP DIV` с нотными значениями.
 - **Release:** `validate_iter_5b.py` — **33/33 PASS**; коллаж `reports/iter_5b_plots/visual_summary_collage.png`; отчёт `reports/iter_5b_report.md`; версии ведутся в `changelog.md`, бэкап v1.0 — `backups/v1.0.0/`.
+
+
+---
+
+### Итерация 6: VOLANO v1.2 — ребрендинг, Ping-Pong, fast-math и hibernation (ЗАВЕРШЕНА)
+
+- **Rebrand:** `VOLANO` / `FEDOROV`, `PLUGIN_CODE Vlno`, артефакты `VOLANO.vst3` и `VOLANO.exe`;
+  Top-Bar `FEDOROV / VOLANO` с подчёркиванием по фактической ширине слова; About
+  `VOLANO v1.2 (by FEDOROV)`; пресеты в `Documents/FEDOROV/VOLANO/Presets/`.
+- **Новый корпус `pedal_bg_v4.png`:** CV-калибровка 11 колец, 11 зелёных линз/LED,
+  3 футсвитчей и пунктирного кольца SPACING; layout пересчитан под `1536×1024`,
+  сохранены 56 px воздуха. Доказательство: `reports/iter_6_plots/v4_calibration_proof.png`.
+- **Advanced Drawer:** ровно 3 вкладки (`DRIVE & FAT`, `TAPE & WOW`, `SPACE & TIME`);
+  HEAD MATRIX удалён из UI, параметры головок в APVTS сохранены.
+- **Ping-Pong:** `P_PPONG_MODE` + иконка `ppong` справа от ноты; три состояния
+  (Off / белый / небесно-голубой `#89BCE6`), hover/help, DSP-панорама через
+  `SmoothedValue` 20 ms.
+- **Dirty preset:** звёздочка `*` в поле пресета появляется при любом изменении
+  параметров и исчезает после `Save`, загрузки пресета или возврата значений.
+- **Палитра:** доминирующий цвет дисплея v4 измерен как `#8CBCEC`; все
+  бледно-зелёные акценты заменены на небесно-голубые `#89BCE6` / `#5FA9E6` /
+  `#CFE8FB` (Top-Bar, вкладки, кнопки, spotlight, LED, графики, Ping-Pong).
+- **Performance:** Padé `fastTanh/fastLangevin` (ошибка ≤ 7.2e-5), стерео-лестница
+  на `SIMDRegister<float>`, Zero-Idle Hibernation после 2 s ниже −110 dBFS,
+  `strip --strip-unneeded` для Windows-релизов.
+- **Валидация:** `validate_iter_6.py` — **18/18 PASS**; коллаж
+  `reports/iter_6_plots/visual_summary_collage.png`; отчёт `reports/iter_6_report.md`.

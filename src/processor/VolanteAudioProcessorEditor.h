@@ -57,6 +57,14 @@ public:
     bool isAboutOpenForTest() const;
     juce::Rectangle<float> getAboutCardBoundsForTest() const;
 
+    /** Iteration 6 rebrand / Ping-Pong / dirty-preset hooks. */
+    void setPingPongForTest (int mode);
+    int getPingPongModeForTest() const;
+    void setParameterForTest (const char* id, float value);
+    void refreshPresetDirtyForTest();
+    bool isPresetDirtyForTest() const { return presetDirty; }
+    juce::String getPresetTextForTest() const { return presetBox.getText(); }
+
     /** Test hook: force P_TYPE / P_SPEED choices (0=down, 1=mid, 2=up). */
     void setSwitchStatesForTest (int typeValue, int speedValue);
 
@@ -85,6 +93,10 @@ private:
     juce::StringArray advancedTargetsForTab (int tab) const;
     void showSettingsMenu();
     void rebuildPresetList();
+    void snapshotPresetReference();
+    void updatePresetDirty();
+    void refreshPresetLabel();
+    juce::String presetBaseName() const;
     void selectPresetIndex (int index, bool notify);
     void loadBuiltInPreset (int index);
     void loadPresetFile (const juce::File& file);
@@ -141,6 +153,8 @@ private:
     std::vector<juce::File> userPresetFiles;
     juce::File currentPresetFile;
     int currentPresetIndex = -1;
+    std::vector<float> presetReference;
+    bool presetDirty = false;
 
     juce::ValueTree stateA;
     juce::ValueTree stateB;

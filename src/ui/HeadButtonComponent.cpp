@@ -113,9 +113,9 @@ void HeadButtonComponent::paint (juce::Graphics& g)
     }
 
     const float intensity = value == 1 ? 0.52f : 1.0f;
-    const auto haloColour = juce::Colour (0xff7cff50);
-    const auto coreGreen  = juce::Colour (0xff52e038);
-    const auto coreWhite  = juce::Colour (0xffe6ffb8);
+    const auto haloColour = juce::Colour (0xff5fa9e6);
+    const auto coreGreen  = juce::Colour (0xff3f9bdd);
+    const auto coreWhite  = juce::Colour (0xffddefff);
 
     // Wide ambient halo, 2.2 x lens radius, very low alpha at the centre.
     juce::ColourGradient halo (haloColour.withAlpha (0.20f * intensity),

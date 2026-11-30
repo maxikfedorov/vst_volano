@@ -62,6 +62,7 @@ bool applyParameter (volante::ParameterSnapshot& s, const juce::String& id, floa
     if (id == P_WARP_SPEED)  { s.warpSpeed = clamp (v, 0.05f, 2.0f); return true; }
     if (id == P_WARP_MODE)   { s.warpMode = juce::jlimit (0, 2, juce::roundToInt (v)); return true; }
     if (id == P_WARP_SYNC_DIV) { s.warpSyncDivision = juce::jlimit (0, volante::tempo::numDivisions - 1, juce::roundToInt (v)); return true; }
+    if (id == P_PPONG_MODE)    { s.ppongMode = juce::jlimit (0, 2, juce::roundToInt (v)); return true; }
 
     if (id == H_PB_1) { s.headPlayMode[0] = juce::jlimit (0, 2, juce::roundToInt (v)); return true; }
     if (id == H_PB_2) { s.headPlayMode[1] = juce::jlimit (0, 2, juce::roundToInt (v)); return true; }
@@ -424,6 +425,7 @@ int main (int argc, char** argv)
               << "  \"render_ms\": " << juce::String (elapsedMs, 3) << ",\n"
               << "  \"realtime_factor\": " << juce::String (elapsedMs / (duration * 1000.0), 4) << ",\n"
               << "  \"latency_samples\": " << engine.getLatencySamples() << ",\n"
+              << "  \"sleep_seconds\": " << juce::String (engine.getSleepSeconds(), 6) << ",\n"
               << "  \"host_bpm\": " << juce::String (hostBpm, 4) << ",\n"
               << "  \"effective_time_ms\": " << juce::String (engine.getEffectiveTimeMs(), 6) << ",\n"
               << "  \"head_delays_ms\": [" << engine.getHeadDelayMs (0) << ", "

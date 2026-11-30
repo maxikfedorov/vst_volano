@@ -133,18 +133,28 @@ int main (int argc, char** argv)
         writeSnap (name);
     };
 
-    // --- Iteration 5 release UI ------------------------------------------
+    // --- Iteration 6 rebrand / Ping-Pong / 3-tab release UI ----------------
     pumpMessages();
     pedalEditor->setLedDemoForTest (true);
     pedalEditor->setMeterDemoForTest (true);
+    pedalEditor->setPingPongForTest (1);
     pedalEditor->setAdvancedForTest (0, false);
-    writeSnap ("ui_5_default.png");
+    writeSnap ("ui_6_default.png");
 
-    for (int tab = 0; tab < 4; ++tab)
+    for (int mode = 0; mode <= 2; ++mode)
+    {
+        pedalEditor->setPingPongForTest (mode);
+        pumpMessages (80);
+        writeSnap ("ui_6_ppong_" + juce::String (mode) + ".png");
+    }
+    pedalEditor->setPingPongForTest (1);
+    pumpMessages (60);
+
+    for (int tab = 0; tab < 3; ++tab)
     {
         pedalEditor->setAdvancedForTest (tab, true);
         pumpMessages (300);
-        writeSnap ("ui_5_advanced_" + juce::String (tab + 1) + ".png");
+        writeSnap ("ui_6_advanced_" + juce::String (tab + 1) + ".png");
     }
 
     pedalEditor->setAdvancedForTest (0, false);
@@ -152,14 +162,29 @@ int main (int argc, char** argv)
 
     pedalEditor->clickLogoForTest();
     pumpMessages (90);
-    writeSnap ("ui_5b_about.png");
+    writeSnap ("ui_6_about.png");
     pedalEditor->closeAboutForTest();
     pumpMessages (60);
+
+    // Dirty-preset asterisk: restore Ping-Pong first so the clean shot is
+    // truly identical to the Init reference, then change TIME.
+    pedalEditor->setPingPongForTest (0);
+    pedalEditor->setParameterForTest (volante::params::P_TIME, 500.0f);
+    pedalEditor->refreshPresetDirtyForTest();
+    pumpMessages (60);
+    writeSnap ("ui_6_preset_clean.png");
+    pedalEditor->setParameterForTest (volante::params::P_TIME, 777.0f);
+    pedalEditor->refreshPresetDirtyForTest();
+    std::cout << "dirty=" << (pedalEditor->isPresetDirtyForTest() ? "true" : "false") << "\n";
+    pumpMessages (60);
+    writeSnap ("ui_6_preset_dirty.png");
+    pedalEditor->setParameterForTest (volante::params::P_TIME, 500.0f);
+    pedalEditor->refreshPresetDirtyForTest();
 
     // Help Mode card: large 14.5/13/12 px typography and 8 px corners.
     pedalEditor->prepareSnapshotDemo (true);
     pumpMessages (80);
-    writeSnap ("ui_5_help.png");
+    writeSnap ("ui_6_help.png");
     pedalEditor->prepareSnapshotDemo (false);
     pumpMessages (40);
 
@@ -199,7 +224,7 @@ int main (int argc, char** argv)
         pedalEditor->setShowcaseBackgroundForTest (juce::Colour::fromString (
             juce::String ("ff") + bg.hex));
         pumpMessages (80);
-        writeSnap (juce::String ("ui_5_bg_") + bg.name + ".png");
+        writeSnap (juce::String ("ui_6_bg_") + bg.name + ".png");
     }
     pedalEditor->setShowcaseBackgroundForTest (juce::Colour (0xffe3dac9));
     pedalEditor->setSize (870, 637);

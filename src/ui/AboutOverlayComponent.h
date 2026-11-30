@@ -44,7 +44,7 @@ private:
 };
 
 /**
-    Transparent hit-area over the FEDOROV / VOLANTE logo. It paints a very
+    Transparent hit-area over the FEDOROV / VOLANO logo. It paints a very
     light hover wash behind the two labels and opens the About card on click.
 */
 class BrandLogoButton final : public juce::Component

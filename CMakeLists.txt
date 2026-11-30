@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(VolanteClone VERSION 1.1.1 LANGUAGES C CXX)
+project(VOLANO VERSION 1.2.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -31,6 +31,14 @@ target_compile_definitions(volante_dsp PUBLIC
     JUCE_USE_CURL=0
     JUCE_WEB_BROWSER=0
 )
+# Release SIMD-friendly code generation. Deliberately no -march=native/-mavx2:
+# the public Windows VST3 must run on every x86-64 CPU.
+if (NOT MSVC)
+    target_compile_options(volante_dsp PRIVATE
+        $<$<CONFIG:Release>:-O3>
+        $<$<CONFIG:Release>:-fno-math-errno>
+        $<$<CONFIG:Release>:-ffp-contract=fast>)
+endif()
 
 # ---------------------------------------------------------------------------
 # 2. Embedded UI assets (PNG + layout.json).
@@ -40,6 +48,9 @@ juce_add_binary_data(VolanteAssets SOURCES
     assets/pedal_bg_dark.png
     assets/pedal_bg_v2.png
     assets/pedal_bg_v3.png
+    assets/pedal_bg_v4.png
+    assets/ppong.png
+    assets/ppong_icon.png
     assets/knob_clean.png
     assets/switch_up_clean.png
     assets/switch_mid_clean.png
@@ -78,6 +89,7 @@ add_library(volante_ui STATIC
     src/ui/LevelMeterComponent.cpp
     src/ui/TapeVisualizerComponent.cpp
     src/ui/MusicNoteComponent.cpp
+    src/ui/PingPongComponent.cpp
     src/ui/TimeWarpComponent.cpp
     src/ui/AdvancedPanel.cpp
     src/ui/PedalCanvas.cpp
@@ -93,6 +105,11 @@ target_link_libraries(volante_ui PUBLIC
     juce::juce_gui_basics
     juce::juce_gui_extra
 )
+if (NOT MSVC)
+    target_compile_options(volante_ui PRIVATE
+        $<$<CONFIG:Release>:-O3>
+        $<$<CONFIG:Release>:-fno-math-errno>)
+endif()
 target_compile_definitions(volante_ui PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
@@ -110,11 +127,11 @@ if (CMAKE_CROSSCOMPILING)
     set(VOLANTE_VST3_AUTO_MANIFEST FALSE)
 endif()
 
-juce_add_plugin(VolanteClone
-    COMPANY_NAME "Fedorov"
+juce_add_plugin(VOLANO
+    COMPANY_NAME "FEDOROV"
     PLUGIN_MANUFACTURER_CODE Fdrv
-    PLUGIN_CODE Vlnt
-    PRODUCT_NAME "VolanteClone"
+    PLUGIN_CODE Vlno
+    PRODUCT_NAME "VOLANO"
     FORMATS VST3 Standalone
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
@@ -122,16 +139,27 @@ juce_add_plugin(VolanteClone
     COPY_PLUGIN_AFTER_BUILD FALSE
     VST3_AUTO_MANIFEST ${VOLANTE_VST3_AUTO_MANIFEST}
 )
-target_sources(VolanteClone PRIVATE src/processor/PluginEntry.cpp)
-target_link_libraries(VolanteClone PRIVATE volante_ui)
-target_compile_definitions(VolanteClone PRIVATE
+target_sources(VOLANO PRIVATE src/processor/PluginEntry.cpp)
+target_link_libraries(VOLANO PRIVATE volante_ui)
+target_compile_definitions(VOLANO PRIVATE
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
-    JUCE_APPLICATION_NAME_STRING="VolanteClone"
-    JUCE_APPLICATION_VERSION_STRING="1.1.1"
+    JUCE_APPLICATION_NAME_STRING="VOLANO"
+    JUCE_APPLICATION_VERSION_STRING="1.2.0"
     JUCE_DISPLAY_SPLASH_SCREEN=0
     JUCE_VST3_CAN_REPLACE_VST2=0
 )
+
+# Release stripping: shrink the Windows binaries but keep the VST3 exports.
+if (CMAKE_CROSSCOMPILING AND CMAKE_STRIP)
+    foreach(_volano_target VOLANO_VST3 VOLANO_Standalone)
+        if (TARGET ${_volano_target})
+            add_custom_command(TARGET ${_volano_target} POST_BUILD
+                COMMAND ${CMAKE_STRIP} --strip-unneeded "$<TARGET_FILE:${_volano_target}>"
+                COMMENT "Stripping ${_volano_target} release binary")
+        endif()
+    endforeach()
+endif()
 
 # The cross build cannot execute the Windows manifest helper during the build,
 # so build it as a separate tool. deploy_vst3.sh runs it under Wine and falls

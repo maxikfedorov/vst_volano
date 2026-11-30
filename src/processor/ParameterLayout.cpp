@@ -63,6 +63,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         c (P_WARP_SYNC_DIV, "Warp Sync Division",
            { "1/16", "1/8T", "1/8", "1/8D", "1/4T", "1/4",
              "1/4D", "1/2T", "1/2", "1/2D", "1/1" }, 5),
+        c (P_PPONG_MODE, "Ping-Pong Mode", { "Off", "R-L-R-L", "L-R-L-R" }, 0),
         c (H_PB_1, "Head 1 Play", { "Off", "Half", "Full" }, 2),
         c (H_PB_2, "Head 2 Play", { "Off", "Half", "Full" }, 2),
         c (H_PB_3, "Head 3 Play", { "Off", "Half", "Full" }, 2),

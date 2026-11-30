@@ -15,7 +15,7 @@ namespace volante
 /**
     Iteration 5 Advanced Drawer.
 
-    Four vertically stacked category tabs and a modern vector control surface.
+    Three vertically stacked category tabs and a modern vector control surface.
     The component animates its own Y position at 60 Hz with a cubic ease so the
     top edge lands exactly below the pedal's black face plate.
 */
@@ -43,9 +43,9 @@ public:
 
     std::function<void (int, float)> onStateChanged;
 
-    static constexpr int numTabs = 4;
+    static constexpr int numTabs = 3;
     static constexpr std::array<const char*, numTabs> tabNames {
-        "DRIVE & FAT", "TAPE & WOW", "HEAD MATRIX", "SPACE & TIME"
+        "DRIVE & FAT", "TAPE & WOW", "SPACE & TIME"
     };
 
 private:

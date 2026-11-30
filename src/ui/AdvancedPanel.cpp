@@ -8,7 +8,7 @@ AdvancedPanel::AdvancedPanel (juce::AudioProcessorValueTreeState& apvts)
 {
     title.setText ("ADVANCED  /  TIME WARP + SATURATION", juce::dontSendNotification);
     title.setFont (juce::Font (12.0f, juce::Font::bold));
-    title.setColour (juce::Label::textColourId, juce::Colour (0xffa9e36b));
+    title.setColour (juce::Label::textColourId, juce::Colour (0xff89bce6));
     addAndMakeVisible (title);
 
     auto configureLabel = [this] (juce::Label& label, const juce::String& text)
@@ -28,7 +28,7 @@ AdvancedPanel::AdvancedPanel (juce::AudioProcessorValueTreeState& apvts)
     {
         slider.setSliderStyle (juce::Slider::LinearHorizontal);
         slider.setTextBoxStyle (juce::Slider::TextBoxRight, false, 62, 18);
-        slider.setColour (juce::Slider::trackColourId, juce::Colour (0xffa9e36b));
+        slider.setColour (juce::Slider::trackColourId, juce::Colour (0xff89bce6));
         slider.setColour (juce::Slider::backgroundColourId, juce::Colour (0xff2b3037));
         slider.setColour (juce::Slider::textBoxTextColourId, juce::Colour (0xffe8e3d6));
         slider.setColour (juce::Slider::textBoxBackgroundColourId, juce::Colour (0xff171a1e));
@@ -86,7 +86,7 @@ void AdvancedPanel::paint (juce::Graphics& g)
     g.fillRoundedRectangle (bounds, 8.0f);
     g.setColour (juce::Colour (0xff3b4148));
     g.drawRoundedRectangle (bounds, 8.0f, 1.0f);
-    g.setColour (juce::Colour (0xffa9e36b).withAlpha (0.45f));
+    g.setColour (juce::Colour (0xff89bce6).withAlpha (0.45f));
     g.fillRect (12.0f, 7.0f, 42.0f, 2.0f);
 }
 

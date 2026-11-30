@@ -88,6 +88,8 @@ void VolanteEngine::prepare (double sampleRate, int maxBlockSize, int numChannel
     repeatsGain.reset (context.sampleRate, 0.02);
     holdRamp.reset (context.sampleRate, 0.40);
     wetMakeupSmoothed.reset (context.sampleRate, 0.03);
+    for (auto& pan : panSmoothed)
+        pan.reset (context.sampleRate, 0.020);
 
     inputSend.setCurrentAndTargetValue (parameters.fsOn ? 1.0f : 0.0f);
     echoGain.setCurrentAndTargetValue (echoLevelToGain (parameters.echoLevel));
@@ -96,6 +98,16 @@ void VolanteEngine::prepare (double sampleRate, int maxBlockSize, int numChannel
     repeatsGain.setCurrentAndTargetValue (juce::jlimit (0.0f, 1.2f, parameters.repeatsPct / 100.0f));
     holdRamp.setCurrentAndTargetValue (parameters.fsFav ? 1.0f : 0.0f);
     wetMakeupSmoothed.setCurrentAndTargetValue (1.0f);
+    for (int h = 0; h < 4; ++h)
+        panSmoothed[(size_t) h].setCurrentAndTargetValue (
+            parameters.ppongMode > 0
+                ? (parameters.ppongMode == 1 ? (h % 2 == 0 ? 0.85f : -0.85f)
+                                             : (h % 2 == 0 ? -0.85f : 0.85f))
+                : parameters.headPan[(size_t) h]);
+    sleeping = false;
+    sleepFrames = 0;
+    silenceSeconds = 0.0;
+    tailPeak = 0.0f;
     warpPhase = 0.0;
     warpEnvelope = 0.0f;
     warpSnapTimer = 0.0;
@@ -129,6 +141,12 @@ void VolanteEngine::reset()
     repeatsGain.setCurrentAndTargetValue (repeatsGain.getTargetValue());
     holdRamp.setCurrentAndTargetValue (holdRamp.getTargetValue());
     wetMakeupSmoothed.setCurrentAndTargetValue (1.0f);
+    for (auto& pan : panSmoothed)
+        pan.setCurrentAndTargetValue (pan.getTargetValue());
+    sleeping = false;
+    sleepFrames = 0;
+    silenceSeconds = 0.0;
+    tailPeak = 0.0f;
     energyGuard.reset();
     warpPhase = 0.0;
     warpEnvelope = 0.0f;
@@ -183,6 +201,58 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
         subFeedbackBuffer.setSize (numChannels, numSamples, false, true, false);
     }
 
+    // ---------------------------------------------------------------- idle gate
+    // -110 dBFS is the sleep threshold, -100 dBFS the wake threshold. The block
+    // is analysed *before* processing, so the very first transient of a waking
+    // block is rendered normally: zero samples of extra latency.
+    constexpr float idleLinear = 0.00000316227766f; // -110 dBFS
+    constexpr float wakeLinear = 0.00001f;          // -100 dBFS
+    const double blockSecondsIn = (double) numSamples / juce::jmax (1.0, context.sampleRate);
+
+    float inputPeakNow = 0.0f;
+    for (int ch = 0; ch < numChannels; ++ch)
+        inputPeakNow = juce::jmax (inputPeakNow, buffer.getMagnitude (ch, 0, numSamples));
+
+    if (! parameters.fsFav)
+    {
+        if (sleeping)
+        {
+            if (inputPeakNow > wakeLinear)
+            {
+                sleeping = false;
+                silenceSeconds = 0.0;
+            }
+            else
+            {
+                sleepFrames += numSamples;
+                buffer.clear();
+                return;
+            }
+        }
+
+        if (inputPeakNow < idleLinear && tailPeak < idleLinear)
+        {
+            silenceSeconds += blockSecondsIn;
+            if (silenceSeconds >= 2.0)
+            {
+                sleeping = true;
+                tailPeak = 0.0f;
+                sleepFrames += numSamples;
+                buffer.clear();
+                return;
+            }
+        }
+        else
+        {
+            silenceSeconds = 0.0;
+        }
+    }
+    else
+    {
+        sleeping = false;
+        silenceSeconds = 0.0;
+    }
+
     std::array<HeadTap, 4> taps {};
     static constexpr float playGains[3] = { 0.0f, 0.5f, 1.0f };
 
@@ -191,7 +261,16 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
         const int mode = juce::jlimit (0, 2, parameters.headPlayMode[(size_t) h]);
         taps[(size_t) h].ratio = 1.0f;
         taps[(size_t) h].gainDb = parameters.headGainDb[(size_t) h];
-        taps[(size_t) h].pan = parameters.headPan[(size_t) h];
+
+        // Ping-Pong is a hard musical cross-pan, but it is smoothed over 20 ms
+        // so clicking the icon while audio is playing cannot produce a zipper.
+        const float panTarget = parameters.ppongMode == 1
+            ? (h % 2 == 0 ? 0.85f : -0.85f)
+            : parameters.ppongMode == 2
+                ? (h % 2 == 0 ? -0.85f : 0.85f)
+                : parameters.headPan[(size_t) h];
+        panSmoothed[(size_t) h].setTargetValue (panTarget);
+        taps[(size_t) h].pan = panSmoothed[(size_t) h].getCurrentValue();
         taps[(size_t) h].playGain = playGains[mode];
         taps[(size_t) h].playbackEnabled = mode != 0;
         taps[(size_t) h].feedbackEnabled = parameters.headFeedback[(size_t) h];
@@ -210,6 +289,7 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
     const float spring = parameters.spring / 10.0f;
     const float smear = parameters.smear / 10.0f;
     const float ducking = parameters.ducking / 10.0f;
+    float blockTailPeak = 0.0f;
 
     for (int start = 0; start < numSamples; start += internalBlockSize)
     {
@@ -342,6 +422,12 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
 
         // 2. Read the four heads at the current (not yet advanced) write
         //    positions. The inner block is shorter than the minimum head delay.
+        for (int h = 0; h < 4; ++h)
+        {
+            panSmoothed[(size_t) h].skip (n);
+            taps[(size_t) h].pan = panSmoothed[(size_t) h].getCurrentValue();
+        }
+
         juce::AudioBuffer<float> wetView (delayBuffer.getArrayOfWritePointers(),
                                          numChannels, 0, n);
         juce::AudioBuffer<float> feedbackView (feedbackBuffer.getArrayOfWritePointers(),
@@ -400,6 +486,13 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
                                             numChannels, 0, n);
         space->process (delayBlock, dryBlock, spring, smear, ducking, &subFbView);
 
+        for (int ch = 0; ch < numChannels; ++ch)
+        {
+            blockTailPeak = juce::jmax (blockTailPeak, delayBuffer.getMagnitude (ch, 0, n));
+            blockTailPeak = juce::jmax (blockTailPeak, feedbackBuffer.getMagnitude (ch, 0, n));
+            blockTailPeak = juce::jmax (blockTailPeak, recordBuffer.getMagnitude (ch, 0, n));
+        }
+
         for (int i = 0; i < n; ++i)
         {
             const float mix = mixSmoothed.getNextValue();
@@ -433,6 +526,8 @@ void VolanteEngine::process (juce::AudioBuffer<float>& buffer)
             }
         }
     }
+
+    tailPeak = blockTailPeak;
 }
 
 int VolanteEngine::getLatencySamples() const noexcept

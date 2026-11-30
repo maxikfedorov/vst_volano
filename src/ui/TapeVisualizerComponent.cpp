@@ -73,7 +73,7 @@ void TapeVisualizerComponent::paint (juce::Graphics& g)
 
     auto inner = bounds.reduced (12.0f, 8.0f);
     auto header = inner.removeFromTop (13.0f);
-    g.setColour (juce::Colour (0xffa9e36b));
+    g.setColour (juce::Colour (0xff89bce6));
     g.setFont (juce::Font (9.0f, juce::Font::bold));
     g.drawText ("TAPE  -  HEAD TIMELINE", header, juce::Justification::centredLeft, false);
     g.setColour (juce::Colour (0xff778188));
@@ -101,7 +101,7 @@ void TapeVisualizerComponent::paint (juce::Graphics& g)
         if (i == 0) tape.startNewSubPath (x, lineY + wave);
         else tape.lineTo (x, lineY + wave);
     }
-    g.setColour (juce::Colour (0xff66716f).withAlpha (0.75f));
+    g.setColour (juce::Colour (0xff66757f).withAlpha (0.75f));
     g.strokePath (tape, juce::PathStrokeType (1.1f));
 
     // Splice marker.
@@ -115,15 +115,15 @@ void TapeVisualizerComponent::paint (juce::Graphics& g)
         const float x = x0 + width * juce::jlimit (0.0f, 1.0f, delays[(size_t) h] / maxDelay);
         const float pinH = 10.0f + 18.0f * level;
 
-        g.setColour (juce::Colour (0xff52e038).withAlpha (0.12f + 0.28f * level));
+        g.setColour (juce::Colour (0xff3f9bdd).withAlpha (0.12f + 0.28f * level));
         g.fillEllipse (juce::Rectangle<float> (14.0f + 10.0f * level, 14.0f + 10.0f * level)
                            .withCentre ({ x, lineY }));
-        g.setColour (juce::Colour (0xffb8ff9a).withAlpha (0.35f + 0.65f * level));
+        g.setColour (juce::Colour (0xffa9d4f2).withAlpha (0.35f + 0.65f * level));
         g.drawLine (x, lineY + 3.0f, x, lineY + 3.0f - pinH, 1.6f + 1.4f * level);
         g.setColour (juce::Colour (0xfffff0c0).withAlpha (0.45f + 0.55f * level));
         g.fillEllipse (juce::Rectangle<float> (3.4f, 3.4f).withCentre ({ x, lineY + 2.0f }));
 
-        g.setColour (juce::Colour (0xff9aa5a0));
+        g.setColour (juce::Colour (0xff9aadb9));
         g.setFont (juce::Font (7.0f, juce::Font::bold));
         g.drawText ("H" + juce::String (h + 1),
                     juce::Rectangle<float> (x - 9.0f, lineY + 5.0f, 18.0f, 9.0f),

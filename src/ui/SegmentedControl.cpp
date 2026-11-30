@@ -70,12 +70,12 @@ void SegmentedControl::paint (juce::Graphics& g)
                                                bounds.getY(),
                                                segmentWidth - 2.0f, bounds.getHeight());
         const bool active = i == current;
-        g.setColour (active ? juce::Colour (0xffa9e36b)
+        g.setColour (active ? juce::Colour (0xff89bce6)
                             : juce::Colour (0xff161b20).withAlpha (hovered ? 0.90f : 0.78f));
         g.fillRoundedRectangle (segment, 4.0f);
-        g.setColour (active ? juce::Colour (0xffd7ff9c) : juce::Colour (0xff3a4249));
+        g.setColour (active ? juce::Colour (0xffb9dcf7) : juce::Colour (0xff3a4249));
         g.drawRoundedRectangle (segment.reduced (0.5f), 4.0f, 1.0f);
-        g.setColour (active ? juce::Colour (0xff12160f) : juce::Colour (0xffcdd4ca));
+        g.setColour (active ? juce::Colour (0xff0f1418) : juce::Colour (0xffc3d3df));
         g.setFont (juce::Font (9.2f, juce::Font::bold));
         g.drawText (labels[i], segment.toNearestInt(), juce::Justification::centred, false);
     }

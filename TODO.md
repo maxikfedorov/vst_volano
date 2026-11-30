@@ -177,8 +177,28 @@
 
 ---
 
+## Итерация 6: VOLANO v1.2 — ребрендинг, Ping-Pong, производительность (ЗАВЕРШЕНА)
+
+- [x] **6.1 Ребрендинг:** `VOLANO` / `FEDOROV`, `PLUGIN_CODE Vlno`, `VOLANO.vst3` / `VOLANO.exe`, Top-Bar `FEDOROV / VOLANO`, About `VOLANO v1.2 (by FEDOROV)`, пресеты `Documents/FEDOROV/VOLANO/Presets/`.
+- [x] **6.1 Калибровка v4:** `calibrate_v4_layout.py` — 11 колец, 11 зелёных линз/LED, 3 футсвитча, dotted SPACING; `layout.json` под `1536×1024`, 56 px воздуха, `v4_calibration_proof.png`, `v4_vs_v3_delta.json`.
+- [x] **6.2 Advanced Drawer:** ровно 3 вкладки, HEAD MATRIX удалён из UI; параметры головок в APVTS сохранены.
+- [x] **6.2 Ping-Pong:** `P_PPONG_MODE` (`Off / R-L-R-L / L-R-L-R`), иконка справа от ноты, 3 визуальных состояния, hover/help; панорама сглажена 20 ms.
+- [x] **6.2 UX:** стрелки пресетов раздвинуты на 4 px; звёздочка `*` изменённого пресета через overlay.
+- [x] **6.2 Палитра:** измеренный акцент дисплея v4 `#8CBCEC`; все бледно-зелёные элементы UI перекрашены в небесно-голубую схему `#89BCE6` / `#5FA9E6` / `#CFE8FB`.
+- [x] **6A Fast-Math:** Padé `fastTanh` / `fastLangevin`, ошибка ≤ 7.2e-5; гармоники и петля гистерезиса ≤ 0.2 dB.
+- [x] **6A SIMD:** стерео-лестница через `juce::dsp::SIMDRegister<float>`, без `-mavx2` / `-march=native`.
+- [x] **6A Hibernation:** сон после 2 s ниже −110 dBFS, wake по первому сэмплу > −100 dBFS, 0 дополнительной задержки.
+- [x] **6A Strip:** `strip --strip-unneeded` в CMake для Windows VST3/Standalone + проверка экспортов.
+- [x] **6B Валидация:** `validate_iter_6.py` — **18/18 PASS**; 33 torture/fuzz кейса, 0 NaN/Inf, peak ≤ 0 dBFS.
+- [x] **6B Бенчмарк:** RTF 4x **0.070** (было 0.104), 8x **0.116** (было 0.191); idle **0.014** vs active **0.071** (≈5.1×).
+- [x] **UI snapshots:** `ui_6_default`, 3 вкладки, 3 состояния ppong, About, dirty/clean preset.
+- [x] **Сборка/деплой:** Windows `VOLANO.vst3` / `VOLANO.exe`, `moduleinfo.json`, per-user deploy, проверка MD5 (`7fe7afbb...`).
+- [x] **Финал:** коллаж `reports/iter_6_plots/visual_summary_collage.png`, `reports/iter_6_report.md`, git-коммит и тег `v1.2.0`.
+
+---
+
 ## Бэклог / Идеи и Фиксы
 
 - [ ] Вернуть `TapeVisualizerComponent` как опциональный нижний док в следующем релизе (класс и исходники сохранены; из Top-Bar v1.0 удалён).
 - [ ] Проверить плавность питч-шифтинга при резком вращении ручки `Time` в Ableton Live.
-- [ ] Профилирование CPU на 8x oversampling и длинном Sub-Shimmer хвосте.
+- [x] Профилирование CPU на 8x oversampling и длинном Sub-Shimmer хвосте (Iteration 6: RTF 0.116 на 5 s риффе).

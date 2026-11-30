@@ -1,4 +1,48 @@
-# Changelog — VolanteClone
+# Changelog — VOLANO (by FEDOROV)
+
+## v1.2.0 — Iteration 6 “VOLANO” (2026-11-30)
+
+### Rebrand
+- Product is now **VOLANO by FEDOROV** (`VOLANO.vst3`, `VOLANO.exe`, `PLUGIN_CODE Vlno`).
+- New Top-Bar wordmark `FEDOROV / VOLANO`; underline width measured from the
+  rendered word instead of a hard-coded 71 px.
+- About card: **VOLANO v1.2 (by FEDOROV)**; preset folder moved to
+  `Documents/FEDOROV/VOLANO/Presets/` and auto-created.
+- `deploy_vst3.sh` deploys `VOLANO.vst3` and removes the obsolete
+  `VolanteClone.vst3` from the per-user (and system) VST3 folder.
+
+### New artwork and layout
+- `pedal_bg_v4.png` (1536×1024) calibrated with OpenCV-style masks: 11 silver
+  rings, 11 green lenses/LEDs, 3 footswitches and the dotted SPACING circle.
+  `layout.json` regenerated; rows/columns snapped exactly, 56 px air preserved.
+- `ppong.png` alpha-cropped/normalised to `assets/ppong_icon.png` and embedded.
+- **Sky-blue palette:** the v4 display accent was measured at `#8CBCEC`; all
+  pale-green UI accents were replaced with `#89BCE6` / `#5FA9E6` / `#CFE8FB`.
+  Ping-Pong `L-R-L-R` is now sky blue instead of lime.
+
+### UI
+- Advanced Drawer reduced to three tabs; HEAD MATRIX page removed (APVTS head
+  parameters remain for preset/engine compatibility).
+- New tri-state Ping-Pong button right of the TIME note: Off (28 %), R-L-R-L
+  (white), L-R-L-R (sky blue). Pan changes are smoothed over 20 ms.
+- Preset arrows moved 4 px out; dirty-preset `*` indicator.
+- Four engineering plots are now three (one per remaining tab).
+
+### DSP / performance
+- `fastTanh` [7/6] Padé + `fastLangevin` (max error 7.2e-5); stereo ladder
+  processed through `juce::dsp::SIMDRegister<float>` (SSE2-safe, no AVX flags).
+- Zero-Idle Hibernation: below −110 dBFS for 2 s the engine skips oversampling,
+  saturation, delay and space and outputs digital silence; first sample above
+  −100 dBFS wakes it with no extra latency.
+- Release strip enabled in CMake for the Windows VST3/Standalone.
+- Measured RTF on a 5 s riff: 4x **0.070** (Iteration 3: 0.104), 8x **0.116**
+  (0.191); idle RTF **0.014** vs active **0.071** (≈5.1× speed-up).
+
+### Validation
+- `validate_iter_6.py` — **18/18 PASS**: Ping-Pong L/R direction, clickless
+  switching, hibernation/wake, fast-math accuracy, 5 sample rates × 5 block
+  sizes + fuzz (33 cases, 0 NaN/Inf, peak ≤ 0 dBFS), UI/rebrand checks.
+- Collage `reports/iter_6_plots/visual_summary_collage.png`.
 
 ## v1.1.1 — Post-release polish (2026-10-20)
 

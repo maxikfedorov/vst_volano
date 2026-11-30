@@ -13,8 +13,8 @@ namespace
 constexpr int sampleCount = 260;
 
 juce::Colour gridColour()  { return juce::Colour (0xff6e7885); }
-juce::Colour lime()        { return juce::Colour (0xffa9e36b); }
-juce::Colour limeBright()  { return juce::Colour (0xffd7ffb0); }
+juce::Colour accent()      { return juce::Colour (0xff89bce6); }
+juce::Colour accentBright(){ return juce::Colour (0xffcfe8fb); }
 juce::Colour tapeCyan()    { return juce::Colour (0xff9fe8e0); }
 
 } // namespace
@@ -35,7 +35,7 @@ void WaveformPreviewComponent::visibilityChanged()
 
 void WaveformPreviewComponent::setTab (int index)
 {
-    tab = juce::jlimit (0, 3, index);
+    tab = juce::jlimit (0, 2, index);
     repaint();
 }
 
@@ -163,7 +163,7 @@ void WaveformPreviewComponent::paint (juce::Graphics& g)
         g.setColour (juce::Colour (0xff9aa4ad).withAlpha (0.46f));
         g.fillPath (dashed);
 
-        strokeGlow (makePath (shaped), lime());
+        strokeGlow (makePath (shaped), accent());
     }
     else if (tab == 1)
     {
@@ -193,7 +193,7 @@ void WaveformPreviewComponent::paint (juce::Graphics& g)
                               * dropout;
         }
 
-        strokeGlow (makePath (left), lime());
+        strokeGlow (makePath (left), accent());
         g.setColour (tapeCyan().withAlpha (0.22f));
         g.strokePath (makePath (right), juce::PathStrokeType (3.8f));
         g.setColour (tapeCyan().withAlpha (0.92f));
@@ -201,100 +201,6 @@ void WaveformPreviewComponent::paint (juce::Graphics& g)
 
     }
     else if (tab == 2)
-    {
-        // ------------------------------- HEAD MATRIX: 4-head time / gain / pan chart
-        const float spacing = juce::jlimit (0.0f, 3.0f, value (params::P_SPACING, 1.0f));
-        const float timeMs = juce::jlimit (50.0f, 2000.0f, value (params::P_TIME, 500.0f));
-        const int s0 = juce::jlimit (0, 3, (int) std::floor (spacing));
-        const int s1 = juce::jmin (3, s0 + 1);
-        const float morph = spacing - (float) s0;
-        static const float grids[4][4] = {
-            { 0.25f, 0.50f, 0.75f, 1.00f },
-            { 1.0f / 3.0f, 0.50f, 2.0f / 3.0f, 1.00f },
-            { 0.236f, 0.382f, 0.618f, 1.00f },
-            { 0.293f, 0.414f, 0.707f, 1.00f }
-        };
-
-        const char* gains[4] = { params::ADV_H1_GAIN, params::ADV_H2_GAIN,
-                                 params::ADV_H3_GAIN, params::ADV_H4_GAIN };
-        const char* pans[4] = { params::H_PAN_1, params::H_PAN_2,
-                                params::H_PAN_3, params::H_PAN_4 };
-        const char* offsets[4] = { params::ADV_H1_OFFSET, params::ADV_H2_OFFSET,
-                                   params::ADV_H3_OFFSET, params::ADV_H4_OFFSET };
-        const char* states[4] = { params::H_PB_1, params::H_PB_2,
-                                  params::H_PB_3, params::H_PB_4 };
-
-        const float baseline = gridArea.getBottom() - 15.0f;
-        const float usableH = gridArea.getHeight() - 28.0f;
-
-        for (int h = 0; h < 4; ++h)
-        {
-            const float frac = grids[s0][h] + (grids[s1][h] - grids[s0][h]) * morph;
-            const float off = juce::jlimit (-25.0f, 25.0f, value (offsets[h], 0.0f));
-            const float shift = juce::jlimit (-0.22f, 0.22f, off / juce::jmax (80.0f, timeMs));
-            const float x = gridArea.getX() + 8.0f
-                          + (gridArea.getWidth() - 16.0f) * juce::jlimit (0.0f, 1.0f, frac + shift);
-
-            // Dotted canonical spacing grid.
-            const float nominalX = gridArea.getX() + 8.0f
-                                 + (gridArea.getWidth() - 16.0f) * grids[s0][h];
-            for (float y = gridArea.getY() + 4.0f; y < baseline; y += 5.0f)
-            {
-                g.setColour (gridColour().withAlpha (0.40f));
-                g.fillRect (nominalX - 0.5f, y, 1.0f, 2.4f);
-            }
-
-            const float gainDb = juce::jlimit (-24.0f, 6.0f, value (gains[h], 0.0f));
-            const int mode = juce::jlimit (0, 2, valueInt (states[h], 2));
-            const float gain = juce::jmap (gainDb, -24.0f, 6.0f, 0.12f, 1.0f)
-                             * (mode == 0 ? 0.20f : mode == 1 ? 0.62f : 1.0f);
-            const float height = usableH * juce::jlimit (0.03f, 1.0f, gain);
-            const float top = baseline - height;
-
-            // Glowing head impulse.
-            g.setColour (lime().withAlpha (mode == 0 ? 0.07f : 0.14f));
-            g.fillRoundedRectangle (x - 4.5f, top, 9.0f, height, 3.0f);
-            g.setColour (lime().withAlpha (mode == 0 ? 0.22f : 0.92f));
-            g.fillRoundedRectangle (x - 1.6f, top, 3.2f, height, 1.6f);
-            g.setColour (limeBright().withAlpha (mode == 0 ? 0.18f : 0.75f));
-            g.fillEllipse (juce::Rectangle<float> (5.0f, 5.0f).withCentre ({ x, top }));
-
-            // Echo decay reflections to the right.
-            for (int e = 1; e <= 4; ++e)
-            {
-                const float ex = x + (float) e * (gridArea.getWidth() * 0.045f);
-                if (ex > gridArea.getRight() - 3.0f)
-                    break;
-                const float eh = height * std::exp (-0.55f * (float) e);
-                g.setColour (lime().withAlpha ((mode == 0 ? 0.08f : 0.34f) / (float) e));
-                g.fillRect (ex, baseline - eh, 1.6f, eh);
-            }
-
-            // Pan marker: L / C / R and a small tilt.
-            const float pan = juce::jlimit (-1.0f, 1.0f, value (pans[h], 0.0f));
-            const float markerX = x + pan * 9.0f;
-            const float markerY = top - 8.0f;
-            g.setColour (juce::Colour (0xffd7ffb0).withAlpha (mode == 0 ? 0.25f : 0.85f));
-            g.drawLine ({ x, top - 2.0f, markerX, markerY }, 1.2f);
-            g.fillEllipse (juce::Rectangle<float> (4.0f, 4.0f).withCentre ({ markerX, markerY }));
-            g.setFont (juce::Font (7.5f, juce::Font::bold));
-            g.setColour (gridColour().withAlpha (0.95f));
-            const auto panText = pan < -0.08f ? "L" : pan > 0.08f ? "R" : "C";
-            g.drawText (panText, juce::Rectangle<int> ((int) markerX - 5, (int) markerY - 12, 10, 9),
-                        juce::Justification::centred, false);
-
-            // Head name on the baseline.
-            g.setColour (lime().withAlpha (mode == 0 ? 0.30f : 0.95f));
-            g.setFont (juce::Font (8.5f, juce::Font::bold));
-            g.drawText ("H" + juce::String (h + 1),
-                        juce::Rectangle<int> ((int) x - 10, (int) baseline + 2, 20, 10),
-                        juce::Justification::centred, false);
-        }
-
-        g.setColour (gridColour().withAlpha (0.55f));
-        g.drawHorizontalLine (juce::roundToInt (baseline), gridArea.getX(), gridArea.getRight());
-    }
-    else
     {
         // -------------------------------- SPACE & TIME: echo cloud / duck / warp
         const int mode = valueInt (params::ADV_SPACE_MODE, 0);
@@ -378,13 +284,13 @@ void WaveformPreviewComponent::paint (juce::Graphics& g)
         }
 
         auto fill = envelopePath (tail, true);
-        juce::ColourGradient tailGrad (lime().withAlpha (0.26f),
+        juce::ColourGradient tailGrad (accent().withAlpha (0.26f),
                                        gridArea.getCentreX(), gridArea.getBottom(),
-                                       lime().withAlpha (0.01f),
+                                       accent().withAlpha (0.01f),
                                        gridArea.getCentreX(), gridArea.getY(), false);
         g.setGradientFill (tailGrad);
         g.fillPath (fill);
-        strokeGlow (envelopePath (tail, false), lime());
+        strokeGlow (envelopePath (tail, false), accent());
 
         if (duck > 0.01f)
         {

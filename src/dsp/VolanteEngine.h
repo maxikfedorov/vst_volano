@@ -52,6 +52,14 @@ public:
     /** P_ECHO_LVL is a dB master/boost for the echo section (-12 .. +6 dB). */
     static float echoLevelToGain (float echoLevel) noexcept;
 
+    /** Iteration 6 zero-idle hibernation state (for tests and diagnostics). */
+    bool isSleeping() const noexcept { return sleeping; }
+    double getIdleSeconds() const noexcept { return silenceSeconds; }
+    double getSleepSeconds() const noexcept
+    {
+        return context.sampleRate > 0.0 ? (double) sleepFrames / context.sampleRate : 0.0;
+    }
+
 private:
     std::unique_ptr<ISaturationModule> saturation;
     std::unique_ptr<IMultiHeadDelayLine> delayLine;
@@ -73,6 +81,11 @@ private:
     juce::SmoothedValue<float> repeatsGain;
     juce::SmoothedValue<float> holdRamp;
     juce::SmoothedValue<float> wetMakeupSmoothed;
+    std::array<juce::SmoothedValue<float>, 4> panSmoothed;
+    bool sleeping = false;
+    juce::int64 sleepFrames = 0;
+    double silenceSeconds = 0.0;
+    float tailPeak = 0.0f;
     double warpPhase = 0.0;
     float warpEnvelope = 0.0f;
     double warpSnapTimer = 0.0;

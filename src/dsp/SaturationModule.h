@@ -83,6 +83,7 @@ private:
         std::array<juce::dsp::IIR::Filter<float>, maxChannels> studioHigh1;
         std::array<juce::dsp::IIR::Filter<float>, maxChannels> studioHigh2;
         std::array<ChannelState, maxChannels> channels {};
+        std::array<juce::dsp::SIMDRegister<float>, 4> ladderSimd {};
 
         float dcCoeff = 0.999f;
         float ladderG = 0.2f;
@@ -115,7 +116,12 @@ private:
     static float shapeDrumRaw (float x, float drive, float bias, float asym) noexcept;
     static float biasGateFor (float inputEnvelope) noexcept;
     float processLadder (float x, TopologySlot& slot, ChannelState& state) noexcept;
+    static float fastTanh (float x) noexcept;
     static float langevin (float x) noexcept;
+    static juce::dsp::SIMDRegister<float> fastTanhVec (
+        juce::dsp::SIMDRegister<float> x) noexcept;
+    juce::dsp::SIMDRegister<float> processLadderStereo (
+        juce::dsp::SIMDRegister<float> x, TopologySlot& slot) noexcept;
 
     ProcessContext ctx;
     int requestedFactor = 4;

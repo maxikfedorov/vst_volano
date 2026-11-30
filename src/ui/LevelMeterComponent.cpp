@@ -13,7 +13,7 @@ juce::Colour ledColour (int index)
         case 3:  return juce::Colour (0xffffb020); // amber
         case 4:  return juce::Colour (0xffff8a1f); // warm orange
         case 5:  return juce::Colour (0xffff3b30); // clip
-        default: return juce::Colour (0xff52e038); // green
+        default: return juce::Colour (0xff3f9bdd); // green
     }
 }
 } // namespace

@@ -22,10 +22,10 @@ void GlyphButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
 
     g.setColour (base);
     g.fillRoundedRectangle (bounds, 4.0f);
-    g.setColour (juce::Colour (0xff5b6158));
+    g.setColour (juce::Colour (0xff5b6770));
     g.drawRoundedRectangle (bounds, 4.0f, 1.0f);
 
-    auto ink = isEnabled() ? juce::Colour (0xffe8e3d6) : juce::Colour (0xff5b6158);
+    auto ink = isEnabled() ? juce::Colour (0xffe8e3d6) : juce::Colour (0xff5b6770);
     g.setColour (ink);
 
     const float cx = bounds.getCentreX();

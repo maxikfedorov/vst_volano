@@ -1,0 +1,367 @@
+{
+  "v3_layout": "assets/layout_v3_reference.json",
+  "v4_layout": "assets/layout.json",
+  "v3_image_size": [
+    1254,
+    1254
+  ],
+  "v4_image_size": [
+    1536,
+    1024
+  ],
+  "coordinate_note": "Absolute native pixels differ because v4 is a 1536x1024 re-render; positions are compared in body-normalised coordinates.",
+  "max_normalized_delta": 0.00567,
+  "layout_recomputed": true,
+  "per_control": {
+    "P_REC_LVL": {
+      "v3_normalized": [
+        0.09032,
+        0.17122
+      ],
+      "v4_normalized": [
+        0.09453,
+        0.17097
+      ],
+      "delta_normalized_px": [
+        0.00422,
+        -0.00026
+      ]
+    },
+    "P_MECH": {
+      "v3_normalized": [
+        0.24669,
+        0.17122
+      ],
+      "v4_normalized": [
+        0.25093,
+        0.17097
+      ],
+      "delta_normalized_px": [
+        0.00424,
+        -0.00026
+      ]
+    },
+    "P_TIME": {
+      "v3_normalized": [
+        0.49777,
+        0.17122
+      ],
+      "v4_normalized": [
+        0.49792,
+        0.17097
+      ],
+      "delta_normalized_px": [
+        0.00014,
+        -0.00026
+      ]
+    },
+    "P_REPEATS": {
+      "v3_normalized": [
+        0.74365,
+        0.17122
+      ],
+      "v4_normalized": [
+        0.74694,
+        0.17097
+      ],
+      "delta_normalized_px": [
+        0.00328,
+        -0.00026
+      ]
+    },
+    "P_ECHO_LVL": {
+      "v3_normalized": [
+        0.90002,
+        0.17122
+      ],
+      "v4_normalized": [
+        0.90569,
+        0.17097
+      ],
+      "delta_normalized_px": [
+        0.00567,
+        -0.00026
+      ]
+    },
+    "P_LOW_CUT": {
+      "v3_normalized": [
+        0.09032,
+        0.40498
+      ],
+      "v4_normalized": [
+        0.09453,
+        0.40665
+      ],
+      "delta_normalized_px": [
+        0.00422,
+        0.00166
+      ]
+    },
+    "P_WEAR": {
+      "v3_normalized": [
+        0.24669,
+        0.40498
+      ],
+      "v4_normalized": [
+        0.25093,
+        0.40665
+      ],
+      "delta_normalized_px": [
+        0.00424,
+        0.00166
+      ]
+    },
+    "P_SPACING": {
+      "v3_normalized": [
+        0.74365,
+        0.40498
+      ],
+      "v4_normalized": [
+        0.74363,
+        0.40665
+      ],
+      "delta_normalized_px": [
+        -2e-05,
+        0.00166
+      ]
+    },
+    "P_SPRING": {
+      "v3_normalized": [
+        0.90002,
+        0.40498
+      ],
+      "v4_normalized": [
+        0.90569,
+        0.40665
+      ],
+      "delta_normalized_px": [
+        0.00567,
+        0.00166
+      ]
+    },
+    "P_TYPE": {
+      "v3_normalized": [
+        0.39686,
+        0.17342
+      ],
+      "v4_normalized": [
+        0.39711,
+        0.17331
+      ],
+      "delta_normalized_px": [
+        0.00025,
+        -0.00011
+      ]
+    },
+    "P_SPEED": {
+      "v3_normalized": [
+        0.59282,
+        0.17361
+      ],
+      "v4_normalized": [
+        0.59303,
+        0.17336
+      ],
+      "delta_normalized_px": [
+        0.00021,
+        -0.00026
+      ]
+    },
+    "H_PB_1": {
+      "v3_normalized": [
+        0.37772,
+        0.35322
+      ],
+      "v4_normalized": [
+        0.3782,
+        0.35445
+      ],
+      "delta_normalized_px": [
+        0.00048,
+        0.00124
+      ]
+    },
+    "H_PB_2": {
+      "v3_normalized": [
+        0.45704,
+        0.35322
+      ],
+      "v4_normalized": [
+        0.45715,
+        0.35445
+      ],
+      "delta_normalized_px": [
+        0.00011,
+        0.00124
+      ]
+    },
+    "H_PB_3": {
+      "v3_normalized": [
+        0.53636,
+        0.35322
+      ],
+      "v4_normalized": [
+        0.53667,
+        0.35445
+      ],
+      "delta_normalized_px": [
+        0.00031,
+        0.00124
+      ]
+    },
+    "H_PB_4": {
+      "v3_normalized": [
+        0.61577,
+        0.35322
+      ],
+      "v4_normalized": [
+        0.61612,
+        0.35445
+      ],
+      "delta_normalized_px": [
+        0.00035,
+        0.00124
+      ]
+    },
+    "H_FB_1": {
+      "v3_normalized": [
+        0.37772,
+        0.43792
+      ],
+      "v4_normalized": [
+        0.3782,
+        0.44085
+      ],
+      "delta_normalized_px": [
+        0.00048,
+        0.00293
+      ]
+    },
+    "H_FB_2": {
+      "v3_normalized": [
+        0.45704,
+        0.43792
+      ],
+      "v4_normalized": [
+        0.45715,
+        0.44085
+      ],
+      "delta_normalized_px": [
+        0.00011,
+        0.00293
+      ]
+    },
+    "H_FB_3": {
+      "v3_normalized": [
+        0.53636,
+        0.43792
+      ],
+      "v4_normalized": [
+        0.53667,
+        0.44085
+      ],
+      "delta_normalized_px": [
+        0.00031,
+        0.00293
+      ]
+    },
+    "H_FB_4": {
+      "v3_normalized": [
+        0.61577,
+        0.43792
+      ],
+      "v4_normalized": [
+        0.61612,
+        0.44085
+      ],
+      "delta_normalized_px": [
+        0.00035,
+        0.00293
+      ]
+    },
+    "FS_ON": {
+      "v3_normalized": [
+        0.11224,
+        0.8016
+      ],
+      "v4_normalized": [
+        0.11298,
+        0.80599
+      ],
+      "delta_normalized_px": [
+        0.00075,
+        0.00439
+      ]
+    },
+    "FS_FAV": {
+      "v3_normalized": [
+        0.4956,
+        0.80226
+      ],
+      "v4_normalized": [
+        0.49605,
+        0.80654
+      ],
+      "delta_normalized_px": [
+        0.00046,
+        0.00428
+      ]
+    },
+    "FS_TAP": {
+      "v3_normalized": [
+        0.886,
+        0.80226
+      ],
+      "v4_normalized": [
+        0.88594,
+        0.80654
+      ],
+      "delta_normalized_px": [
+        -6e-05,
+        0.00428
+      ]
+    },
+    "FS_ON_LED": {
+      "v3_normalized": [
+        0.11147,
+        0.66784
+      ],
+      "v4_normalized": [
+        0.11247,
+        0.67262
+      ],
+      "delta_normalized_px": [
+        0.001,
+        0.00478
+      ]
+    },
+    "FS_FAV_LED": {
+      "v3_normalized": [
+        0.49691,
+        0.66768
+      ],
+      "v4_normalized": [
+        0.49714,
+        0.67221
+      ],
+      "delta_normalized_px": [
+        0.00024,
+        0.00453
+      ]
+    },
+    "FS_TAP_LED": {
+      "v3_normalized": [
+        0.88395,
+        0.66756
+      ],
+      "v4_normalized": [
+        0.88393,
+        0.67262
+      ],
+      "delta_normalized_px": [
+        -2e-05,
+        0.00505
+      ]
+    }
+  }
+}

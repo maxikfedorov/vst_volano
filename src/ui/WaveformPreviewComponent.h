@@ -14,8 +14,9 @@ namespace volante
     blueprint grid:
       1) amplitude vs phase/time  - a running sine with the real shaper;
       2) pitch/HF vs tape time    - wow/flutter spring, dropouts, L/R azimuth;
-      3) gain/pan vs delay time   - the four heads and their echo decay;
-      4) decay/pitch vs echo tail - impulse cloud, ducking and time warp.
+      3) decay/pitch vs echo tail - impulse cloud, ducking and time warp.
+
+    Iteration 6 removed the HEAD MATRIX tab, so there are exactly three plots.
 
     It never touches the audio thread: a 40 Hz timer only advances a visual
     phase and repaints from the APVTS atomics.
