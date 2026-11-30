@@ -1,5 +1,7 @@
 # VOLANO — Progressive Multi-Head Magnetic Echo & Zero-Fizz Saturation
 
+<img src="docs/images/volano_icon.png" width="104" align="right" alt="VOLANO icon">
+
 **by FEDOROV Audio Labs**
 
 [![Format](https://img.shields.io/badge/format-VST3%20%2F%20Standalone-89BCE6?style=flat-square)](https://github.com/maxikfedorov/vst_volano)
@@ -13,6 +15,8 @@ VOLANO is a progressive four-head magnetic echo built around a real tape-style
 record/playback loop. It combines the moving-head architecture of classic
 Binson/Volante-style delays with a zero-fizz analog saturation engine, a
 tempo-locked Time Warp, a diffuse space processor and a hard musical Ping-Pong.
+
+![VOLANO cinematic hero](docs/images/volano_hero.png)
 
 ![VOLANO main view](docs/images/volano_main.png)
 
@@ -43,6 +47,8 @@ tempo-locked Time Warp, a diffuse space processor and a hard musical Ping-Pong.
   ladder, built for SSE2-class x86-64 CPUs (no AVX requirement).
 - **Factory presets + user presets**, A/B compare, undo/redo, dirty-preset
   indicator and a full Help Mode.
+
+![VOLANO magnetic head detail](docs/images/volano_detail.png)
 
 ![VOLANO Advanced Drawer](docs/images/volano_advanced.png)
 

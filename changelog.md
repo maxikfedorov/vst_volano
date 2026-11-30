@@ -21,6 +21,15 @@
 ### UI
 - Dirty-preset `*` moved 14 px left, away from the ComboBox chevron.
 
+### Branding
+- Added a full icon/installer pack generated from `assets/pedal_icon.png`:
+  multi-size `volano.ico`, 512 px master, NSIS header/welcome bitmaps,
+  cinematic README hero/detail and a 1280×640 social preview.
+- NSIS installer now uses the custom icon for installer/uninstaller and both
+  MUI header/welcome images; Standalone builds with `ICON_BIG/ICON_SMALL`.
+- Added `cmake/wsl-bin/attrib` no-op shim for the JUCE VST3 icon post-build on WSL.
+- Added numeric visual audit (`audit_visual_assets.py`, 15/15 PASS).
+
 ### Release engineering
 - Version **1.2.1** in CMake, About, installer and deploy script.
 - NSIS Modern UI 2 installer for Windows x64 with VST3 + Standalone

@@ -16,6 +16,8 @@ RequestExecutionLevel admin
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\VOLANO"
 
 Name "VOLANO ${VERSION}"
+Icon "..\assets\volano.ico"
+UninstallIcon "..\assets\volano.ico"
 OutFile "..\dist\VOLANO_v${VERSION}_Windows_x64_Setup.exe"
 InstallDir "${APP_DIR}"
 InstallDirRegKey HKLM "Software\FEDOROV\VOLANO" "InstallDir"
@@ -30,6 +32,12 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 Maxim Fedorov (FEDOROV Audio Labs)"
 
 !define MUI_ABORTWARNING
+!define MUI_ICON "..\assets\volano.ico"
+!define MUI_UNICON "..\assets\volano.ico"
+!define MUI_HEADERIMAGE
+!define MUI_HEADERIMAGE_RIGHT
+!define MUI_HEADERIMAGE_BITMAP "..\installer\volano_header.bmp"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "..\installer\volano_welcome.bmp"
 !define MUI_WELCOMEPAGE_TITLE "VOLANO ${VERSION}"
 !define MUI_WELCOMEPAGE_TEXT "Progressive Multi-Head Magnetic Echo & Zero-Fizz Saturation.$\r$\n$\r$\nThis installer places the VST3 plug-in in the system VST3 folder and the standalone application under FEDOROV\VOLANO."
 !insertmacro MUI_PAGE_WELCOME

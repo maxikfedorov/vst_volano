@@ -1,0 +1,303 @@
+{
+  "summary": {
+    "pass": true,
+    "checks": 15,
+    "failures": []
+  },
+  "checks": [
+    {
+      "check": "icon_master",
+      "pass": true,
+      "detail": {
+        "size": [
+          512,
+          512
+        ],
+        "mode": "RGBA",
+        "corner_alpha": 0,
+        "pedal_bbox": [
+          63,
+          121,
+          449,
+          392
+        ],
+        "v_bbox": [
+          236,
+          446,
+          276,
+          485
+        ],
+        "pedal_v_gap_px": 54
+      }
+    },
+    {
+      "check": "icon_internal_air",
+      "pass": true,
+      "detail": {
+        "pedal_v_gap_px": 54,
+        "pedal_left": 63,
+        "pedal_right_margin": 63
+      }
+    },
+    {
+      "check": "ico_multi_size",
+      "pass": true,
+      "detail": {
+        "sizes": [
+          [
+            16,
+            16
+          ],
+          [
+            24,
+            24
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            48,
+            48
+          ],
+          [
+            64,
+            64
+          ],
+          [
+            128,
+            128
+          ],
+          [
+            256,
+            256
+          ]
+        ]
+      }
+    },
+    {
+      "check": "installer_header",
+      "pass": true,
+      "detail": {
+        "size": [
+          150,
+          57
+        ],
+        "art_bbox": [
+          10,
+          16,
+          46,
+          41
+        ],
+        "text_bbox": [
+          56,
+          19,
+          135,
+          41
+        ],
+        "gap_px": 10,
+        "right_margin": 15
+      }
+    },
+    {
+      "check": "installer_welcome",
+      "pass": true,
+      "detail": {
+        "size": [
+          164,
+          314
+        ],
+        "photo_bbox": [
+          0,
+          0,
+          164,
+          236
+        ],
+        "text_bbox": [
+          47,
+          255,
+          114,
+          295
+        ],
+        "text_top_margin_from_photo": 19,
+        "left_margin": 47,
+        "right_margin": 50
+      }
+    },
+    {
+      "check": "social_preview_layout",
+      "pass": true,
+      "detail": {
+        "size": [
+          1280,
+          640
+        ],
+        "text_bbox": [
+          65,
+          115,
+          431,
+          381
+        ],
+        "subject_bbox": [
+          512,
+          93,
+          1280,
+          640
+        ],
+        "text_subject_gap_px": 81,
+        "margins": {
+          "left": 65,
+          "right": 849,
+          "top": 115,
+          "bottom": 259
+        }
+      }
+    },
+    {
+      "check": "social_preview_contrast",
+      "pass": true,
+      "detail": {
+        "background_luminance": 0.027,
+        "white_contrast": 13.11,
+        "accent_contrast": 9.84
+      }
+    },
+    {
+      "check": "marketing_volano_hero.png",
+      "pass": true,
+      "detail": {
+        "size": [
+          1600,
+          900
+        ],
+        "mode": "RGB",
+        "edge_rows_min": 34.65,
+        "edge_cols_min": 23.17,
+        "blue_fraction": 0.7972
+      }
+    },
+    {
+      "check": "marketing_volano_detail.png",
+      "pass": true,
+      "detail": {
+        "size": [
+          1600,
+          1000
+        ],
+        "mode": "RGB",
+        "edge_rows_min": 14.99,
+        "edge_cols_min": 2.0,
+        "blue_fraction": 0.343
+      }
+    },
+    {
+      "check": "texture_asset",
+      "pass": true,
+      "detail": {
+        "size": [
+          2048,
+          2048
+        ],
+        "edge_mismatch_lr": 10.02,
+        "edge_mismatch_tb": 9.22,
+        "normalised_wrap_error": 0.9538,
+        "tileable": false,
+        "note": "not seamless; use only as a decorative crop, never as a tiled background"
+      }
+    },
+    {
+      "check": "screenshot_volano_main.png",
+      "pass": true,
+      "detail": {
+        "size": [
+          870,
+          637
+        ],
+        "mode": "RGB",
+        "std": 80.06
+      }
+    },
+    {
+      "check": "screenshot_volano_advanced.png",
+      "pass": true,
+      "detail": {
+        "size": [
+          870,
+          637
+        ],
+        "mode": "RGB",
+        "std": 41.67
+      }
+    },
+    {
+      "check": "collage_margins_and_gaps",
+      "pass": true,
+      "detail": {
+        "size": [
+          1300,
+          3191
+        ],
+        "content_bbox": [
+          29,
+          39,
+          1272,
+          3181
+        ],
+        "separator_gap_runs": [
+          39,
+          20,
+          28,
+          30,
+          42,
+          12,
+          28,
+          27
+        ]
+      }
+    },
+    {
+      "check": "chart_iter6_benchmark_rtf.png",
+      "pass": true,
+      "detail": {
+        "size": [
+          1210,
+          374
+        ],
+        "content_bbox": [
+          16,
+          16,
+          1195,
+          354
+        ],
+        "margins": {
+          "left": 16,
+          "right": 15,
+          "top": 16,
+          "bottom": 20
+        }
+      }
+    },
+    {
+      "check": "chart_iter6_pingpong_lr.png",
+      "pass": true,
+      "detail": {
+        "size": [
+          1210,
+          385
+        ],
+        "content_bbox": [
+          16,
+          16,
+          1195,
+          348
+        ],
+        "margins": {
+          "left": 16,
+          "right": 15,
+          "top": 16,
+          "bottom": 37
+        }
+      }
+    }
+  ]
+}

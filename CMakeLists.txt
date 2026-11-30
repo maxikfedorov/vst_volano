@@ -132,6 +132,8 @@ juce_add_plugin(VOLANO
     PLUGIN_MANUFACTURER_CODE Fdrv
     PLUGIN_CODE Vlno
     PRODUCT_NAME "VOLANO"
+    ICON_BIG assets/volano_icon.png
+    ICON_SMALL assets/volano_icon.png
     FORMATS VST3 Standalone
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE

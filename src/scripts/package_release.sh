@@ -26,6 +26,7 @@ mkdir -p "$pkg"
 cp -a "$VST3" "$pkg/VOLANO.vst3"
 cp -a "$EXE" "$pkg/VOLANO.exe"
 cp -a "$ROOT/LICENSE" "$pkg/LICENSE"
+cp -a "$ROOT/assets/volano.ico" "$pkg/VOLANO.ico"
 cat > "$pkg/INSTALL.txt" <<'TXT'
 VOLANO 1.2.1 — Windows x64 portable
 ===================================
@@ -38,6 +39,7 @@ VST3 plug-in
 
 Standalone
   Run VOLANO.exe directly. No installation is required.
+  VOLANO.ico is included if you want a custom shortcut icon.
 
 Remove the old bundle
   If you used a pre-1.2 build, delete:

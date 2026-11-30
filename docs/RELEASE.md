@@ -43,7 +43,8 @@ Windows cross-build:
 cmake -S . -B build_win \
   -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-mingw-w64-x86_64.cmake \
   -DCMAKE_BUILD_TYPE=Release
-cmake --build build_win --target VOLANO_VST3 VOLANO_Standalone -j 4
+PATH="$PWD/cmake/wsl-bin:$PATH" \
+  cmake --build build_win --target VOLANO_VST3 VOLANO_Standalone -j 4
 ```
 
 Verify strip and exports:
@@ -52,6 +53,13 @@ Verify strip and exports:
 V=build_win/VOLANO_artefacts/Release/VST3/VOLANO.vst3/Contents/x86_64-win/VOLANO.vst3
 x86_64-w64-mingw32-objdump -h "$V" | grep -c debug          # expect 0
 x86_64-w64-mingw32-objdump -p "$V" | grep -E 'GetPluginFactory|InitDll|ExitDll'
+```
+
+Regenerate icons, installer bitmaps and marketing images:
+
+```bash
+.venv/bin/python src/scripts/prepare_release_branding.py
+.venv/bin/python src/scripts/audit_visual_assets.py
 ```
 
 ## 3. Package the release
@@ -130,3 +138,5 @@ gh release view vx.y.z --json tagName,isDraft,isPrerelease,assets
 2. Confirm `VST3 → FEDOROV → VOLANO` reports version `x.y.z`.
 3. Listen to `REPEATS 65 / 95 / 115 %` on real material.
 4. Archive the release binaries locally under `backups/vx.y.z/`.
+5. Upload `docs/images/volano_social_preview.png` manually in
+   **Settings → Social preview** (GitHub has no API for this image).

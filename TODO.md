@@ -214,6 +214,8 @@
 - [x] **Валидация:** `validate_iter_7.py` — **8/8 PASS**, `validate_iter_6.py` — **18/18 PASS**.
 - [x] **System deploy:** выполнен после закрытия Ableton; `C:\Program Files\Common Files\VST3\VOLANO.vst3`, MD5 `01a66841...`, moduleinfo `1.2.1`.
 - [x] **GitHub Release:** https://github.com/maxikfedorov/vst_volano/releases/tag/v1.2.1 — Setup, Portable ZIP, SHA256Sums.
+- [x] **Branding:** `volano.ico`, NSIS MUI icon/header/welcome, 1600×900 hero, 1600×1000 detail, 1280×640 social preview.
+- [x] **Visual audit:** `audit_visual_assets.py` — **15/15 PASS**; texture помечена как не-seamless.
 
 ---
 

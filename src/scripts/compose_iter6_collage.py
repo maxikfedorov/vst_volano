@@ -76,7 +76,7 @@ def make_charts() -> tuple[Path, Path]:
                          "axes.labelcolor": "#d8d5c8", "text.color": "#d8d5c8",
                          "xtick.color": "#a7b0a4", "ytick.color": "#a7b0a4",
                          "figure.facecolor": "#181d22", "axes.facecolor": "#181d22"})
-    fig, ax = plt.subplots(figsize=(12.0, 3.6), dpi=110)
+    fig, ax = plt.subplots(figsize=(11.0, 3.4), dpi=110)
     labels = ["Iter 3 · 4x", "VOLANO v1.2 · 4x", "Iter 3 · 8x", "VOLANO v1.2 · 8x"]
     values = [old["4x"], bench["4x"], old["8x"], bench["8x"]]
     colors = ["#59636b", "#89bce6", "#59636b", "#89bce6"]
@@ -97,7 +97,7 @@ def make_charts() -> tuple[Path, Path]:
     detail = checks.get("pingpong_pan_direction", {})
     rlrl = np.array(detail.get("RLRL", [[0, 0]] * 4), dtype=float)
     lrlr = np.array(detail.get("LRLR", [[0, 0]] * 4), dtype=float)
-    fig, ax = plt.subplots(figsize=(12.0, 3.8), dpi=110)
+    fig, ax = plt.subplots(figsize=(11.0, 3.5), dpi=110)
     x = np.arange(4)
     width = 0.11
     ax.bar(x - 2.5 * width, rlrl[:, 0], width, label="R-L-R-L · L", color="#7b8790")
@@ -135,7 +135,7 @@ def main() -> int:
     for mode, label in ((0, "OFF · 28%"), (1, "R-L-R-L · WHITE"), (2, "L-R-L-R · ACCENT")):
         img = Image.open(PLOTS / f"ui_6_ppong_{mode}.png").convert("RGB")
         crop = img.crop((left, top, right, bottom))
-        crop = crop.resize((crop.width * 3, crop.height * 3), Image.LANCZOS)
+        crop = crop.resize((int(crop.width * 2.5), int(crop.height * 2.5)), Image.LANCZOS)
         crops.append((label, crop))
 
     gap = 18

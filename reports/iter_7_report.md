@@ -67,7 +67,25 @@ input -> SaturationModule -> loop filters -> + feedback(0.96 * repeats / sqrt(N)
 Звёздочка dirty-preset теперь рисуется в `x = 479` (design px) вместо `493`,
 то есть на 14 px левее, с чистым воздухом до шеврона ComboBox.
 
-### 2.5 Релизная инженерия
+### 2.5 Брендинг и визуальные ассеты
+
+Из `assets/pedal_icon.png` собран полный Windows/installer-набор:
+
+- `assets/volano.ico` — 7 размеров (16/24/32/48/64/128/256), прозрачные углы;
+- `assets/volano_icon.png` и `docs/images/volano_icon.png` — 512 px;
+- `installer/volano_header.bmp` — 150×57, иконка + `VOLANO`/`FEDOROV`;
+- `installer/volano_welcome.bmp` — 164×314, кинематографичный кадр + подпись;
+- `docs/images/volano_hero.png` — 1600×900;
+- `docs/images/volano_detail.png` — 1600×1000;
+- `docs/images/volano_social_preview.png` — 1280×640;
+- `docs/images/volano_texture.png` — 2048×2048 (декоративная, **не** seamless).
+
+NSIS получил `MUI_ICON`, `MUI_UNICON`, header/welcome bitmaps; Standalone
+собирается с `ICON_BIG`/`ICON_SMALL`. Для WSL-сборки добавлен no-op
+`cmake/wsl-bin/attrib`, потому что JUCE вызывает Windows `attrib` после
+копирования `Plugin.ico` в VST3-бандл.
+
+### 2.6 Релизная инженерия
 
 - `installer/volano_installer.nsi`: Modern UI 2, x64, `RequestExecutionLevel admin`.
   - Component 1: VST3 → `$PROGRAMFILES64\Common Files\VST3\VOLANO.vst3`,
@@ -108,23 +126,39 @@ input -> SaturationModule -> loop filters -> + feedback(0.96 * repeats / sqrt(N)
 
 | Артефакт | Размер | SHA256 |
 |---|---:|---|
-| `VOLANO_v1.2.1_Windows_x64_Setup.exe` | `18 067 860 B` (17.2 MiB) | `d3dcbdac66834a74a103862937b2566ffcefa1d50a22ea5629d69730fea2769d` |
-| `VOLANO_v1.2.1_Windows_x64_Portable.zip` | `19 985 443 B` (19.1 MiB) | `8f11e9e5a80e6de42c8abbffc95a557dc6ebbfbed30254551d99f95504b6cefb` |
-| `VOLANO.vst3` (stripped) | `15 277 017 B` | MD5 `01a668412755356db6f9495cfad61f2e` |
-| `VOLANO.exe` (stripped) | `15 237 130 B` | MD5 `b161db46aaba2d8352dc61dd92154156` |
+| `VOLANO_v1.2.1_Windows_x64_Setup.exe` | `18 352 379 B` (17.5 MiB) | `dfa27271d7b219381eefc0b48fd8b77cb3f1ac382b5b8a4188ba08fa3dbedd56` |
+| `VOLANO_v1.2.1_Windows_x64_Portable.zip` | `20 240 352 B` (19.3 MiB) | `0271f4348867d6da2272132c621bdef3b02b5e3669d43641e27a51c15f4286cb` |
+| `VOLANO.vst3` (stripped, icon) | `15 369 689 B` | MD5 `9a2ae1f91fc1c42582833ed33c17caa5` |
+| `VOLANO.exe` (stripped, icon) | `15 329 802 B` | MD5 `cf81404a58efec9d43a10fa3ff12f5be` |
 
 - VST3 exports после strip: `GetPluginFactory`, `InitDll`, `ExitDll` — все
   присутствуют, debug-секций 0.
 - `moduleinfo.json`: Version `1.2.1`, Vendor `FEDOROV`, Class `VOLANO`.
-- Per-user deploy выполнен и совпадает по MD5 с артефактом.
+- Per-user и system deploy выполнены; system MD5
+  `9a2ae1f91fc1c42582833ed33c17caa5`, `moduleinfo.json` — `1.2.1`.
 
-### 3.4 Валидация
+### 3.4 Visual audit
+
+`src/scripts/audit_visual_assets.py` — **15/15 PASS**:
+
+| Элемент | Результат |
+|---|---|
+| Icon 512 / ICO | 7 размеров, прозрачные углы, зазор pedal→V `54 px` |
+| NSIS header | зазор art→text `10 px`, правый отступ `15 px` |
+| NSIS welcome | photo 0…236, text top `255`, зазор `19 px` |
+| Social preview | текст→педаль `81 px`, контраст белого `13.1:1`, accent `9.8:1` |
+| Collage | поля `29/28 px`, 7 разделительных полос |
+| Charts | поля 15–20 px, без обрезки подписей |
+| Texture | **не seamless**: wrap error `0.954`, только декоративный кроп |
+
+### 3.5 Валидация
 
 | Скрипт | Результат |
 |---|---|
 | `validate_iter_7.py` | **8/8 PASS** |
 | `validate_iter_6.py` | **18/18 PASS** |
 | `sat_probe` | инструмент замера петли; loop gain 0.96 задан архитектурно |
+| `audit_visual_assets.py` | **15/15 PASS** по геометрии, отступам, контрасту и перекрытиям |
 
 ---
 
@@ -178,8 +212,9 @@ SHA256SUMS.txt
 
 - Per-user: `C:\Users\maxik\AppData\Local\Programs\Common\VST3\VOLANO.vst3`
 - System: `C:\Program Files\Common Files\VST3\VOLANO.vst3`
-- MD5: `01a668412755356db6f9495cfad61f2e`
+- MD5: `9a2ae1f91fc1c42582833ed33c17caa5`
 - `moduleinfo.json`: Version `1.2.1`
+- `Plugin.ico` и `desktop.ini` присутствуют в VST3-бандле
 
 ### Осталось
 

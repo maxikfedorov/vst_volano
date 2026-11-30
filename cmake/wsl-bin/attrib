@@ -1,0 +1,5 @@
+#!/bin/sh
+# JUCE's Windows VST3 icon post-build step calls `attrib` to mark files as
+# system files. That is meaningless on WSL/ext4; the icon and desktop.ini are
+# already in the bundle, so the cross build simply treats it as a no-op.
+exit 0
