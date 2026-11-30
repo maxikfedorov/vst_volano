@@ -2,11 +2,12 @@
 
 **by FEDOROV Audio Labs**
 
-[![Format](https://img.shields.io/badge/format-VST3%20%2F%20Standalone-89BCE6?style=flat-square)](https://github.com/)
+[![Format](https://img.shields.io/badge/format-VST3%20%2F%20Standalone-89BCE6?style=flat-square)](https://github.com/maxikfedorov/vst_volano)
 [![C++](https://img.shields.io/badge/C%2B%2B-20-89BCE6?style=flat-square)](https://isocpp.org/)
 [![JUCE](https://img.shields.io/badge/JUCE-7-89BCE6?style=flat-square)](https://juce.com/)
-[![Platforms](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20Linux-89BCE6?style=flat-square)](https://github.com/)
+[![Platforms](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20Linux-89BCE6?style=flat-square)](https://github.com/maxikfedorov/vst_volano)
 [![License](https://img.shields.io/badge/license-GPLv3-89BCE6?style=flat-square)](LICENSE)
+[![Release](https://img.shields.io/badge/release-v1.2.1-89BCE6?style=flat-square)](https://github.com/maxikfedorov/vst_volano/releases/tag/v1.2.1)
 
 VOLANO is a progressive four-head magnetic echo built around a real tape-style
 record/playback loop. It combines the moving-head architecture of classic
